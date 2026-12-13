@@ -82,7 +82,7 @@ test(`P-055 Recorrido integrado de la primera iteración · ${escenario.nombre}`
       name: 'invalida.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('archivo de prueba inválido'),
     })
     await formulario.getByRole('button', { name: 'Registrar siembra' }).click()
-    await expect(formulario.getByText('La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MB.'))
+    await expect(formulario.getByText('La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MiB.'))
       .toBeVisible()
     await expect(siembras).toHaveCount(0)
     await formulario.getByLabel('Fotografía').setInputFiles(FOTO_F1)

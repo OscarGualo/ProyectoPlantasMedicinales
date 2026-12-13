@@ -3,17 +3,29 @@ package ec.epn.huertos.comun;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MensajeTest {
 
     @Test
-    void elCatalogoTieneLos32MensajesConCodigoDelDocumento() {
-        assertThat(Mensaje.values()).hasSize(32);
+    void elCatalogoTieneLos55MensajesDeLaErsV2EnOrden() {
+        assertThat(Mensaje.values()).hasSize(55);
         assertThat(Arrays.stream(Mensaje.values()).map(Mensaje::codigo))
-                .startsWith("MSG-01", "MSG-02")
-                .endsWith("MSG-23", "MSG-24", "MSG-25", "MSG-26", "MSG-27", "MSG-28", "MSG-29", "MSG-51", "MSG-52", "MSG-53");
+                .containsExactlyElementsOf(IntStream.rangeClosed(1, 55)
+                        .mapToObj(n -> String.format("MSG-%02d", n))
+                        .toList());
+    }
+
+    @Test
+    void conservaLosTextosAjustadosEnLaV2() {
+        assertThat(Mensaje.MSG_07.texto())
+                .isEqualTo("La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MiB.");
+        assertThat(Mensaje.MSG_54.texto("No aplica", "Retiro de maleza"))
+                .isEqualTo("Indica por qué marcaste «No aplica» en «Retiro de maleza» antes de guardar la revisión.");
+        assertThat(Mensaje.MSG_55.texto("kg", "abono orgánico"))
+                .isEqualTo("Registra el movimiento en kg, que es la unidad de abono orgánico.");
     }
 
     @Test

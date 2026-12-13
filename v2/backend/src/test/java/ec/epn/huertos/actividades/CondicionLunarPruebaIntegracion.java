@@ -55,7 +55,7 @@ class CondicionLunarPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(jsonPath("$.condicion.fase").value("luna menguante"))
                 .andExpect(jsonPath("$.condicion.codigo").value("MSG-16"))
                 .andExpect(jsonPath("$.condicion.mensaje").value("No conforme con la condición lunar: la siembra se "
-                        + "realizó en luna menguante; la práctica indica luna creciente o luna llena."));
+                        + "realizó en luna menguante. La práctica indica luna creciente o luna llena."));
         sembrar(l1, "2026-10-14T08:00")
                 .andExpect(jsonPath("$.condicion.fase").value("luna oscura"))
                 .andExpect(jsonPath("$.condicion.codigo").value("MSG-16"));

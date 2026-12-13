@@ -93,7 +93,7 @@ public class CorreccionPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(jsonPath("$.siembras[0].fechaHechoLocal").value("2026-10-11T08:00"))
                 .andExpect(jsonPath("$.siembras[0].condicion.codigo").value("MSG-16"))
                 .andExpect(jsonPath("$.siembras[0].condicion.mensaje").value("No conforme con la condición lunar: "
-                        + "la siembra se realizó en luna menguante; la práctica indica luna creciente o luna llena."));
+                        + "la siembra se realizó en luna menguante. La práctica indica luna creciente o luna llena."));
 
         // Paso 3: dos versiones; la anterior, sin modificar.
         List<Map<String, Object>> versiones = versionesDe(a1);
@@ -156,7 +156,7 @@ public class CorreccionPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("MSG-07"))
                 .andExpect(jsonPath("$.mensaje")
-                        .value("La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MB."));
+                        .value("La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MiB."));
 
         consultar(l1)
                 .andExpect(jsonPath("$.siembras[0].fotoUrl").value(fotoVigente))

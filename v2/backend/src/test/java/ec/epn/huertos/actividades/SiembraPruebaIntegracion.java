@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** HU-014 (registrar una siembra): P-032 a P-037. */
 class SiembraPruebaIntegracion extends PruebaIntegracion {
 
-    private static final String MSG07 = "La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MB.";
+    private static final String MSG07 = "La imagen debe estar en formato JPEG o PNG y pesar como máximo 5 MiB.";
 
     @MockitoSpyBean
     ServicioFotos fotos;
@@ -166,7 +166,7 @@ class SiembraPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.codigo").value("MSG-11"))
                 .andExpect(jsonPath("$.mensaje")
-                        .value("No se pudo guardar la fotografía. La actividad no se registró; inténtalo nuevamente."));
+                        .value("No se pudo guardar la fotografía. La actividad no se registró. Inténtalo nuevamente."));
         assertThat(siembrasDe(1)).isZero();
         assertThat(jdbc.sql("SELECT count(*) FROM foto").query(Long.class).single()).isZero();
 

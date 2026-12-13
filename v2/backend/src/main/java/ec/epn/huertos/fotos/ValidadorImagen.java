@@ -13,7 +13,7 @@ import java.util.HexFormat;
 
 /**
  * RN-05: la fotografía es JPEG o PNG, con contenido coherente con su formato y un tamaño máximo de
- * 5 MB (5 242 880 bytes). Se valida por la firma del archivo y decodificándolo, no por la extensión.
+ * 5 MiB (5 242 880 bytes). Se valida por la firma del archivo y decodificándolo, no por la extensión.
  */
 @Component
 public class ValidadorImagen {

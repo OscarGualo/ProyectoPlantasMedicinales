@@ -140,7 +140,7 @@ class LunaTest {
             assertThat(c.resultado()).isEqualTo(Resultado.NO_CONFORME);
             assertThat(c.codigo()).isEqualTo("MSG-16");
             assertThat(c.mensaje()).isEqualTo("No conforme con la condición lunar: la siembra se realizó en "
-                    + "luna menguante; la práctica indica luna creciente o luna llena.");
+                    + "luna menguante. La práctica indica luna creciente o luna llena.");
             assertThat(regla.evaluar(Optional.of(FaseLunar.LUNA_OSCURA)).resultado()).isEqualTo(Resultado.NO_CONFORME);
         }
 

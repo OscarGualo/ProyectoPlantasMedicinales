@@ -50,7 +50,12 @@ public enum Mensaje {
     MSG_27("No se pudo guardar la actividad. Los cambios no se registraron; inténtalo nuevamente.",
             HttpStatus.SERVICE_UNAVAILABLE),
     MSG_28("La información educativa proviene del catálogo del MSP. Selecciona una ficha institucional; esos campos no se pueden editar.", HttpStatus.BAD_REQUEST),
-    MSG_29("La zona seleccionada no es una zona de cultivo.", HttpStatus.BAD_REQUEST);
+    MSG_29("La zona seleccionada no es una zona de cultivo.", HttpStatus.BAD_REQUEST),
+    MSG_51("Condición lunar conforme para {labor}: fase {fase}.", HttpStatus.OK),
+    MSG_52("Condición lunar no conforme para {labor}: fase {fase}. Consulta las fases de referencia: {fases admitidas}.",
+            HttpStatus.OK),
+    MSG_53("Condición lunar pendiente para {labor}. Falta información de fase para la fecha del hecho. "
+            + "Comprueba su evaluación antes de acreditar el hito.", HttpStatus.OK);
     private static final Pattern MARCADOR = Pattern.compile("\\{[^}]+}");
 
     private final String plantilla;

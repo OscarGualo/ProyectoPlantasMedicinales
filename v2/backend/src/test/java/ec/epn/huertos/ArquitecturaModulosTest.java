@@ -79,8 +79,7 @@ class ArquitecturaModulosTest {
             "ec.epn.huertos.actividades.ServicioActividades usa ec.epn.huertos.acceso.UsuarioRepositorio",
             "ec.epn.huertos.actividades.ServicioActividades usa ec.epn.huertos.cultivos.CultivoRepositorio",
             "ec.epn.huertos.actividades.ServicioActividades usa ec.epn.huertos.huertos.HuertoRepositorio",
-            "ec.epn.huertos.cultivos.ServicioCultivos usa ec.epn.huertos.plantas.PlantaRepositorio",
-            "ec.epn.huertos.retos.ServicioRetos usa ec.epn.huertos.huertos.HuertoRepositorio");
+            "ec.epn.huertos.cultivos.ServicioCultivos usa ec.epn.huertos.plantas.PlantaRepositorio");
 
     private static JavaClasses clases;
 

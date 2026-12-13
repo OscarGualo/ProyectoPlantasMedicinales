@@ -29,4 +29,12 @@ public class Usuario {
 
     @Column(nullable = false)
     private boolean activo;
+
+    /** Cuenta nueva de participante: activa y sin facultades administrativas (HU-021 CA-01). */
+    public Usuario(String usuario, String hashContrasena, String nombre) {
+        this.usuario = usuario;
+        this.hashContrasena = hashContrasena;
+        this.nombre = nombre;
+        this.activo = true;
+    }
 }

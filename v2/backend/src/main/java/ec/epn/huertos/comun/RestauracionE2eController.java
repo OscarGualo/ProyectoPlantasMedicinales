@@ -1,6 +1,7 @@
 package ec.epn.huertos.comun;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +21,12 @@ import javax.sql.DataSource;
 class RestauracionE2eController {
 
     private final DataSource dataSource;
+    private final ApplicationEventPublisher eventos;
 
     @PostMapping("/api/publico/e2e/restaurar")
     ResponseEntity<Void> restaurar() {
         new ResourceDatabasePopulator(new ClassPathResource("e2e/datos-prueba.sql")).execute(dataSource);
+        eventos.publishEvent(new DatosPruebaRestaurados());
         return ResponseEntity.noContent().build();
     }
 }

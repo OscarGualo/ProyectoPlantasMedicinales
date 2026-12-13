@@ -3,8 +3,12 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE actividad_version, actividad, cultivo, planta, foto, zona, huerto, comunidad, usuario
-    RESTART IDENTITY CASCADE;
+TRUNCATE solicitud_vinculo, integrante, aceptacion, asignacion, actividad_version, actividad, cultivo, planta,
+    foto, zona, huerto, comunidad, usuario RESTART IDENTITY CASCADE;
+
+-- Las versiones de documentos que crean las pruebas se retiran; las de la migración quedan vigentes.
+DELETE FROM documento_version WHERE version LIKE 'PRUEBA%';
+UPDATE documento_version SET vigente_hasta = NULL WHERE version = '2026-12-demo';
 
 -- Líderes: L1→H1, L2→H2, L3→H4, L4→H5 (todas las cuentas activas). L5 gestiona H3 (no definido en doc 05).
 INSERT INTO usuario (id, usuario, hash_contrasena, nombre, activo) VALUES
@@ -12,7 +16,14 @@ INSERT INTO usuario (id, usuario, hash_contrasena, nombre, activo) VALUES
     (2, 'l2', crypt('clave-prueba', gen_salt('bf', 4)), 'Líder 2', TRUE),
     (3, 'l3', crypt('clave-prueba', gen_salt('bf', 4)), 'Líder 3', TRUE),
     (4, 'l4', crypt('clave-prueba', gen_salt('bf', 4)), 'Líder 4', TRUE),
-    (5, 'l5', crypt('clave-prueba', gen_salt('bf', 4)), 'Líder 5', TRUE);
+    (5, 'l5', crypt('clave-prueba', gen_salt('bf', 4)), 'Líder 5', TRUE),
+    -- Perfiles V2 (Anexo C §1): representante MSP con ámbito Pichincha, participante sin facultades,
+    -- habilitado para dar de alta comunidades en Pichincha y moderador nacional.
+    (6, 'msp1', crypt('clave-prueba', gen_salt('bf', 4)), 'Representante MSP 1', TRUE),
+    (7, 'p1', crypt('clave-prueba', gen_salt('bf', 4)), 'Participante 1', TRUE),
+    (8, 'alta1', crypt('clave-prueba', gen_salt('bf', 4)), 'Promotor de alta 1', TRUE),
+    (9, 'mod1', crypt('clave-prueba', gen_salt('bf', 4)), 'Moderador 1', TRUE),
+    (10, 'msp2', crypt('clave-prueba', gen_salt('bf', 4)), 'Representante MSP nacional', TRUE);
 
 INSERT INTO comunidad (id, nombre, contacto_responsable) VALUES
     (1, 'Comunidad de prueba 1', 'contacto-privado-1@ejemplo.ec'),
@@ -61,7 +72,33 @@ INSERT INTO cultivo (id, huerto_id, planta_id, zona_id, estado, registrado_en, a
     (4, 1, 3, 2, 'SEMBRADO', '2026-10-30 09:00:00-05', '2026-10-30 09:00:00-05'),
     (5, 1, 4, 2, 'SEMBRADO', '2026-10-30 09:00:00-05', '2026-10-30 09:00:00-05');
 
+-- Asignaciones (RV2-01): cada líder de V1 gestiona su huerto mediante LIDERAZGO vigente; el MSP 1 revisa
+-- Pichincha y el MSP 2 todo el país. Vigentes desde el 1/1/2026, antes del reloj fijo de las pruebas.
+INSERT INTO asignacion (id, usuario_id, permiso, huerto_id, comunidad_id, ambito_territorial, referencia,
+                        registrada_por, desde) VALUES
+    (1, 1, 'LIDERAZGO', 1, NULL, NULL, 'PRUEBA · Acta ficticia H1', 10, '2026-01-01 00:00:00-05'),
+    (2, 2, 'LIDERAZGO', 2, NULL, NULL, 'PRUEBA · Acta ficticia H2', 10, '2026-01-01 00:00:00-05'),
+    (3, 5, 'LIDERAZGO', 3, NULL, NULL, 'PRUEBA · Acta ficticia H3', 10, '2026-01-01 00:00:00-05'),
+    (4, 3, 'LIDERAZGO', 4, NULL, NULL, 'PRUEBA · Acta ficticia H4', 10, '2026-01-01 00:00:00-05'),
+    (5, 4, 'LIDERAZGO', 5, NULL, NULL, 'PRUEBA · Acta ficticia H5', 10, '2026-01-01 00:00:00-05'),
+    (6, 6, 'REVISION_MSP', NULL, NULL, 'EC/Pichincha', 'PRUEBA · Habilitación MSP Pichincha', 10,
+        '2026-01-01 00:00:00-05'),
+    (7, 8, 'ALTA_COMUNIDAD', NULL, NULL, 'EC/Pichincha', 'PRUEBA · Facultad de alta Pichincha', 10,
+        '2026-01-01 00:00:00-05'),
+    (8, 9, 'MODERACION', NULL, NULL, 'EC', 'PRUEBA · Moderación nacional', 10, '2026-01-01 00:00:00-05'),
+    (9, 10, 'REVISION_MSP', NULL, NULL, 'EC', 'PRUEBA · Habilitación MSP nacional', 10, '2026-01-01 00:00:00-05'),
+    (10, 10, 'CATALOGO_MSP', NULL, NULL, 'EC', 'PRUEBA · Catálogo MSP nacional', 10, '2026-01-01 00:00:00-05');
+
+-- El participante p1 aceptó las versiones vigentes y pertenece a la comunidad 1.
+INSERT INTO aceptacion (usuario_id, documento_version_id, aceptada_en)
+SELECT 7, d.id, '2026-10-01 10:00:00-05' FROM documento_version d WHERE d.vigente_hasta IS NULL;
+INSERT INTO integrante (id, comunidad_id, usuario_id, nombre, relacion, inicio_vigencia) VALUES
+    (1, 1, 7, 'Participante 1', 'Vecino', '2026-10-01 10:00:00-05'),
+    (2, 1, NULL, 'Integrante sin cuenta', 'Familiar', '2026-10-01 10:00:00-05');
+
 SELECT setval('usuario_id_seq', 100);
+SELECT setval('asignacion_id_seq', 100);
+SELECT setval('integrante_id_seq', 100);
 SELECT setval('comunidad_id_seq', 100);
 SELECT setval('huerto_id_seq', 100);
 SELECT setval('zona_id_seq', 100);

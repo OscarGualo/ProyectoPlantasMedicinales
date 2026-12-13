@@ -33,8 +33,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 
 /**
- * Seguridad de la versión 1 (AD-03, RN-01, doc 06 §11): sesión con cookie en el servidor, protección CSRF
- * para la SPA del mismo origen y respuestas de error con el catálogo MSG.
+ * Seguridad (AD-V2-02, AD-V2-03): sesión con cookie en el servidor, protección CSRF para la SPA del mismo
+ * origen y respuestas de error con el catálogo MSG. El registro de participantes y los textos vigentes son
+ * públicos; el permiso por ámbito se resuelve en cada servicio con {@link AutorizacionAmbito}.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -66,6 +67,8 @@ public class SeguridadConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/sesion").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/documentos/vigentes").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/cuentas").permitAll()
                         .requestMatchers("/api/publico/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/fotos/**").permitAll()
                         .requestMatchers("/api/**").authenticated()

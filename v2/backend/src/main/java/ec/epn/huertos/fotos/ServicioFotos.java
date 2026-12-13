@@ -1,5 +1,6 @@
 package ec.epn.huertos.fotos;
 
+import ec.epn.huertos.acceso.AutorizacionAmbito;
 import ec.epn.huertos.acceso.UsuarioActual;
 import ec.epn.huertos.comun.ErrorNegocio;
 import ec.epn.huertos.comun.Mensaje;
@@ -21,6 +22,7 @@ public class ServicioFotos {
     private final FotoRepositorio fotos;
     private final ValidadorImagen validador;
     private final JdbcClient jdbc;
+    private final AutorizacionAmbito autorizacion;
     private final Clock reloj;
 
     /** Archivo presente en la solicitud (las fotos de una ficha de planta son opcionales: doc 05 §7.1). */
@@ -61,29 +63,42 @@ public class ServicioFotos {
      */
     @Transactional(readOnly = true)
     public Foto visible(Long id) {
-        long usuario = UsuarioActual.opcional().map(l -> l.id()).orElse(-1L);
-        boolean visible = jdbc.sql("""
+        boolean publica = jdbc.sql("""
                         SELECT EXISTS (
                             SELECT 1 FROM planta p JOIN huerto h ON h.id = p.huerto_id
-                             WHERE p.foto_id = :id AND ((h.publicado AND p.catalogo_codigo IS NOT NULL) OR h.lider_id = :usuario)
+                             WHERE p.foto_id = :id AND h.publicado AND p.catalogo_codigo IS NOT NULL
                             UNION ALL
                             SELECT 1 FROM actividad_version v
                               JOIN actividad a ON a.id = v.actividad_id
                               JOIN cultivo c ON c.id = a.cultivo_id
                               JOIN planta p ON p.id = c.planta_id
                               JOIN huerto h ON h.id = c.huerto_id
-                             WHERE v.foto_id = :id
-                               AND (h.lider_id = :usuario OR (
-                                    h.publicado AND p.catalogo_codigo IS NOT NULL AND v.numero = (SELECT MAX(otra.numero)
-                                        FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id))))
+                             WHERE v.foto_id = :id AND h.publicado AND p.catalogo_codigo IS NOT NULL
+                               AND v.numero = (SELECT MAX(otra.numero)
+                                                 FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id))
                         """)
                 .param("id", id)
-                .param("usuario", usuario)
                 .query(Boolean.class)
                 .single();
+        // Las demás fotos solo las ve quien gestiona hoy su huerto (asignación LIDERAZGO vigente, RV2-01).
+        boolean visible = publica || UsuarioActual.opcional()
+                .map(cuenta -> huertosDeFoto(id).stream().anyMatch(h -> autorizacion.tieneLiderazgoHuerto(cuenta.id(), h)))
+                .orElse(false);
         Optional<Foto> foto = visible ? fotos.findById(id) : Optional.empty();
         Foto f = foto.orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
         f.getContenido(); // carga el contenido perezoso dentro de la transacción
         return f;
+    }
+
+    private java.util.List<Long> huertosDeFoto(Long id) {
+        return jdbc.sql("""
+                        SELECT p.huerto_id FROM planta p WHERE p.foto_id = :id
+                        UNION
+                        SELECT c.huerto_id FROM actividad_version v
+                          JOIN actividad a ON a.id = v.actividad_id JOIN cultivo c ON c.id = a.cultivo_id
+                         WHERE v.foto_id = :id""")
+                .param("id", id)
+                .query(Long.class)
+                .list();
     }
 }

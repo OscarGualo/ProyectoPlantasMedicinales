@@ -2,12 +2,9 @@ package ec.epn.huertos.huertos;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,9 +24,9 @@ public class Huerto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "comunidad_id")
-    private Comunidad comunidad;
+    /** Comunidad dueña (M2). Solo el identificador: M3 no depende de M2. */
+    @Column(name = "comunidad_id", nullable = false)
+    private Long comunidadId;
 
     @Column(name = "lider_id", nullable = false)
     private Long liderId;

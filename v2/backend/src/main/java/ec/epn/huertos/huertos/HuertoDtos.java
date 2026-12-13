@@ -26,12 +26,12 @@ public final class HuertoDtos {
                                 String fuenteAgua, String tecnicaRiego, String tipoAbono, boolean publicado,
                                 String comunidad, String contactoResponsable) {
 
-        static HuertoGestion de(Huerto h) {
+        static HuertoGestion de(Huerto h, ConsultaComunidad.DatosComunidad c) {
             return new HuertoGestion(h.getId(), h.getNombre(), h.getDescripcion(), h.getProvincia(),
                     h.getParroquia(), h.getDireccion(), h.getLatitud(), h.getLongitud(), h.getZonaHoraria(),
                     h.getSuperficieM2(), h.getDiseno(), h.getTipoCerca(), h.getTipoSuelo(), h.getFuenteAgua(),
-                    h.getTecnicaRiego(), h.getTipoAbono(), h.isPublicado(), h.getComunidad().getNombre(),
-                    h.getComunidad().getContactoResponsable());
+                    h.getTecnicaRiego(), h.getTipoAbono(), h.isPublicado(), c.nombre(),
+                    c.contactoResponsable());
         }
     }
 

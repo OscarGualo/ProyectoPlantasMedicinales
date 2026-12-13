@@ -2,10 +2,9 @@ package ec.epn.huertos.retos;
 
 import ec.epn.huertos.actividades.ServicioActividades;
 import ec.epn.huertos.actividades.ServicioActividades.SiembraVigente;
-import ec.epn.huertos.comun.ErrorNegocio;
 import ec.epn.huertos.comun.Mensaje;
 import ec.epn.huertos.huertos.Huerto;
-import ec.epn.huertos.huertos.HuertoRepositorio;
+import ec.epn.huertos.huertos.ServicioHuertos;
 import ec.epn.huertos.luna.ActividadesPorFase;
 import ec.epn.huertos.retos.RetoVista.Insignia;
 import ec.epn.huertos.retos.RetoVista.Sustento;
@@ -28,16 +27,16 @@ public class ServicioRetos {
     static final String ALCANCE = "La insignia reconoce una práctica documentada. No otorga puntos, niveles ni "
             + "posiciones, y no certifica talentos ni aprendizajes.";
 
-    private final HuertoRepositorio huertos;
+    private final ServicioHuertos huertos;
     private final ServicioActividades actividades;
 
     /** Reto de la comunidad del huerto; huerto inexistente o no publicado: MSG-14. */
     @Transactional(readOnly = true)
     public RetoVista reto(Long huertoId) {
-        Huerto h = huertos.publicado(huertoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
-        var sustento = ElegibilidadInsignia.sustento(actividades.siembrasVigentesDeComunidad(h.getComunidad().getId()));
+        Huerto h = huertos.publicado(huertoId);
+        var sustento = ElegibilidadInsignia.sustento(actividades.siembrasVigentesDeComunidad(h.getComunidadId()));
         Insignia insignia = sustento.map(s -> new Insignia(RETO, sustentoDe(s))).orElse(null);
-        return new RetoVista(h.getId(), h.getNombre(), h.getComunidad().getNombre(), RETO, EXPLICACION,
+        return new RetoVista(h.getId(), h.getNombre(), huertos.nombreComunidad(h), RETO, EXPLICACION,
                 ActividadesPorFase.FUENTE, ALCANCE, insignia,
                 insignia == null ? Mensaje.MSG_18.codigo() : null,
                 insignia == null ? Mensaje.MSG_18.texto() : null);

@@ -1,0 +1,19 @@
+package ec.epn.huertos.acceso;
+
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Pertenencia vigente de una cuenta a una comunidad. La implementa M2 (comunidades), así
+ * {@link AutorizacionAmbito} la consulta sin que M1 dependa de M2 (diseño detallado, Parte IV, Figura 3).
+ */
+public interface ConsultaPertenencia {
+
+    boolean vigente(Long usuarioId, Long comunidadId, Instant t);
+
+    /** Comunidades a las que la cuenta pertenece en {@code t}, con su nombre. */
+    List<ComunidadVinculada> comunidadesDe(Long usuarioId, Instant t);
+
+    record ComunidadVinculada(Long id, String nombre) {
+    }
+}

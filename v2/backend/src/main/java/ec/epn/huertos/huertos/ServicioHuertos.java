@@ -28,11 +28,12 @@ public class ServicioHuertos {
     private final HuertoRepositorio huertos;
     private final ZonaRepositorio zonas;
     private final AutorizacionHuerto autorizacion;
+    private final ConsultaComunidad comunidades;
 
     @Transactional(readOnly = true)
     public HuertoGestion paraGestion(Long huertoId) {
         autorizacion.verificarLider(huertoId);
-        return HuertoGestion.de(cargar(huertoId));
+        return gestion(cargar(huertoId));
     }
 
     /** HU-003: coordenadas obligatorias y dentro de rango; si no, MSG-06 y se conserva la ubicación anterior. */
@@ -50,7 +51,7 @@ public class ServicioHuertos {
         h.setLongitud(s.longitud());
         // La fase lunar se evalúa en la hora local del huerto (AD-10, RN-09).
         h.setZonaHoraria(esGalapagos(h.getProvincia()) ? ZONA_GALAPAGOS : ZONA_CONTINENTAL);
-        return HuertoGestion.de(h);
+        return gestion(h);
     }
 
     /** HU-004: nombre obligatorio (MSG-04) y superficie ≥ 0 (MSG-05). */
@@ -73,7 +74,7 @@ public class ServicioHuertos {
         h.setFuenteAgua(limpio(s.fuenteAgua()));
         h.setTecnicaRiego(limpio(s.tecnicaRiego()));
         h.setTipoAbono(limpio(s.tipoAbono()));
-        return HuertoGestion.de(h);
+        return gestion(h);
     }
 
     /** HU-005: solo se publica un huerto con nombre y coordenadas (RN-02). */
@@ -88,7 +89,7 @@ public class ServicioHuertos {
             throw ErrorNegocio.campoObligatorio("Nombre", "nombre");
         }
         h.setPublicado(true);
-        return HuertoGestion.de(h);
+        return gestion(h);
     }
 
     @Transactional(readOnly = true)
@@ -108,6 +109,39 @@ public class ServicioHuertos {
         return zonas.findByHuertoIdOrderByCodigo(huertoId).stream().map(ZonaVista::de).toList();
     }
 
+
+    /** Nombre de la comunidad del huerto, para las vistas públicas (sin el contacto privado). */
+    @Transactional(readOnly = true)
+    public String nombreComunidad(Huerto h) {
+        return comunidades.datos(h.getComunidadId()).map(ConsultaComunidad.DatosComunidad::nombre).orElse(null);
+    }
+
+    /**
+     * Primer huerto de una comunidad recién registrada (HU-023): borrador sin publicar, con nombre y ubicación
+     * administrativa. Lo invoca M2 dentro de su transacción de alta; la facultad ya se comprobó allí.
+     */
+    @Transactional
+    public Long crearBorrador(Long comunidadId, Long registradoPor, String nombre, String provincia,
+                              String parroquia) {
+        Huerto h = new Huerto();
+        h.setComunidadId(comunidadId);
+        h.setLiderId(registradoPor);
+        h.setNombre(nombre);
+        h.setProvincia(provincia);
+        h.setParroquia(parroquia);
+        h.setZonaHoraria(esGalapagos(provincia) ? ZONA_GALAPAGOS : ZONA_CONTINENTAL);
+        return huertos.save(h).getId();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> idsDeComunidad(Long comunidadId) {
+        return huertos.findByComunidadIdOrderById(comunidadId).stream().map(Huerto::getId).toList();
+    }
+
+    private HuertoGestion gestion(Huerto h) {
+        var c = comunidades.datos(h.getComunidadId()).orElseThrow();
+        return HuertoGestion.de(h, c);
+    }
 
     private Huerto cargar(Long id) {
         // La autorización ya verificó que el huerto existe y pertenece al líder.

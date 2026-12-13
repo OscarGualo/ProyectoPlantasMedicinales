@@ -1,4 +1,4 @@
-# Integración continua: pruebas y construcción del proyecto.
+# Integración continua: pruebas y construcción de la versión 2 (carpeta v2/).
 name: CI
 
 on:
@@ -21,11 +21,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: v2/backend/pom.xml
 
       # Testcontainers usa Docker para crear PostgreSQL temporal.
       - name: Pruebas unitarias y de integración
-        working-directory: backend
+        working-directory: v2/backend
         run: ./mvnw -B verify
 
       - name: Reporte de pruebas y cobertura
@@ -34,8 +34,8 @@ jobs:
         with:
           name: reportes-backend
           path: |
-            backend/target/surefire-reports/
-            backend/target/site/jacoco/
+            v2/backend/target/surefire-reports/
+            v2/backend/target/site/jacoco/
           if-no-files-found: ignore
 
   frontend:
@@ -48,14 +48,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: v2/frontend/package-lock.json
 
       - name: Instalar dependencias
-        working-directory: frontend
+        working-directory: v2/frontend
         run: npm ci
 
       - name: Compilar
-        working-directory: frontend
+        working-directory: v2/frontend
         run: npm run build
 
   navegador:
@@ -69,25 +69,25 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: v2/backend/pom.xml
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: v2/frontend/package-lock.json
 
       - name: Iniciar PostgreSQL de pruebas
         run: docker compose up -d --wait postgres
 
       - name: Instalar dependencias y Chromium
-        working-directory: frontend
+        working-directory: v2/frontend
         run: |
           npm ci
           npx playwright install --with-deps chromium
 
       - name: Ejecutar recorridos
-        working-directory: frontend
+        working-directory: v2/frontend
         run: npx playwright test
 
       - uses: actions/upload-artifact@v4
@@ -95,8 +95,8 @@ jobs:
         with:
           name: reporte-playwright
           path: |
-            frontend/playwright-report/
-            frontend/test-results/
+            v2/frontend/playwright-report/
+            v2/frontend/test-results/
           if-no-files-found: ignore
 
       - name: Retirar PostgreSQL de pruebas

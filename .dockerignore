@@ -7,11 +7,14 @@
 .taste-skill
 docs
 docker
+# La imagen se construye solo con la V2 (v2/); la V1 de la raíz no entra al contexto.
+backend
+frontend
 **/node_modules
-frontend/dist
-frontend/test-results
-frontend/playwright-report
-backend/target
-backend/src/main/resources/static
+v2/frontend/dist
+v2/frontend/test-results
+v2/frontend/playwright-report
+v2/backend/target
+v2/backend/src/main/resources/static
 .env
 *.env.local

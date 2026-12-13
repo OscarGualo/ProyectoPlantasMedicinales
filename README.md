@@ -1,8 +1,14 @@
 # Huertos Medicinales Comunitarios
 
 Aplicación web educativa con gamificación para los huertos medicinales comunitarios del Ecuador
-(ISWD652 Calidad de Software, EPN, período 2026-B). Este repositorio contiene la **versión 1**
-(iteración 1, entrega el 13/11/2026): las historias HU-001 a HU-020.
+(ISWD652 Calidad de Software, EPN, período 2026-B).
+
+| Versión | Código | Documentos | Estado |
+|---|---|---|---|
+| **V2** | [`v2/`](v2) | [`docs/v2/`](docs/v2) | En desarrollo. Es la que construyen el `Dockerfile` y el CI. |
+| V1 | [`backend/`](backend) y [`frontend/`](frontend) | [`docs/v1/`](docs/v1) | Entregada el 13/11/2026 (HU-001 a HU-020). Se conserva sin cambios y se reconstruye desde el tag `v1.0`. |
+
+Funcionalidad de la V1, base de la V2:
 
 - **Visitante (sin cuenta):** mapa de huertos, ficha pública, recorrido 3D, calendario lunar y reto
   *Documentación lunar*.
@@ -23,13 +29,14 @@ Aplicación web educativa con gamificación para los huertos medicinales comunit
 ## Estructura
 
 ```text
-backend/             Spring Boot 4 (Java 21): API REST, seguridad, reglas de negocio y cálculo lunar
-frontend/            React 19 + Vite + TypeScript: mapa (Leaflet), 3D (three.js), calendario, reto y gestión
-docs/                Documentos 01 a 06 del proyecto
+v2/backend/          V2 · Spring Boot 4 (Java 21): API REST, seguridad, reglas de negocio y cálculo lunar
+v2/frontend/         V2 · React 19 + Vite + TypeScript: mapa (Leaflet), 3D (three.js), calendario, reto y gestión
+backend/, frontend/  V1 entregada
+docs/v1/, docs/v2/   Documentación de cada versión
 docker/initdb/       Script que crea la base de las pruebas en navegador (huertos_e2e)
 docker-compose.yml   PostgreSQL local y, con el perfil app, la aplicación completa
-Dockerfile           Imagen única: compila el frontend y lo sirve desde el backend
-.github/workflows/   CI: pruebas del backend, build del frontend e imagen Docker
+Dockerfile           Imagen única de la V2: compila v2/frontend y lo sirve desde v2/backend
+.github/workflows/   CI de la V2: pruebas del backend, build del frontend e imagen Docker
 ```
 
 Arquitectura: monolito modular (doc 06, AD-01). Una sola imagen sirve la API en `/api/**` y la aplicación React en
@@ -82,11 +89,11 @@ Requisitos: JDK 21 o superior, Node.js 22 LTS y Docker Desktop.
 ```bash
 docker compose up -d                 # solo PostgreSQL, en localhost:5433 (usuario y clave: huertos)
 
-cd backend
+cd v2/backend
 DEMO_PASSWORD=una-clave-local ./mvnw spring-boot:run      # API en http://localhost:8080
 #   PowerShell: $env:DEMO_PASSWORD="una-clave-local"; .\mvnw.cmd spring-boot:run
 
-cd frontend                          # en otra terminal
+cd v2/frontend                       # en otra terminal, desde la raíz
 npm install
 npm run dev                          # http://localhost:5173 (envía /api al backend)
 ```
@@ -96,17 +103,17 @@ La base del contenedor usa el puerto **5433** del equipo para no chocar con un P
 ## Pruebas
 
 ```bash
-cd backend
+cd v2/backend
 ./mvnw verify                        # unitarias + integración de API (requiere Docker en ejecución)
 ```
 
 Las pruebas de integración usan Testcontainers: cada ejecución levanta un PostgreSQL efímero, con el reloj fijado en
 31/10/2026 12:00 y los datos de prueba del documento 05 §7. El reporte de cobertura queda en
-`backend/target/site/jacoco/index.html`.
+`v2/backend/target/site/jacoco/index.html`.
 
 Si Docker no está disponible, se puede usar un PostgreSQL local desechable
 en `127.0.0.1:55432`, base `huertos_test` y usuario y contraseña de prueba
-`huertos`. La alternativa se activa desde la carpeta backend con:
+`huertos`. La alternativa se activa desde la carpeta v2/backend con:
 
 ./mvnw verify -Dhuertos.pruebas.postgres-externo=true
 
@@ -119,7 +126,7 @@ Esta instancia se reserva exclusivamente para pruebas.
 
 ```bash
 docker compose up -d                 # la base debe estar arriba
-cd frontend
+cd v2/frontend
 npx playwright install chromium      # solo la primera vez
 npx playwright test                  # recorridos en navegador, incluido P-055 (demostración completa)
 ```
@@ -197,7 +204,7 @@ Si la base está en la misma red privada del servicio, puede no hacer falta.
 compilación del frontend, recorridos Playwright con PostgreSQL y
 construcción de la imagen Docker.
 
-El flujo se activa en cada pull request y en los cambios enviados a `main`.
+El flujo se activa en cada pull request y en los cambios enviados a `main` o `develop`.
 La imagen se construye después de que los otros tres trabajos terminen
 correctamente. Los reportes de pruebas y cobertura se publican como
 artefactos en GitHub Actions.
@@ -234,12 +241,11 @@ valores de ejemplo.
 
 | Documento | Contenido |
 |---|---|
-| [01 Visión y alcance](docs/01_Vision_y_alcance_v0.5.md) | Objetivos, capacidades C1–C8 y alcance |
-| [02 Plan de la iteración 1](docs/02_Plan_iteracion_1_v1.3.md) | Historias, esfuerzo, calendario y definición de terminado |
-| [03 Historias de usuario](docs/03_Historias_de_usuario_I1_v1.2.md) | HU-001 a HU-020 con criterios de aceptación |
-| [04 Casos de prueba](docs/04_Casos_de_prueba_I1_v1.2.md) | P-001 a P-055 y registro de ejecuciones |
-| [05 Reglas, datos y trazabilidad](docs/05_Reglas_datos_y_trazabilidad_v1.2.md) | Glosario, reglas RN, mensajes MSG y datos de prueba |
-| [06 Arquitectura y diseño](docs/06_Arquitectura_y_diseno_v0.1.md) | Monolito modular, modelo de datos, API y pruebas |
+| [Diseño V2 · resumen](docs/v2/Diseno_V2_resumen_techmOS.md) | Línea base, arquitectura C4, modelo de datos y diseño de software |
+| [Diseño V2 · detalle](docs/v2/Diseno_V2_detalle_techmOS.md) | Las mismas partes con todo el detalle |
+| [Matriz de trazabilidad V2](docs/v2/Matriz_de_trazabilidad_V2_techmOS.md) | Requisitos y su diseño |
+| [Diagramas V2 en SVG](docs/v2/diagramas) | C4, clases, datos, conexiones, estados y secuencias |
+| [Documentación de la V1](docs/v1/README.md) | Documentos entregados con la V1 |
 
 Estado del trabajo y siguientes pasos: [`SIGUIENTES_PASOS.md`](SIGUIENTES_PASOS.md).
 
@@ -253,4 +259,4 @@ Estado del trabajo y siguientes pasos: [`SIGUIENTES_PASOS.md`](SIGUIENTES_PASOS.
 
 La comunidad escoge al líder y el MSP lo autoriza. El líder incorpora fichas del catálogo institucional de lectura y gestiona fotografías, cultivos y evidencias; no redacta información medicinal. La carga inicial contiene cuatro fichas trazadas a los anexos MSP, sin dosis ni usos terapéuticos incorporados. V4 conserva relaciones y registros operativos, sustituye el contenido educativo coincidente por su referencia institucional y mantiene privados los registros sin correspondencia.
 
-La documentación actual está en [docs/v2_2](docs/v2_2/README.md). El candidato se verificó localmente con 94 pruebas Java, 21 recorridos y migración de una copia V3 a V4; el CI de la nueva integración debe ejecutarse en GitHub. No usar datos o contraseñas de demostración como acreditación de autorización real.
+La documentación de la V1 está en [docs/v1](docs/v1/README.md). El candidato se verificó localmente con 94 pruebas Java, 21 recorridos y migración de una copia V3 a V4; el CI de la nueva integración debe ejecutarse en GitHub. No usar datos o contraseñas de demostración como acreditación de autorización real.

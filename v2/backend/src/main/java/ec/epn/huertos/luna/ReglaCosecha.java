@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.text.Normalizer;
 import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -33,6 +34,10 @@ public class ReglaCosecha implements ReglaLunarPorEtapa {
 
     private static final Set<String> PARTES_DE_RESERVA = Set.of("SEMILLAS", "RAICES");
 
+    /** Nombre visible de cada parte en los mensajes MSG-51 a MSG-53. */
+    private static final Map<String, String> NOMBRES = Map.of(
+            "HOJAS", "hojas", "FLORES", "flores", "FRUTOS", "frutos", "SEMILLAS", "semillas", "RAICES", "raíces");
+
     private final Set<FaseLunar> fasesHojasFloresFrutos = EnumSet.of(FaseLunar.LUNA_CRECIENTE, FaseLunar.LUNA_LLENA);
 
     private final Set<FaseLunar> fasesSemillasRaices = EnumSet.of(FaseLunar.LUNA_MENGUANTE);
@@ -56,7 +61,7 @@ public class ReglaCosecha implements ReglaLunarPorEtapa {
     public CondicionLunar evaluar(Optional<FaseLunar> fase, ContextoEvaluacion c) {
         String parte = normalizar(c.parteCosechada());
         Set<FaseLunar> admitidas = fasesPara(parte);
-        String labor = "cosecha de " + c.parteCosechada().trim().toLowerCase(Locale.ROOT);
+        String labor = "cosecha de " + NOMBRES.get(parte);
         if (fase.isEmpty()) {
             return new CondicionLunar(Resultado.PENDIENTE, null, Mensaje.MSG_53.codigo(), Mensaje.MSG_53.texto(labor),
                     REGLA);

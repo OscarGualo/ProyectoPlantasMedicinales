@@ -172,8 +172,8 @@ function FormularioSiembra({ cultivoId, alRegistrar }: { cultivoId: number; alRe
         <Campo
           etiqueta="Fotografía"
           obligatorio
-          error={envio.errorDe('foto') ?? (fotoGrande ? 'La imagen supera 5 MB: elige una más liviana.' : null)}
-          ayuda="JPEG o PNG de hasta 5 MB. Es la evidencia de la siembra."
+          error={envio.errorDe('foto') ?? (fotoGrande ? 'La imagen supera 5 MiB: elige una más liviana.' : null)}
+          ayuda="JPEG o PNG de hasta 5 MiB. Es la evidencia de la siembra."
         >
           {(p) => (
             <input
@@ -209,6 +209,7 @@ const ETIQUETA_RESULTADO: Record<CondicionLunar['resultado'], string> = {
   CONFORME: 'Conforme',
   NO_CONFORME: 'No conforme',
   PENDIENTE: 'Pendiente',
+  NO_APLICA: 'No aplica',
 }
 
 function SelloLunar({ condicion }: { condicion: CondicionLunar }) {
@@ -373,8 +374,8 @@ function FormularioCorreccion({
         <Campo
           etiqueta="Nueva fotografía"
           className="ancho-completo"
-          error={envio.errorDe('foto') ?? (fotoGrande ? 'La imagen supera 5 MB: elige una más liviana.' : null)}
-          ayuda="Opcional. JPEG o PNG de hasta 5 MB. Si no eliges una, se conserva la actual."
+          error={envio.errorDe('foto') ?? (fotoGrande ? 'La imagen supera 5 MiB: elige una más liviana.' : null)}
+          ayuda="Opcional. JPEG o PNG de hasta 5 MiB. Si no eliges una, se conserva la actual."
         >
           {(p) => (
             <input

@@ -1047,3 +1047,86 @@ export interface ExpedienteHitoVista {
   decisionVigenteId: number | null
   respaldos: RespaldoRevisable[]
 }
+
+// ---------------------------------------------------------------- Foro (M11; RV2-20)
+
+export type TipoDecisionForo = 'APROBADA' | 'RECHAZADA' | 'RETIRADA'
+export type EstadoAporte = 'PENDIENTE' | 'PUBLICADA' | 'RECHAZADA' | 'RETIRADA'
+
+/** Tema o respuesta con su versión publicada (GET /api/publico/foro): un tema seguido de sus respuestas. */
+export interface AportePublico {
+  id: number
+  temaId: number | null
+  tema: string
+  texto: string
+  autor: string
+  comunidad: string
+  publicadoEn: string
+}
+
+export interface VersionAporte {
+  id: number
+  numero: number
+  titulo: string | null
+  contenido: string
+  enviadaEn: string
+  estado: EstadoAporte
+  motivo: string | null
+  decididaEn: string | null
+  /** MSG-40 si está pendiente; MSG-46 con el motivo si fue rechazada. */
+  mensaje: string | null
+}
+
+export interface AporteVista {
+  id: number
+  temaId: number | null
+  tema: string | null
+  comunidad: string
+  creadoEn: string
+  versionPublicada: number | null
+  visible: boolean
+  retiradoEn: string | null
+  editable: boolean
+  versiones: VersionAporte[]
+}
+
+/** GET /api/yo/aportes (RF-152). */
+export interface MisAportes {
+  comunidades: ComunidadVinculada[]
+  reglas: DocumentoVista
+  reglasAceptadas: boolean
+  aportes: AporteVista[]
+}
+
+export interface AporteEnviado {
+  mensaje: string
+  aporte: AporteVista
+}
+
+/** Versión pendiente en la bandeja del líder (GET /api/foro/pendientes). */
+export interface PendienteForo {
+  aporteId: number
+  versionId: number
+  numero: number
+  esRespuesta: boolean
+  tema: string | null
+  comunidad: string
+  autor: string
+  titulo: string | null
+  contenido: string
+  enviadaEn: string
+  tituloPublicado: string | null
+  contenidoPublicado: string | null
+}
+
+export interface DecisionForoVista {
+  id: number
+  aporteId: number
+  versionId: number
+  numero: number
+  tipo: TipoDecisionForo
+  reglaAplicada: string
+  motivo: string | null
+  actor: string
+  decididaEn: string
+}

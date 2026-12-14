@@ -45,6 +45,13 @@ class ConsultasComunidad implements ConsultaPertenencia, ConsultaComunidad {
 
     @Override
     @Transactional(readOnly = true)
+    public java.util.Map<Long, String> nombresComunidades(java.util.Collection<Long> comunidadIds) {
+        return comunidadIds.isEmpty() ? java.util.Map.of() : comunidades.findAllById(comunidadIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Comunidad::getId, Comunidad::getNombre));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ComunidadVinculada> comunidadesDe(Long usuarioId, Instant t) {
         return integrantes.findByUsuarioIdOrderById(usuarioId).stream()
                 .filter(i -> i.vigenteEn(t))

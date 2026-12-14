@@ -139,6 +139,19 @@ public class ServicioCuentas {
         }
     }
 
+    /** Versión vigente de un documento (el foro guarda la de sus reglas en cada versión enviada, RV2-20.1). */
+    @Transactional(readOnly = true)
+    public DocumentoVista vigenteDe(TipoDocumento tipo) {
+        return DocumentoVista.de(vigente(tipo));
+    }
+
+    /** Nombre visible de cada cuenta pedida (autoría de un aporte del foro, RF-076). */
+    @Transactional(readOnly = true)
+    public java.util.Map<Long, String> nombres(Collection<Long> usuarioIds) {
+        return usuarioIds.isEmpty() ? java.util.Map.of() : usuarios.findAllById(usuarioIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Usuario::getId, Usuario::getNombre));
+    }
+
     @Transactional(readOnly = true)
     public List<AceptacionVista> constancias(Long usuarioId) {
         return aceptaciones.findByUsuarioIdOrderByAceptadaEn(usuarioId).stream()

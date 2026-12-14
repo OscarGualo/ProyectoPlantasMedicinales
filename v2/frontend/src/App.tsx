@@ -21,6 +21,7 @@ const enrutador = createBrowserRouter([
       { path: '/calendario', lazy: async () => ({ Component: (await import('./paginas/Calendario')).Calendario }) },
       { path: '/aprender', lazy: async () => ({ Component: (await import('./paginas/publico/Aprender')).Aprender }) },
       { path: '/ranking', lazy: async () => ({ Component: (await import('./paginas/publico/Ranking')).Ranking }) },
+      { path: '/foro', lazy: async () => ({ Component: (await import('./paginas/publico/Foro')).Foro }) },
       { path: '/fuentes', lazy: async () => ({ Component: (await import('./paginas/publico/Fuentes')).Fuentes }) },
       { path: '/ingresar', lazy: async () => ({ Component: (await import('./paginas/Ingresar')).Ingresar }) },
       { path: '/registro', lazy: async () => ({ Component: (await import('./paginas/cuenta/Registro')).Registro }) },
@@ -81,6 +82,10 @@ const enrutador = createBrowserRouter([
               {
                 path: 'misiones',
                 lazy: async () => ({ Component: (await import('./paginas/gestion/Misiones')).Misiones }),
+              },
+              {
+                path: 'foro',
+                lazy: async () => ({ Component: (await import('./paginas/gestion/ForoPendientes')).ForoPendientes }),
               },
               {
                 path: 'agenda',

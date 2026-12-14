@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { BookOpenText, CalendarDots, Flag, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut, Trophy } from '@phosphor-icons/react'
+import { BookOpenText, CalendarDots, ChatsCircle, Flag, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut, Trophy } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
 import { tieneFacultad } from '../api/tipos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
@@ -44,11 +44,14 @@ export function Diseno() {
 
   // Destinos por perfil (HU-001 CA-01): como máximo cinco, para la barra inferior en celulares.
   // El ranking siempre está en la barra de escritorio; en la barra inferior, solo mientras quepa (cinco destinos).
-  const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean; soloEscritorio?: boolean }[] = [
+  const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean; soloEscritorio?: boolean; soloAmplio?: boolean }[] = [
     { a: '/', texto: 'Mapa', icono: MapTrifold, fin: true },
     { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', icono: CalendarDots, fin: false },
     { a: '/aprender', texto: 'Aprender', icono: BookOpenText, fin: false },
     { a: '/ranking', texto: 'Ranking', icono: Trophy, fin: false, soloEscritorio: sesion.autenticado },
+    // El foro va en la barra de las pantallas amplias; en tabletas y celulares se llega desde el pie (la barra
+    // de escritorio ya ocupa su ancho con seis destinos y la inferior admite cinco).
+    { a: '/foro', texto: 'Foro', icono: ChatsCircle, fin: false, soloEscritorio: true, soloAmplio: true },
   ]
   if (!sesion.autenticado) {
     destinos.push({ a: '/ingresar', texto: 'Ingresar', icono: SignIn, fin: false })
@@ -77,8 +80,8 @@ export function Diseno() {
           </Link>
 
           <nav className="nav-escritorio" aria-label="Principal">
-            {destinos.map(({ a, texto, icono: Icono, fin }) => (
-              <NavLink key={a} to={a} end={fin}>
+            {destinos.map(({ a, texto, icono: Icono, fin, soloAmplio }) => (
+              <NavLink key={a} to={a} end={fin} className={soloAmplio ? 'solo-amplio' : undefined}>
                 <Icono size={20} aria-hidden="true" />
                 {texto}
               </NavLink>
@@ -120,6 +123,7 @@ export function Diseno() {
               Wikimedia Commons
             </a>
             . Mapa: © colaboradores de OpenStreetMap. <Link to="/fuentes">Fuentes del producto</Link> ·{' '}
+            <Link to="/foro">Foro de las comunidades</Link> ·{' '}
             <Link to="/ranking">Ranking de huertos</Link>.
           </p>
         </div>

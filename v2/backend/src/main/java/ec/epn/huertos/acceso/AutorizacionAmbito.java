@@ -138,6 +138,45 @@ public class AutorizacionAmbito {
         return buscar(actor.id(), a -> a.getPermiso() == permiso).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
     }
 
+    /**
+     * Permiso vigente cuyo ámbito cubre la comunidad: asignación sobre esa comunidad o territorial que cubre todos
+     * sus huertos (por ejemplo, {@link Permiso#MODERACION}, de ámbito territorial o de comunidad). Si falta, MSG-47.
+     */
+    @Transactional(readOnly = true)
+    public Asignacion exigirEnComunidad(Permiso permiso, Long comunidadId) {
+        LiderSesion actor = actor();
+        List<UbicacionHuerto> deComunidad = huertos.ubicaciones().stream()
+                .filter(u -> comunidadId.equals(u.comunidadId())).toList();
+        return buscar(actor.id(), a -> a.getPermiso() == permiso && (comunidadId.equals(a.getComunidadId())
+                || a.getAmbitoTerritorial() != null && (Territorio.ECUADOR.equals(a.getAmbitoTerritorial())
+                || !deComunidad.isEmpty() && deComunidad.stream()
+                        .allMatch(u -> Territorio.cubre(a.getAmbitoTerritorial(), u.provincia(), u.parroquia())))))
+                .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+    }
+
+    /** ¿La cuenta de la sesión tiene alguna asignación vigente del permiso? (por ejemplo, mostrar el retiro). */
+    @Transactional(readOnly = true)
+    public boolean tienePermiso(Long usuarioId, Permiso permiso) {
+        return buscar(usuarioId, a -> a.getPermiso() == permiso).isPresent();
+    }
+
+    /**
+     * Comunidades en que la cuenta de la sesión tiene liderazgo vigente: por asignación de comunidad o de alguno de
+     * sus huertos (bandeja del foro, HU-039). Sin ninguna, MSG-47.
+     */
+    @Transactional(readOnly = true)
+    public List<Long> comunidadesConLiderazgo() {
+        LiderSesion actor = actor();
+        List<Long> ids = vigentesDe(actor.id()).stream().filter(a -> a.getPermiso() == Permiso.LIDERAZGO)
+                .flatMap(a -> a.getComunidadId() != null ? java.util.stream.Stream.of(a.getComunidadId())
+                        : huertos.ubicacion(a.getHuertoId()).map(UbicacionHuerto::comunidadId).stream())
+                .distinct().toList();
+        if (ids.isEmpty()) {
+            throw ErrorNegocio.de(Mensaje.MSG_47);
+        }
+        return ids;
+    }
+
     /** Pertenencia vigente de la cuenta de la sesión a la comunidad; si falta, MSG-47. */
     @Transactional(readOnly = true)
     public LiderSesion exigirPertenencia(Long comunidadId) {

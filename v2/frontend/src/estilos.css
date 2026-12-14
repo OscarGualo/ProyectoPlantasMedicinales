@@ -3489,3 +3489,159 @@ textarea.control {
 .boton-salir {
   white-space: nowrap;
 }
+
+/* ---------- Foro (HU-070 a HU-075, HU-038, HU-039) ---------- */
+/* Cada hilo es una etiqueta sobre la banda; las respuestas cuelgan de ella con una sangría y su flecha. */
+.hilos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--e-4);
+}
+
+.hilo {
+  background: var(--papel);
+  padding: var(--e-4);
+  display: grid;
+  gap: var(--e-3);
+}
+
+.hilo h3 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-stretch: var(--ancho-titulo);
+  overflow-wrap: anywhere;
+}
+
+.autoria-aporte {
+  margin: var(--e-1) 0 0;
+  font-size: var(--t-nota);
+  color: var(--tinta-suave);
+}
+
+.texto-aporte {
+  margin: var(--e-2) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: 70ch;
+  line-height: 1.6;
+}
+
+.respuestas {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--e-4);
+  display: grid;
+  gap: var(--e-2);
+}
+
+.respuesta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  background: var(--banda);
+}
+
+.respuesta-marca {
+  margin-top: 2px;
+  color: var(--tinta-suave);
+}
+
+.respuesta .autoria-aporte {
+  margin-top: 0;
+}
+
+.hilo .formulario,
+.respuesta .formulario {
+  margin-top: var(--e-2);
+}
+
+.boton-retiro {
+  margin-top: var(--e-2);
+  color: var(--error);
+}
+
+.retiro-foro {
+  border-left: 4px solid var(--error);
+  padding-left: var(--e-3);
+}
+
+.reglas-foro {
+  display: grid;
+  gap: var(--e-3);
+  margin-bottom: var(--e-5);
+}
+
+.reglas-foro .acciones-fila {
+  align-items: center;
+}
+
+.version-reglas {
+  font-weight: 400;
+  color: var(--tinta-suave);
+  font-size: var(--t-nota);
+}
+
+/* El foro entra en la barra de escritorio solo cuando cabe junto a los otros seis destinos. */
+.nav-escritorio a.solo-amplio {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .nav-escritorio a.solo-amplio {
+    display: inline-flex;
+  }
+}
+
+.mis-aportes li,
+.bandeja-foro li {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.mis-aportes strong,
+.bandeja-foro strong {
+  overflow-wrap: anywhere;
+}
+
+.historial-aporte summary {
+  cursor: pointer;
+  color: var(--enlace);
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.historial-aporte ol {
+  margin: 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-2);
+  font-size: var(--t-nota);
+}
+
+.sello-aporte-pendiente {
+  color: var(--sello-neutro);
+}
+
+.sello-aporte-publicada {
+  color: var(--sello-fria);
+}
+
+.sello-aporte-rechazada {
+  color: var(--sello-ambar);
+}
+
+.sello-aporte-retirada {
+  color: var(--sello-caliente);
+}
+
+@media (max-width: 640px) {
+  .respuestas {
+    padding-left: var(--e-2);
+  }
+}

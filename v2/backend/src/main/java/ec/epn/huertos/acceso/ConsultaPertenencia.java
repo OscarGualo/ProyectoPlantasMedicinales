@@ -20,6 +20,9 @@ public interface ConsultaPertenencia {
     /** Nombre de cada integrante pedido (atribución visible para el líder de su comunidad, HU-086). */
     java.util.Map<Long, String> nombresIntegrantes(java.util.Collection<Long> integranteIds);
 
+    /** Nombre de cada comunidad pedida (comunidad autora de un aporte del foro, RF-076). */
+    java.util.Map<Long, String> nombresComunidades(java.util.Collection<Long> comunidadIds);
+
     record ComunidadVinculada(Long id, String nombre) {
     }
 }

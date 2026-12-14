@@ -153,7 +153,8 @@ export const TECNICAS: { valor: Tecnica; etiqueta: string }[] = [
   { valor: 'PLANTULAS', etiqueta: 'Plántulas' },
 ]
 
-export type ResultadoLunar = 'CONFORME' | 'NO_CONFORME' | 'PENDIENTE'
+/** NO_APLICA identifica una etapa sin regla lunar (RV2-11.2). */
+export type ResultadoLunar = 'CONFORME' | 'NO_CONFORME' | 'PENDIENTE' | 'NO_APLICA'
 
 export interface CondicionLunar {
   resultado: ResultadoLunar

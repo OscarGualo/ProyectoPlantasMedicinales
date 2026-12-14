@@ -87,7 +87,7 @@ function Formulario({huertoId,planta,catalogo,alTerminar}:{
       <a href="/fuentes/msp-lineamientos-2017.pdf" target="_blank" rel="noopener noreferrer">Consultar documento MSP de 2017</a>
     </section>}
     <Campo etiqueta="Fotografía del huerto" error={envio.errorDe('foto')}
-      ayuda="JPEG o PNG de hasta 5 MB. La fotografía documenta tu huerto; no modifica el contenido institucional.">
+      ayuda="JPEG o PNG de hasta 5 MiB. La fotografía documenta tu huerto; no modifica el contenido institucional.">
       {p=><input {...p} className="control" type="file" accept="image/jpeg,image/png"
         onChange={e=>setFoto(e.target.files?.[0] ?? null)} />}
     </Campo>

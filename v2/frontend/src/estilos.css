@@ -1831,6 +1831,12 @@ textarea.control {
   color: var(--sello-neutro);
 }
 
+/* Etapa sin regla lunar (RV2-11.2): el texto «No aplica» lleva el significado, el color solo acompaña. */
+.sello-lunar-no_aplica {
+  color: var(--sello-neutro);
+  border-style: dashed;
+}
+
 /* ---------- Calendario lunar (HU-019, HU-020) ---------- */
 .controles-calendario {
   display: flex;

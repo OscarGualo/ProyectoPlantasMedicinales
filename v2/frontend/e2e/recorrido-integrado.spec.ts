@@ -16,7 +16,8 @@ async function ingresar(page: Page, usuario: string) {
   await page.getByLabel('Usuario').fill(usuario)
   await page.locator('input[name="contrasena"]').fill('clave-prueba')
   await page.getByRole('button', { name: 'Iniciar sesión' }).click()
-  await expect(page).toHaveURL(/\/gestion$/)
+  // En el servidor de desarrollo, la primera visita a /gestion compila sus módulos: se amplía la espera.
+  await expect(page).toHaveURL(/\/gestion$/, { timeout: 15_000 })
   await expect(page.getByRole('form', { name: 'Características' })).toBeVisible()
 }
 
@@ -53,12 +54,10 @@ test(`P-055 Recorrido integrado de la primera iteración · ${escenario.nombre}`
     await expect(page.locator('.dia-resaltado').first().getByText('Recomendado')).toBeVisible()
   })
 
-  await test.step('3. L1 actualiza H1 y el estado de K1; K2 no cambia', async () => {
+  // En V2 un cambio de la ficha retira el huerto del mapa hasta una nueva validación (RV2-03.2); el recorrido
+  // heredado conserva H1 elegible (Anexo C, P-055) y el ciclo de la ficha se recorre en ficha-revision.spec.ts.
+  await test.step('3. L1 cambia el estado de K1; K2 no cambia', async () => {
     await ingresar(page, 'l1')
-    const caracteristicas = page.getByRole('form', { name: 'Características' })
-    await caracteristicas.getByLabel('Tipo de suelo').fill('Franco arcilloso')
-    await caracteristicas.getByRole('button', { name: 'Guardar características' }).click()
-    await expect(page.getByText('Características guardadas.')).toBeVisible()
 
     await page.getByRole('link', { name: 'Cultivos', exact: true }).click()
     const k1 = page.getByLabel('Estado de Planta de prueba en la zona Z1')
@@ -130,9 +129,9 @@ test(`P-055 Recorrido integrado de la primera iteración · ${escenario.nombre}`
     await ingresar(page, 'l2')
     // L2 no ve H1 en su gestión: el intento va directo al servidor, como en P-003.
     const token = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')?.value ?? ''
-    const r = await page.request.put(`/api/huertos/${H1.id}/caracteristicas`, {
+    const r = await page.request.put(`/api/huertos/${H1.id}/ficha`, {
       headers: { 'X-XSRF-TOKEN': token },
-      data: { nombre: 'Intento ajeno' },
+      data: { revisionEsperada: 1, nombre: 'Intento ajeno' },
     })
     expect(r.status()).toBe(403)
     expect((await r.json()).mensaje).toBe(MSG_03)
@@ -140,7 +139,6 @@ test(`P-055 Recorrido integrado de la primera iteración · ${escenario.nombre}`
 
     await page.goto(`/huertos/${H1.id}`)
     await expect(page.getByRole('heading', { level: 1, name: H1.nombre })).toBeVisible()
-    await expect(page.getByText('Franco arcilloso')).toBeVisible()
     await expect(page.getByText(/contacto-privado/)).toHaveCount(0)
     await expect(page.getByText('Intento ajeno')).toHaveCount(0)
   })

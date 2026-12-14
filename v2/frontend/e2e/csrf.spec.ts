@@ -22,9 +22,9 @@ test('P-063 Sesión y token CSRF se renuevan y rechazan la cabecera anterior', a
   const cierre = await peticion.delete('/api/sesion', { headers: { 'X-XSRF-TOKEN': autenticado } })
   expect(cierre.status()).toBe(204)
   expect(await token()).not.toBe(autenticado)
-  const sinSesion = await peticion.put('/api/huertos/1/caracteristicas', {
+  const sinSesion = await peticion.put('/api/huertos/1/ficha', {
     headers: { 'X-XSRF-TOKEN': autenticado },
-    data: { nombre: 'No se debe guardar' },
+    data: { revisionEsperada: 1, nombre: 'No se debe guardar' },
   })
   expect(sinSesion.status()).toBe(401)
   expect((await sinSesion.json()).codigo).toBe('MSG-02')

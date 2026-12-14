@@ -13,7 +13,9 @@ import ec.epn.huertos.comun.Mensaje;
 import ec.epn.huertos.comunidades.ComunidadDtos.AltaComunidad;
 import ec.epn.huertos.comunidades.ComunidadDtos.ComunidadRegistrada;
 import ec.epn.huertos.comunidades.ComunidadDtos.ComunidadResumen;
+import ec.epn.huertos.comunidades.ComunidadDtos.DatosComunidad;
 import ec.epn.huertos.comunidades.ComunidadDtos.DatosIntegrante;
+import ec.epn.huertos.comunidades.ComunidadDtos.FichaComunidad;
 import ec.epn.huertos.comunidades.ComunidadDtos.Decision;
 import ec.epn.huertos.comunidades.ComunidadDtos.DecisionSolicitud;
 import ec.epn.huertos.comunidades.ComunidadDtos.IntegranteVista;
@@ -74,6 +76,39 @@ public class ServicioComunidades {
         integrantes.save(new Integrante(c.getId(), actor.id(), actor.nombre(), "Líder", null, null, ahora,
                 actor.id()));
         return new ComunidadRegistrada(c.getId(), c.getNombre(), huertoId, nombreHuerto, liderazgo.getId());
+    }
+
+    /** Ficha de la comunidad para quien la lidera (MSG-47 fuera de su ámbito). */
+    @Transactional(readOnly = true)
+    public FichaComunidad ficha(Long comunidadId) {
+        autorizacion.exigirLiderazgoComunidad(comunidadId);
+        return FichaComunidad.de(comunidades.findById(comunidadId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47)));
+    }
+
+    /**
+     * HU-083: el líder actualiza nombre, descripción y contacto. El nombre es obligatorio (MSG-04); la consulta
+     * pública sigue omitiendo el contacto.
+     */
+    @Transactional
+    public FichaComunidad actualizar(Long comunidadId, DatosComunidad datos) {
+        autorizacion.exigirLiderazgoComunidad(comunidadId);
+        String nombre = obligatorio(datos == null ? null : datos.nombre(), "Nombre de la comunidad", "nombre");
+        if (nombre.length() > 150) {
+            throw ErrorNegocio.campoObligatorio("Nombre de la comunidad (hasta 150 caracteres)", "nombre");
+        }
+        String descripcion = limpio(datos.descripcion());
+        String contacto = limpio(datos.contactoResponsable());
+        if (descripcion != null && descripcion.length() > 2000) {
+            throw ErrorNegocio.campoObligatorio("Descripción (hasta 2000 caracteres)", "descripcion");
+        }
+        if (contacto != null && contacto.length() > 200) {
+            throw ErrorNegocio.campoObligatorio("Contacto del responsable (hasta 200 caracteres)", "contactoResponsable");
+        }
+        Comunidad c = comunidades.findById(comunidadId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+        c.setNombre(nombre);
+        c.setDescripcion(descripcion);
+        c.setContactoResponsable(contacto);
+        return FichaComunidad.de(c);
     }
 
     /** HU-023: otro huerto de la misma comunidad; conserva los vínculos anteriores. */

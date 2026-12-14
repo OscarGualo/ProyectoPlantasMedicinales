@@ -3,7 +3,8 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE acceso_expediente, publicacion_huerto, decision_msp, expediente_huerto_foto, expediente_huerto,
+TRUNCATE leccion_version_fuente, leccion_version, leccion, ficha_catalogo_version, fuente,
+    acceso_expediente, publicacion_huerto, decision_msp, expediente_huerto_foto, expediente_huerto,
     zona_revision_huerto, revision_huerto, solicitud_vinculo, integrante, aceptacion, asignacion, actividad_version, actividad, cultivo, planta,
     foto, zona, huerto, comunidad, usuario RESTART IDENTITY CASCADE;
 
@@ -154,3 +155,10 @@ VALUES
  ('TEST-NEUTRA','Planta sin clasificar','Planta neutra','Familia de prueba','Catálogo de prueba del equipo','Ficha sintética sin uso medicinal',NULL,'TEST-1')
 ON CONFLICT(codigo) DO UPDATE SET nombre_comun=EXCLUDED.nombre_comun,activo=TRUE;
 UPDATE planta SET catalogo_codigo=CASE WHEN id IN(1,2) THEN 'TEST-FRIA' WHEN id=3 THEN 'TEST-CALIENTE' ELSE 'TEST-NEUTRA' END;
+
+-- Catálogo (F3): las fichas que crean las pruebas se retiran y las de origen vuelven a estar activas. La función
+-- de V6 repone fuentes, la versión 1 de cada ficha, la versión de cada planta y las lecciones de Aprender.
+DELETE FROM catalogo_planta_msp WHERE codigo NOT IN ('MSP-MANZANILLA', 'MSP-TORONJIL', 'MSP-RUDA',
+    'MSP-HIERBA-LUISA', 'TEST-FRIA', 'TEST-CALIENTE', 'TEST-NEUTRA');
+UPDATE catalogo_planta_msp SET activo = TRUE;
+SELECT sembrar_contenido_inicial();

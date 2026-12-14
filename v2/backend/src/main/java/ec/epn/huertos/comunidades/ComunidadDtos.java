@@ -21,6 +21,18 @@ public final class ComunidadDtos {
     }
 
     /** Lo que cualquier cuenta ve de una comunidad para pedir su pertenencia: sin contacto ni integrantes. */
+    /** HU-083: datos editables de la comunidad; el contacto es privado (RN-02). */
+    public record DatosComunidad(String nombre, String descripcion, String contactoResponsable) {
+    }
+
+    /** Ficha de la comunidad para su líder, con el contacto privado. */
+    public record FichaComunidad(Long id, String nombre, String descripcion, String contactoResponsable) {
+
+        static FichaComunidad de(Comunidad c) {
+            return new FichaComunidad(c.getId(), c.getNombre(), c.getDescripcion(), c.getContactoResponsable());
+        }
+    }
+
     public record ComunidadResumen(Long id, String nombre, String descripcion) {
         static ComunidadResumen de(Comunidad c) {
             return new ComunidadResumen(c.getId(), c.getNombre(), c.getDescripcion());

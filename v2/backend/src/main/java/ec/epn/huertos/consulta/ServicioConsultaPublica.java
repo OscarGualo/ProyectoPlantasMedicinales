@@ -32,9 +32,9 @@ public class ServicioConsultaPublica {
     public List<ResumenHuerto> huertosPublicados() {
         return jdbc.sql("""
                         SELECT h.id, r.nombre, c.nombre AS comunidad, r.provincia, r.parroquia, r.latitud, r.longitud,
-                               (SELECT count(*) FROM planta p WHERE p.huerto_id = h.id AND p.catalogo_codigo IS NOT NULL) AS plantas,
+                               (SELECT count(*) FROM planta p WHERE p.huerto_id = h.id AND p.ficha_version_id IS NOT NULL) AS plantas,
                                (SELECT count(*) FROM cultivo k JOIN planta p ON p.id=k.planta_id
-                                 WHERE k.huerto_id=h.id AND p.catalogo_codigo IS NOT NULL) AS cultivos
+                                 WHERE k.huerto_id=h.id AND p.ficha_version_id IS NOT NULL) AS cultivos
                           FROM huerto_publico hp
                           JOIN huerto h ON h.id = hp.huerto_id
                           JOIN revision_huerto r ON r.id = hp.revision_huerto_id

@@ -67,7 +67,7 @@ public class ServicioFotos {
         boolean publica = jdbc.sql("""
                         SELECT EXISTS (
                             SELECT 1 FROM planta p JOIN huerto h ON h.id = p.huerto_id
-                             WHERE p.foto_id = :id AND p.catalogo_codigo IS NOT NULL
+                             WHERE p.foto_id = :id AND p.ficha_version_id IS NOT NULL
                                AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
                             UNION ALL
                             SELECT 1 FROM actividad_version v
@@ -75,7 +75,7 @@ public class ServicioFotos {
                               JOIN cultivo c ON c.id = a.cultivo_id
                               JOIN planta p ON p.id = c.planta_id
                               JOIN huerto h ON h.id = c.huerto_id
-                             WHERE v.foto_id = :id AND p.catalogo_codigo IS NOT NULL
+                             WHERE v.foto_id = :id AND p.ficha_version_id IS NOT NULL
                                AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
                                AND v.numero = (SELECT MAX(otra.numero)
                                                  FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id))

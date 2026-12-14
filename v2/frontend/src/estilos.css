@@ -2961,9 +2961,10 @@ textarea.control {
   margin: 0 0 var(--e-3);
 }
 
-.fila-recurso,
-.fila-lote {
+.lista-gestion > li.fila-recurso,
+.lista-gestion > li.fila-lote {
   display: grid;
+  align-items: stretch;
   gap: var(--e-2);
 }
 

@@ -36,4 +36,9 @@ class CultivoController {
     CultivoVista cambiarEstado(@PathVariable Long id, @RequestBody EstadoSolicitud solicitud) {
         return servicio.cambiarEstado(id, solicitud);
     }
+
+    @PatchMapping("/api/cultivos/{id}/zona")
+    CultivoVista reubicar(@PathVariable Long id, @RequestBody ServicioCultivos.ZonaSolicitud solicitud) {
+        return servicio.reubicar(id, solicitud);
+    }
 }

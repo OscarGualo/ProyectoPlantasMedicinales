@@ -53,6 +53,15 @@ public class AutorizacionAmbito {
         return liderazgoHuerto(usuarioId, huertoId).isPresent();
     }
 
+    /** ¿La cuenta tiene el permiso territorial vigente sobre el territorio del huerto? */
+    @Transactional(readOnly = true)
+    public boolean tieneTerritorialHuerto(Long usuarioId, Permiso permiso, Long huertoId) {
+        return huertos.ubicacion(huertoId)
+                .flatMap(u -> buscar(usuarioId, a -> a.getPermiso() == permiso
+                        && Territorio.cubre(a.getAmbitoTerritorial(), u.provincia(), u.parroquia())))
+                .isPresent();
+    }
+
     /**
      * Liderazgo vigente sobre el huerto. Si falta, {@code siFalta}: MSG-03 al modificar y MSG-47 al consultar
      * (HU-041 CA-02). Un huerto inexistente responde igual, para no revelar los de otros ámbitos.

@@ -32,6 +32,9 @@ public class ServicioCultivos {
     public record EstadoSolicitud(String estado) {
     }
 
+    public record ZonaSolicitud(Long zonaId) {
+    }
+
     @Transactional(readOnly = true)
     public List<CultivoVista> paraGestion(Long huertoId) {
         autorizacion.verificarLider(huertoId);
@@ -53,12 +56,7 @@ public class ServicioCultivos {
         if (s.zonaId() == null) {
             throw ErrorNegocio.campoObligatorio("Zona", "zonaId");
         }
-        Zona zona = zonas.findById(s.zonaId())
-                .filter(z -> Objects.equals(z.getHuertoId(), huertoId))
-                .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_09, "zonaId"));
-        if (!"CULTIVO".equals(zona.getTipo())) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_29, "zonaId");
-        }
+        Zona zona = zonaCultivable(huertoId, s.zonaId());
         Planta planta = plantas.findById(s.plantaId())
                 .filter(p -> Objects.equals(p.getHuertoId(), huertoId))
                 .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_03, "plantaId"));
@@ -67,6 +65,33 @@ public class ServicioCultivos {
         }
         Cultivo c = cultivos.save(new Cultivo(huertoId, planta.getId(), zona.getId(), reloj.instant()));
         return cultivos.vista(c.getId());
+    }
+
+    /**
+     * HU-025 CA-02: reasigna el cultivo a otra zona cultivable vigente del mismo huerto, para poder retirar la zona
+     * anterior. Una zona ajena o retirada es MSG-09; una zona que no es de cultivo, MSG-29.
+     */
+    @Transactional
+    public CultivoVista reubicar(Long cultivoId, ZonaSolicitud s) {
+        Cultivo c = cultivos.findById(cultivoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_03));
+        autorizacion.verificarLider(c.getHuertoId());
+        if (s == null || s.zonaId() == null) {
+            throw ErrorNegocio.campoObligatorio("Zona", "zonaId");
+        }
+        Zona zona = zonaCultivable(c.getHuertoId(), s.zonaId());
+        c.reubicar(zona.getId(), reloj.instant());
+        cultivos.flush();
+        return cultivos.vista(c.getId());
+    }
+
+    private Zona zonaCultivable(Long huertoId, Long zonaId) {
+        Zona zona = zonas.findById(zonaId)
+                .filter(z -> Objects.equals(z.getHuertoId(), huertoId) && z.isActiva())
+                .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_09, "zonaId"));
+        if (!zona.admiteCultivo()) {
+            throw ErrorNegocio.enCampo(Mensaje.MSG_29, "zonaId");
+        }
+        return zona;
     }
 
     /** HU-009: cambia solo este cultivo; la ficha de la planta y los otros cultivos no cambian. */

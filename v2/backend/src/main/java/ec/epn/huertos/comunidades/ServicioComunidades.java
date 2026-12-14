@@ -19,7 +19,7 @@ import ec.epn.huertos.comunidades.ComunidadDtos.DecisionSolicitud;
 import ec.epn.huertos.comunidades.ComunidadDtos.IntegranteVista;
 import ec.epn.huertos.comunidades.ComunidadDtos.NuevoHuerto;
 import ec.epn.huertos.comunidades.ComunidadDtos.SolicitudVista;
-import ec.epn.huertos.huertos.ServicioHuertos;
+import ec.epn.huertos.huertos.ServicioFichaHuerto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +46,7 @@ public class ServicioComunidades {
     private final ComunidadRepositorio comunidades;
     private final IntegranteRepositorio integrantes;
     private final SolicitudVinculoRepositorio solicitudes;
-    private final ServicioHuertos huertos;
+    private final ServicioFichaHuerto huertos;
     private final ServicioAsignaciones asignaciones;
     private final ServicioCuentas cuentas;
     private final AutorizacionAmbito autorizacion;

@@ -1,6 +1,7 @@
 package ec.epn.huertos.fotos;
 
 import ec.epn.huertos.acceso.AutorizacionAmbito;
+import ec.epn.huertos.acceso.Permiso;
 import ec.epn.huertos.acceso.UsuarioActual;
 import ec.epn.huertos.comun.ErrorNegocio;
 import ec.epn.huertos.comun.Mensaje;
@@ -66,23 +67,28 @@ public class ServicioFotos {
         boolean publica = jdbc.sql("""
                         SELECT EXISTS (
                             SELECT 1 FROM planta p JOIN huerto h ON h.id = p.huerto_id
-                             WHERE p.foto_id = :id AND h.publicado AND p.catalogo_codigo IS NOT NULL
+                             WHERE p.foto_id = :id AND p.catalogo_codigo IS NOT NULL
+                               AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
                             UNION ALL
                             SELECT 1 FROM actividad_version v
                               JOIN actividad a ON a.id = v.actividad_id
                               JOIN cultivo c ON c.id = a.cultivo_id
                               JOIN planta p ON p.id = c.planta_id
                               JOIN huerto h ON h.id = c.huerto_id
-                             WHERE v.foto_id = :id AND h.publicado AND p.catalogo_codigo IS NOT NULL
+                             WHERE v.foto_id = :id AND p.catalogo_codigo IS NOT NULL
+                               AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
                                AND v.numero = (SELECT MAX(otra.numero)
                                                  FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id))
                         """)
                 .param("id", id)
                 .query(Boolean.class)
                 .single();
-        // Las demás fotos solo las ve quien gestiona hoy su huerto (asignación LIDERAZGO vigente, RV2-01).
+        // Las demás fotos solo las ve quien gestiona hoy su huerto (asignación LIDERAZGO vigente, RV2-01). Los
+        // respaldos de un expediente los ve además el representante del MSP con el territorio del huerto (RF-036).
         boolean visible = publica || UsuarioActual.opcional()
-                .map(cuenta -> huertosDeFoto(id).stream().anyMatch(h -> autorizacion.tieneLiderazgoHuerto(cuenta.id(), h)))
+                .map(cuenta -> huertosDeFoto(id).stream().anyMatch(h -> autorizacion.tieneLiderazgoHuerto(cuenta.id(), h))
+                        || huertosDeExpediente(id).stream().anyMatch(h ->
+                                autorizacion.tieneTerritorialHuerto(cuenta.id(), Permiso.REVISION_MSP, h)))
                 .orElse(false);
         Optional<Foto> foto = visible ? fotos.findById(id) : Optional.empty();
         Foto f = foto.orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
@@ -96,9 +102,33 @@ public class ServicioFotos {
                         UNION
                         SELECT c.huerto_id FROM actividad_version v
                           JOIN actividad a ON a.id = v.actividad_id JOIN cultivo c ON c.id = a.cultivo_id
-                         WHERE v.foto_id = :id""")
+                         WHERE v.foto_id = :id
+                        UNION
+                        SELECT x.huerto_id FROM expediente_huerto_foto ef
+                          JOIN expediente_huerto x ON x.id = ef.expediente_huerto_id
+                         WHERE ef.foto_id = :id""")
                 .param("id", id)
                 .query(Long.class)
                 .list();
+    }
+
+    private java.util.List<Long> huertosDeExpediente(Long id) {
+        return jdbc.sql("""
+                        SELECT x.huerto_id FROM expediente_huerto_foto ef
+                          JOIN expediente_huerto x ON x.id = ef.expediente_huerto_id
+                         WHERE ef.foto_id = :id""")
+                .param("id", id)
+                .query(Long.class)
+                .list();
+    }
+
+    /**
+     * Respaldo fotográfico para el expediente del huerto (HU-047). Lo carga quien lidera el huerto; queda sin
+     * vincular hasta que el envío lo incluye, y desde entonces lo ven el líder y el MSP del territorio.
+     */
+    @Transactional
+    public Long guardarRespaldo(Long huertoId, MultipartFile archivo) {
+        autorizacion.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_03);
+        return guardar(archivo).getId();
     }
 }

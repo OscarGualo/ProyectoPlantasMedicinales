@@ -2147,3 +2147,134 @@ textarea.control {
   gap: var(--e-1);
   padding: var(--e-3) var(--e-4);
 }
+
+/* ---------- V2 · F1: cuenta, comunidad y panel MSP ---------- */
+
+.registro {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.registro .etiqueta {
+  padding: var(--e-6) var(--e-5);
+}
+
+.registro h1 {
+  font-size: var(--t-2);
+  margin-bottom: var(--e-3);
+}
+
+.nota-cuenta {
+  margin-top: var(--e-5);
+}
+
+/* Cada documento: texto desplegable y su casilla de aceptación, separados del resto por la banda. */
+.documentos {
+  display: grid;
+  gap: var(--e-3);
+}
+
+.documento {
+  background: var(--banda);
+  padding: var(--e-3) var(--e-4);
+  display: grid;
+  gap: var(--e-2);
+}
+
+.documento h3 {
+  margin: 0;
+  font-size: var(--t-entrada);
+}
+
+.documento summary {
+  cursor: pointer;
+  color: var(--enlace);
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.documento .version {
+  font-weight: 400;
+  color: var(--tinta-suave);
+  font-size: var(--t-nota);
+}
+
+.documento-texto {
+  margin: var(--e-2) 0 0;
+  max-width: 68ch;
+  line-height: 1.6;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.casilla input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accion);
+  flex: none;
+}
+
+.selector-huerto {
+  display: grid;
+  gap: 4px;
+  min-width: min(100%, 260px);
+}
+
+.selector-huerto label {
+  font-weight: 700;
+  color: var(--sobre-bolsa);
+}
+
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-3);
+  width: 100%;
+}
+
+.acciones-fila .campo {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.lista-gestion li > .aviso,
+.ancho-completo {
+  width: 100%;
+}
+
+/* Acción destructiva: color de error con texto, separada de la acción principal. */
+.boton-peligro {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--sobre-accion);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .boton-peligro:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+}
+
+.historial-bajas {
+  margin-top: var(--e-4);
+}
+
+.historial-bajas summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--enlace);
+}

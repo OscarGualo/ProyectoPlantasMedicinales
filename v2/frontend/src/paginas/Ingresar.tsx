@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { CircleNotch, Eye, EyeSlash, SignIn } from '@phosphor-icons/react'
 import { mensajeDe } from '../api/cliente'
-import { useSesion } from '../sesion/ContextoSesion'
+import { inicioDe, puedeAbrir, useSesion } from '../sesion/ContextoSesion'
 import { AvisoError, AvisoInfo } from '../componentes/Estado'
 import { Campo } from '../componentes/Campo'
 
 const MSG_02 = 'Tu sesión ha finalizado. Inicia sesión para continuar.'
 
-/** HU-001: inicio de sesión del líder de huerto. Admite gestores de contraseñas y pegar. */
+/** HU-001: inicio de sesión de cualquier perfil. Admite gestores de contraseñas y pegar. */
 export function Ingresar() {
   const { iniciar, finalizada } = useSesion()
   const navegar = useNavigate()
@@ -24,11 +24,11 @@ export function Ingresar() {
     setError(null)
     setEnviando(true)
     try {
-      await iniciar(usuario, contrasena)
+      const nueva = await iniciar(usuario, contrasena)
       const desde = (ubicacion.state as { desde?: string } | null)?.desde
-      navegar(desde ?? '/gestion', { replace: true })
+      navegar(desde && puedeAbrir(nueva, desde) ? desde : inicioDe(nueva), { replace: true })
     } catch (err) {
-      setError(mensajeDe(err)) // MSG-01, sin indicar cuál dato es incorrecto
+      setError(mensajeDe(err)) // MSG-01 sin indicar cuál dato es incorrecto, o MSG-49 con la espera
     } finally {
       setEnviando(false)
     }
@@ -37,10 +37,10 @@ export function Ingresar() {
   return (
     <div className="ingreso revelar">
       <section className="etiqueta">
-        <h1>Ingreso de líderes</h1>
+        <h1>Ingresar</h1>
         <p className="secundario">
-          Solo los líderes escogidos por su comunidad y autorizados por el MSP tienen cuenta. El mapa y las fichas de los
-          huertos son de consulta pública.
+          Ingresan los participantes, los líderes escogidos por su comunidad y autorizados por el MSP, y los
+          representantes institucionales. El mapa y las fichas de los huertos son de consulta pública.
         </p>
         {finalizada && <AvisoInfo>{MSG_02}</AvisoInfo>}
         <AvisoError>{error}</AvisoError>
@@ -94,6 +94,9 @@ export function Ingresar() {
             {enviando ? 'Ingresando…' : 'Iniciar sesión'}
           </button>
         </form>
+        <p className="secundario nota-cuenta">
+          ¿Aún no tienes cuenta? <Link to="/registro">Crear una cuenta de participante</Link>
+        </p>
       </section>
     </div>
   )

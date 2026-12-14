@@ -5,12 +5,128 @@ export interface HuertoGestionado {
   nombre: string | null
 }
 
+export type Permiso = 'ALTA_COMUNIDAD' | 'LIDERAZGO' | 'REVISION_MSP' | 'CATALOGO_MSP' | 'MODERACION'
+export type TipoDocumento = 'TERMINOS' | 'DATOS_PERSONALES' | 'REGLAS_FORO'
+
+/** Facultad vigente de la cuenta (asignación con su ámbito; RV2-01). */
+export interface Facultad {
+  permiso: Permiso
+  huertoId: number | null
+  comunidadId: number | null
+  ambitoTerritorial: string | null
+}
+
+export interface ComunidadVinculada {
+  id: number
+  nombre: string | null
+}
+
+/** Versión vigente de un documento que se acepta (GET /api/documentos/vigentes). */
+export interface DocumentoVista {
+  id: number
+  tipo: TipoDocumento
+  nombre: string
+  version: string
+  contenido: string
+  vigenteDesde: string
+}
+
 export interface Sesion {
   autenticado: boolean
   id: number | null
   usuario: string | null
   nombre: string | null
   huertos: HuertoGestionado[]
+  facultades: Facultad[]
+  comunidades: ComunidadVinculada[]
+  /** Documentos vigentes que la cuenta aún no aceptó (MSG-45). */
+  pendientes: DocumentoVista[]
+}
+
+export interface AceptacionVista {
+  tipo: TipoDocumento
+  version: string
+  aceptadaEn: string
+}
+
+export interface ComunidadResumen {
+  id: number
+  nombre: string
+  descripcion: string | null
+}
+
+export interface ComunidadRegistrada {
+  comunidadId: number
+  nombre: string
+  huertoId: number
+  nombreHuerto: string
+  asignacionId: number
+}
+
+export interface IntegranteVista {
+  id: number
+  comunidadId: number
+  nombre: string
+  relacion: string
+  fechaNacimiento: string | null
+  genero: string | null
+  conCuenta: boolean
+  vigente: boolean
+  inicioVigencia: string
+  finVigencia: string | null
+  actualizadoPor: number | null
+  actualizadoEn: string | null
+}
+
+export type EstadoSolicitud = 'PENDIENTE' | 'CONFIRMADA' | 'RECHAZADA'
+
+export interface SolicitudVista {
+  id: number | null
+  comunidadId: number
+  comunidad: string | null
+  usuarioId: number
+  nombre: string | null
+  estado: EstadoSolicitud
+  solicitadaEn: string
+  decididaEn: string | null
+  motivo: string | null
+  integranteId: number | null
+}
+
+export interface AsignacionVista {
+  id: number
+  usuarioId: number
+  usuario: string
+  nombre: string
+  permiso: Permiso
+  huertoId: number | null
+  comunidadId: number | null
+  ambitoTerritorial: string | null
+  referencia: string
+  registradaPor: number
+  desde: string
+  hasta: string | null
+  revocadaEn: string | null
+  revocadaPor: number | null
+  motivoRevocacion: string | null
+  vigente: boolean
+}
+
+export interface HuertoTerritorio {
+  id: number
+  nombre: string | null
+  comunidadId: number
+  provincia: string | null
+  parroquia: string | null
+}
+
+export interface PanelLiderazgos {
+  huertos: HuertoTerritorio[]
+  liderazgos: AsignacionVista[]
+}
+
+export function tieneFacultad(sesion: Sesion, permiso: Permiso): boolean {
+  return sesion.facultades.some((f) => f.permiso === permiso)
 }
 
 /** Huerto publicado en el mapa y en la lista pública (GET /api/publico/huertos). */
@@ -44,6 +160,7 @@ export interface HuertoGestion {
   tecnicaRiego: string | null
   tipoAbono: string | null
   publicado: boolean
+  comunidadId: number
   comunidad: string
   contactoResponsable: string | null
 }

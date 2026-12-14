@@ -3,7 +3,7 @@ import { api, mensajeDe } from '../../api/cliente'
 import type { HuertoGestion } from '../../api/tipos'
 import { AvisoError, Cargando } from '../../componentes/Estado'
 import { Link, NavLink, Outlet, useOutletContext } from 'react-router'
-import { Eye, Flower, House, Plant } from '@phosphor-icons/react'
+import { Eye, Flower, House, Plant, UsersThree } from '@phosphor-icons/react'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { Vacio } from '../../componentes/Estado'
 
@@ -14,13 +14,22 @@ interface ContextoGestion {
   actualizarHuerto: (huerto: HuertoGestion) => void
 }
 
+const CLAVE_HUERTO = 'huertos:huerto-gestion'
+
 /**
  * Contenedor de las pantallas del líder (modo Operate): hereda el campo verde de la bolsa en la cabecera, con
- * las pestañas como su borde inferior. En la versión 1 cada líder gestiona un huerto (D-03).
+ * las pestañas como su borde inferior. Con más de un huerto autorizado, el selector elige cuál se gestiona
+ * (HU-041); la elección se recuerda durante la sesión del navegador.
  */
 export function Gestion() {
   const { sesion } = useSesion()
-  const huerto = sesion.huertos[0]
+  const [elegido, setElegido] = useState<number | null>(() => Number(sessionStorage.getItem(CLAVE_HUERTO)) || null)
+  const huerto = sesion.huertos.find((h) => h.id === elegido) ?? sesion.huertos[0]
+
+  function elegir(id: number) {
+    sessionStorage.setItem(CLAVE_HUERTO, String(id))
+    setElegido(id)
+  }
   const [datos, setDatos] = useState<HuertoGestion | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -36,7 +45,8 @@ export function Gestion() {
   if (!huerto) {
     return (
       <Vacio titulo="Tu cuenta no tiene un huerto asignado">
-        Comunícate con el Ministerio de Salud Pública para que te asignen tu huerto.
+        La gestión se habilita cuando el MSP registra tu autorización como líder. Mientras tanto, revisa{' '}
+        <Link to="/cuenta">tu cuenta</Link>.
       </Vacio>
     )
   }
@@ -50,8 +60,28 @@ export function Gestion() {
         <div className="fila">
           <div>
             <h1>{huerto.nombre ?? 'Mi huerto'}</h1>
-            <p>Gestiona los datos de tu huerto y su información institucional. La consulta pública depende de su publicación.</p>
+            <p>
+              {datos.comunidad} · {datos.publicado ? 'Publicado en el mapa' : 'Borrador fuera del mapa público'}. La
+              consulta pública depende de su publicación.
+            </p>
           </div>
+          {sesion.huertos.length > 1 && (
+            <div className="selector-huerto">
+              <label htmlFor="huerto-gestion">Huerto que gestionas</label>
+              <select
+                id="huerto-gestion"
+                className="control"
+                value={huerto.id}
+                onChange={(e) => elegir(Number(e.target.value))}
+              >
+                {sesion.huertos.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.nombre ?? `Huerto ${h.id}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <Link className="boton boton-tenue boton-pequeno" to={`/huertos/${huerto.id}`}>
             <Eye size={18} aria-hidden="true" />
             Ver etiqueta pública
@@ -69,6 +99,10 @@ export function Gestion() {
           <NavLink to="/gestion/cultivos">
             <Plant size={18} aria-hidden="true" />
             Cultivos
+          </NavLink>
+          <NavLink to="/gestion/comunidad">
+            <UsersThree size={18} aria-hidden="true" />
+            Comunidad
           </NavLink>
         </nav>
       </header>

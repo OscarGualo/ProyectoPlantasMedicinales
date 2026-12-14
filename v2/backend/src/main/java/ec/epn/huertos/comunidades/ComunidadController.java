@@ -38,6 +38,16 @@ class ComunidadController {
         return servicio.registrar(datos);
     }
 
+    @GetMapping("/api/comunidades/{id}")
+    ComunidadDtos.FichaComunidad ficha(@PathVariable Long id) {
+        return servicio.ficha(id);
+    }
+
+    @PutMapping("/api/comunidades/{id}")
+    ComunidadDtos.FichaComunidad actualizar(@PathVariable Long id, @RequestBody ComunidadDtos.DatosComunidad datos) {
+        return servicio.actualizar(id, datos);
+    }
+
     @PostMapping("/api/comunidades/{id}/huertos")
     @ResponseStatus(HttpStatus.CREATED)
     ComunidadRegistrada registrarHuerto(@PathVariable Long id, @RequestBody NuevoHuerto datos) {

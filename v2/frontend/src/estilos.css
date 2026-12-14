@@ -2628,3 +2628,102 @@ textarea.control {
 .campos-expediente + h3 {
   margin-top: var(--e-5);
 }
+
+/* ---------------------------------------------------------------- F3 · catálogo, Aprender y Fuentes */
+
+/* MSG-41: el dato ausente se nombra, en tono secundario y sin aspecto de error. */
+.no-informado {
+  color: var(--tinta-suave);
+  font-style: italic;
+}
+
+.version-nueva {
+  color: var(--sello-ambar);
+  font-weight: 700;
+}
+
+.foto-actual {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  background: var(--banda-fuerte);
+}
+
+.lecciones {
+  list-style: none;
+  margin: var(--e-5) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-5);
+}
+
+.leccion {
+  max-width: 72ch;
+}
+
+.leccion h2.etiqueta-nombre {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.leccion h3 {
+  margin: var(--e-4) 0 var(--e-2);
+}
+
+.leccion-condicion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  background: var(--banda);
+  border-left: 4px solid var(--sello-fria);
+}
+
+.leccion-pasos {
+  margin: 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-2);
+}
+
+.leccion-pasos li::marker {
+  font-weight: 700;
+  color: var(--sello-fria);
+}
+
+.lista-fuentes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-4);
+}
+
+.fuente-titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  font-size: var(--t-entrada);
+  margin: 0 0 var(--e-2);
+}
+
+.fuente-usos {
+  margin: var(--e-2) 0 var(--e-3);
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-1);
+}
+
+.fuente a {
+  overflow-wrap: anywhere;
+}
+
+.lista-fuentes > li,
+.leccion {
+  padding: var(--e-5);
+}
+
+.leccion > h2.etiqueta-nombre {
+  margin-top: 0;
+}

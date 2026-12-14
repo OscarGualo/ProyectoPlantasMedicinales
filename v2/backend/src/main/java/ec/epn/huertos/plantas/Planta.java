@@ -13,8 +13,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Ficha educativa de una especie medicinal dentro de un huerto (D-10). No tiene estado de crecimiento:
- * el estado pertenece a cada cultivo (RN-03).
+ * Especie del catálogo vinculada a un huerto (D-10, RV2-06). Copia el contenido de la versión seleccionada para
+ * conservarla aunque el catálogo cambie; el líder solo gestiona su foto. No tiene estado de crecimiento: el estado
+ * pertenece a cada cultivo (RN-03).
  */
 @Entity
 @Table(name = "planta")
@@ -32,6 +33,10 @@ public class Planta {
 
     @Column(name = "catalogo_codigo")
     private String catalogoCodigo;
+
+    /** Versión de la ficha del catálogo que seleccionó el líder; sin ella, registro heredado sin procedencia. */
+    @Column(name = "ficha_version_id")
+    private Long fichaVersionId;
 
     @Column(name = "nombre_comun", nullable = false)
     private String nombreComun;
@@ -57,6 +62,11 @@ public class Planta {
     private Clasificacion clasificacion;
 
     private String usos;
+
+    /** Vínculo con procedencia institucional: se publica y admite cultivos nuevos (HU-006 CA-04). */
+    public boolean conProcedencia() {
+        return fichaVersionId != null;
+    }
 
     @Column(name = "foto_id")
     private Long fotoId;

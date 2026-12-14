@@ -19,6 +19,8 @@ const enrutador = createBrowserRouter([
       },
       { path: '/huertos/:id/reto', lazy: async () => ({ Component: (await import('./paginas/Reto')).Reto }) },
       { path: '/calendario', lazy: async () => ({ Component: (await import('./paginas/Calendario')).Calendario }) },
+      { path: '/aprender', lazy: async () => ({ Component: (await import('./paginas/publico/Aprender')).Aprender }) },
+      { path: '/fuentes', lazy: async () => ({ Component: (await import('./paginas/publico/Fuentes')).Fuentes }) },
       { path: '/ingresar', lazy: async () => ({ Component: (await import('./paginas/Ingresar')).Ingresar }) },
       { path: '/registro', lazy: async () => ({ Component: (await import('./paginas/cuenta/Registro')).Registro }) },
       {
@@ -28,6 +30,10 @@ const enrutador = createBrowserRouter([
           {
             path: '/msp',
             lazy: async () => ({ Component: (await import('./paginas/institucional/PanelMsp')).PanelMsp }),
+          },
+          {
+            path: '/msp/catalogo',
+            lazy: async () => ({ Component: (await import('./paginas/institucional/CatalogoMsp')).CatalogoMsp }),
           },
           {
             path: '/msp/expedientes/:id',

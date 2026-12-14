@@ -1,7 +1,10 @@
 package ec.epn.huertos.plantas;
 
+import ec.epn.huertos.comun.ErrorNegocio;
+import ec.epn.huertos.comun.Mensaje;
 import ec.epn.huertos.plantas.PlantaDtos.PlantaSolicitud;
 import ec.epn.huertos.plantas.PlantaDtos.PlantaVista;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,22 +20,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Set;
-import jakarta.servlet.http.HttpServletRequest;
-import ec.epn.huertos.comun.ErrorNegocio;
-import ec.epn.huertos.comun.Mensaje;
 
-/** Gestión de fichas de plantas por el líder (doc 06 §9). */
+/** Especies vinculadas por el líder y su foto propia (diseño detallado, Parte IV §6.2, M5). */
 @RestController
 @RequiredArgsConstructor
 class PlantaController {
 
     private final ServicioPlantas servicio;
-    private final CatalogoMsp catalogo;
-
-    @GetMapping("/api/publico/catalogo-plantas")
-    List<CatalogoMsp.Ficha> catalogo() {
-        return catalogo.listar();
-    }
 
     @GetMapping("/api/huertos/{huertoId}/plantas")
     List<PlantaVista> listar(@PathVariable Long huertoId) {
@@ -44,7 +38,7 @@ class PlantaController {
     PlantaVista registrar(@PathVariable Long huertoId, @ModelAttribute PlantaSolicitud solicitud,
                           @RequestPart(name = "foto", required = false) MultipartFile foto,
                           HttpServletRequest req) {
-        validarCampos(req);
+        soloCatalogo(req);
         return servicio.registrar(huertoId, solicitud, foto);
     }
 
@@ -52,11 +46,17 @@ class PlantaController {
     PlantaVista modificar(@PathVariable Long id, @ModelAttribute PlantaSolicitud solicitud,
                           @RequestPart(name = "foto", required = false) MultipartFile foto,
                           HttpServletRequest req) {
-        validarCampos(req);
+        soloCatalogo(req);
         return servicio.modificar(id, solicitud, foto);
     }
 
-    private static void validarCampos(HttpServletRequest req) {
+    @PutMapping(path = "/api/plantas/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    PlantaVista foto(@PathVariable Long id, @RequestPart(name = "foto", required = false) MultipartFile foto) {
+        return servicio.cambiarFoto(id, foto);
+    }
+
+    /** HU-006 CA-03: cualquier dato educativo enviado por el líder se rechaza con MSG-28. */
+    private static void soloCatalogo(HttpServletRequest req) {
         if (req.getParameterMap().keySet().stream()
                 .anyMatch(k -> !Set.of("catalogoCodigo", "foto", "_csrf").contains(k))) {
             throw ErrorNegocio.enCampo(Mensaje.MSG_28, "catalogoCodigo");

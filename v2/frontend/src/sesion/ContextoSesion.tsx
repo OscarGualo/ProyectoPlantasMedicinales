@@ -77,6 +77,7 @@ export function useSesion(): ValorSesion {
 export function inicioDe(sesion: Sesion): string {
   if (sesion.huertos.length > 0) return '/gestion'
   if (tieneFacultad(sesion, 'REVISION_MSP')) return '/msp'
+  if (tieneFacultad(sesion, 'CATALOGO_MSP')) return '/msp/catalogo'
   return '/cuenta'
 }
 
@@ -86,6 +87,7 @@ export function inicioDe(sesion: Sesion): string {
  */
 export function puedeAbrir(sesion: Sesion, ruta: string): boolean {
   if (ruta.startsWith('/gestion')) return sesion.huertos.length > 0
+  if (ruta.startsWith('/msp/catalogo')) return tieneFacultad(sesion, 'CATALOGO_MSP')
   if (ruta.startsWith('/msp')) return tieneFacultad(sesion, 'REVISION_MSP')
   return true
 }

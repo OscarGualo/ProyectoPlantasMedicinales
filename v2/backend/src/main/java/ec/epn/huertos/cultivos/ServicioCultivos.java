@@ -60,7 +60,7 @@ public class ServicioCultivos {
         Planta planta = plantas.findById(s.plantaId())
                 .filter(p -> Objects.equals(p.getHuertoId(), huertoId))
                 .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_03, "plantaId"));
-        if (planta.getCatalogoCodigo() == null) {
+        if (!planta.conProcedencia()) {
             throw ErrorNegocio.enCampo(Mensaje.MSG_28, "plantaId");
         }
         Cultivo c = cultivos.save(new Cultivo(huertoId, planta.getId(), zona.getId(), reloj.instant()));

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { CalendarDots, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut } from '@phosphor-icons/react'
+import { BookOpenText, CalendarDots, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
 import { tieneFacultad } from '../api/tipos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
@@ -46,6 +46,7 @@ export function Diseno() {
   const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean }[] = [
     { a: '/', texto: 'Mapa', icono: MapTrifold, fin: true },
     { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', icono: CalendarDots, fin: false },
+    { a: '/aprender', texto: 'Aprender', icono: BookOpenText, fin: false },
   ]
   if (!sesion.autenticado) {
     destinos.push({ a: '/ingresar', texto: 'Ingresar', icono: SignIn, fin: false })
@@ -53,6 +54,8 @@ export function Diseno() {
     if (sesion.huertos.length > 0) destinos.push({ a: '/gestion', texto: 'Mi huerto', icono: Plant, fin: false })
     if (tieneFacultad(sesion, 'REVISION_MSP')) {
       destinos.push({ a: '/msp', texto: 'Panel MSP', icono: SealCheck, fin: false })
+    } else if (tieneFacultad(sesion, 'CATALOGO_MSP')) {
+      destinos.push({ a: '/msp/catalogo', texto: 'Catálogo MSP', corto: 'Catálogo', icono: SealCheck, fin: false })
     }
     destinos.push({ a: '/cuenta', texto: 'Mi cuenta', corto: 'Cuenta', icono: IdentificationCard, fin: false })
   }
@@ -113,7 +116,7 @@ export function Diseno() {
             <a href="https://commons.wikimedia.org/wiki/Category:K%C3%B6hler%27s_Medizinal-Pflanzen">
               Wikimedia Commons
             </a>
-            . Mapa: © colaboradores de OpenStreetMap.
+            . Mapa: © colaboradores de OpenStreetMap. <Link to="/fuentes">Fuentes del producto</Link>.
           </p>
         </div>
       </footer>

@@ -58,9 +58,10 @@ class PlantaPruebaIntegracion extends PruebaIntegracion {
    .param("catalogoCodigo","TEST-FRIA")).andExpect(status().isForbidden());
  }
  @Test void rechazaCatalogoInexistente() throws Exception {
+  // Anexo C, P-014: la ficha inexistente o inactiva usa el mensaje de selección de V2.
   mvc.perform(multipart("/api/huertos/1/plantas").session(iniciarSesion("l1")).with(csrf())
    .param("catalogoCodigo","INEXISTENTE")).andExpect(status().isBadRequest())
-   .andExpect(jsonPath("$.codigo").value("MSG-28"));
+   .andExpect(jsonPath("$.codigo").value("MSG-36"));
  }
  @Test void nombreLibreLargoNoProduce500() throws Exception {
   mvc.perform(multipart("/api/huertos/1/plantas").session(iniciarSesion("l1")).with(csrf())
@@ -68,7 +69,7 @@ class PlantaPruebaIntegracion extends PruebaIntegracion {
    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("MSG-28"));
  }
  @Test void fichaAnteriorSinCatalogoNoSePublica() throws Exception {
-  jdbc.sql("UPDATE planta SET catalogo_codigo=NULL WHERE id=1").update();
+  jdbc.sql("UPDATE planta SET catalogo_codigo=NULL, ficha_version_id=NULL WHERE id=1").update();
   mvc.perform(get("/api/publico/huertos/1")).andExpect(jsonPath("$.plantas.length()").value(2))
    .andExpect(jsonPath("$.cultivos.length()").value(2));
   mvc.perform(get("/api/huertos/1/plantas").session(iniciarSesion("l1")))

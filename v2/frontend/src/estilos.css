@@ -2858,3 +2858,92 @@ textarea.control {
   object-fit: cover;
   background: var(--banda-fuerte);
 }
+
+/* ---------- F5 · Clip, agenda y avisos ---------- */
+.clip-actividad {
+  display: grid;
+  gap: var(--e-2);
+  margin-top: var(--e-4);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--banda-fuerte);
+}
+
+.clip-actividad h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0;
+  font-size: var(--t-cuerpo);
+}
+
+.clip-actividad video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--tinta);
+}
+
+.agenda > li.fila-labor {
+  display: grid;
+  gap: var(--e-1);
+}
+
+.fila-labor-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+}
+
+.fecha-labor {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.fila-labor .acciones-fila,
+.fila-labor form {
+  margin-top: var(--e-2);
+}
+
+.sello-planificada {
+  color: var(--sello-neutro);
+}
+
+.sello-hoy {
+  color: var(--sello-caliente);
+}
+
+.sello-manana {
+  color: var(--exito);
+}
+
+.avisos-labor ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.avisos-labor li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  background: var(--banda);
+}
+
+.contador-pestana {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--sello-caliente);
+  color: #fff;
+  font-size: var(--t-nota);
+  font-weight: 800;
+}

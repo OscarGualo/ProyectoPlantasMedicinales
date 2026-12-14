@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ClipboardText, ClockCounterClockwise, Globe, PencilSimple } from '@phosphor-icons/react'
+import { ArrowLeft, ClipboardText, ClockCounterClockwise, FilmStrip, Globe, PencilSimple, UploadSimple } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
 import type { Actividad, Checklist, CondicionHecho, HistorialActividad, ResultadoControl } from '../../api/tipos'
@@ -146,7 +146,51 @@ function Evidencia({ actividad: a, alCambiar }: { actividad: Actividad; alCambia
         <AvisoError>{envio.error}</AvisoError>
         <AvisoExito>{envio.exito}</AvisoExito>
       </figcaption>
+      <ClipActividad actividad={a} alCambiar={alCambiar} />
     </figure>
+  )
+}
+
+/**
+ * Clip opcional del hecho (HU-057): el video se descarga solo al reproducirlo y comparte la visibilidad de la foto.
+ * Una versión admite un clip; para cambiarlo se corrige el hecho y se adjunta a la versión nueva.
+ */
+function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCambiar: (a: Actividad) => void }) {
+  const formulario = useRef<HTMLFormElement>(null)
+  const envio = useEnvio(formulario)
+
+  async function adjuntar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const datos = new FormData(e.currentTarget)
+    const r = await envio.enviar(() => api.post<{ id: number; url: string }>(`/api/actividades/${a.id}/clip`, datos),
+      'Clip adjuntado a esta versión del hecho.')
+    if (r) alCambiar({ ...a, clipId: r.id, clipUrl: r.url })
+  }
+
+  if (a.clipUrl) {
+    return (
+      <div className="clip-actividad">
+        <h3><FilmStrip size={18} aria-hidden="true" /> Clip de la práctica</h3>
+        <video controls preload="none" src={a.clipUrl} width={320} height={180} aria-label={`Clip de ${a.etapaEtiqueta}`}>
+          Tu navegador no reproduce el clip.
+        </video>
+        <AvisoExito>{envio.exito}</AvisoExito>
+      </div>
+    )
+  }
+  return (
+    <form ref={formulario} className="clip-actividad" onSubmit={adjuntar} noValidate>
+      <h3><FilmStrip size={18} aria-hidden="true" /> Clip de la práctica <span className="secundario">(opcional)</span></h3>
+      <AvisoError>{envio.errorGeneral}</AvisoError>
+      <Campo etiqueta="Video" obligatorio error={envio.errorDe('clip')}
+        ayuda="MP4 con video H.264, de hasta 30 segundos y 5 MiB. Se adjunta a la versión vigente.">
+        {(p) => <input {...p} data-campo="clip" type="file" name="clip" accept="video/mp4"
+          className="control control-archivo" />}
+      </Campo>
+      <BotonEnviar enviando={envio.enviando} icono={<UploadSimple size={18} aria-hidden="true" />} textoEnviando="Subiendo…">
+        Adjuntar clip
+      </BotonEnviar>
+    </form>
   )
 }
 

@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { HuertoGestion } from '../../api/tipos'
 import { AvisoError, Cargando } from '../../componentes/Estado'
-import { Link, NavLink, Outlet, useOutletContext } from 'react-router'
-import { Eye, Flower, House, Notebook, Plant, UsersThree } from '@phosphor-icons/react'
+import { Link, NavLink, Outlet, useLocation, useOutletContext } from 'react-router'
+import { CalendarDots, Eye, Flower, House, Notebook, Plant, UsersThree } from '@phosphor-icons/react'
+import type { AvisoLabor } from '../../api/tipos'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { Vacio } from '../../componentes/Estado'
 import { ESTADOS_FICHA } from './ficha'
@@ -32,6 +33,16 @@ export function Gestion() {
     setElegido(id)
   }
   const [datos, setDatos] = useState<HuertoGestion | null>(null)
+  const [avisos, setAvisos] = useState(0)
+  const { pathname } = useLocation()
+  // Avisos de hoy y de mañana del huerto que se gestiona (HU-058); un fallo no bloquea la gestión.
+  useEffect(() => {
+    let vigente = true
+    if (huerto) api.get<AvisoLabor[]>('/api/avisos')
+      .then((a) => { if (vigente) setAvisos(a.filter((x) => x.huertoId === huerto.id).length) })
+      .catch(() => { if (vigente) setAvisos(0) })
+    return () => { vigente = false }
+  }, [huerto, pathname])
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let vigente = true
@@ -104,6 +115,13 @@ export function Gestion() {
           <NavLink to="/gestion/bitacora">
             <Notebook size={18} aria-hidden="true" />
             Bitácora
+          </NavLink>
+          <NavLink to="/gestion/agenda">
+            <CalendarDots size={18} aria-hidden="true" />
+            Agenda
+            {avisos > 0 && (
+              <span className="contador-pestana" aria-label={`${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}`}>{avisos}</span>
+            )}
           </NavLink>
           <NavLink to="/gestion/comunidad">
             <UsersThree size={18} aria-hidden="true" />

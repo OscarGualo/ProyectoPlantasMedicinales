@@ -66,6 +66,10 @@ const enrutador = createBrowserRouter([
                 lazy: async () => ({ Component: (await import('./paginas/gestion/BitacoraHuerto')).BitacoraHuerto }),
               },
               {
+                path: 'agenda',
+                lazy: async () => ({ Component: (await import('./paginas/gestion/Agenda')).Agenda }),
+              },
+              {
                 path: 'actividades/:id',
                 lazy: async () => ({ Component: (await import('./paginas/gestion/ActividadDetalle')).ActividadDetalle }),
               },

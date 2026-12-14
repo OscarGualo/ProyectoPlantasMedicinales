@@ -596,6 +596,8 @@ export interface Actividad {
   fotoId: number
   fotoUrl: string
   fotoPublica: boolean
+  clipId: number | null
+  clipUrl: string | null
   listaVersionId: number | null
   condicionLunar: CondicionHecho
   condiciones: CondicionHecho[]
@@ -669,4 +671,25 @@ export interface Checklist {
   revisadaPor: string | null
   revisadaEn: string | null
   items: ItemChecklist[]
+}
+
+/** Labor futura de la agenda (HU-059): no es un hecho ni tiene evidencia. */
+export interface LaborPlanificada {
+  id: number
+  huertoId: number
+  labor: string
+  fechaPrevista: string
+  fechaAviso: string
+  zonaHoraria: string
+  estado: 'PLANIFICADA'
+}
+
+/** Aviso interno de una labor de hoy o de mañana (HU-058). */
+export interface AvisoLabor {
+  laborId: number
+  labor: string
+  fechaPrevista: string
+  huertoId: number
+  huerto: string
+  cuando: 'HOY' | 'MANANA'
 }

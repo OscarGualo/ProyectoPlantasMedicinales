@@ -3,7 +3,7 @@ import { api, mensajeDe } from '../../api/cliente'
 import type { HuertoGestion } from '../../api/tipos'
 import { AvisoError, Cargando } from '../../componentes/Estado'
 import { Link, NavLink, Outlet, useLocation, useOutletContext } from 'react-router'
-import { CalendarDots, Eye, Flower, House, Notebook, Plant, UsersThree } from '@phosphor-icons/react'
+import { CalendarDots, Eye, Flower, House, Notebook, Plant, UsersThree, Warehouse } from '@phosphor-icons/react'
 import type { AvisoLabor } from '../../api/tipos'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { Vacio } from '../../componentes/Estado'
@@ -115,6 +115,10 @@ export function Gestion() {
           <NavLink to="/gestion/bitacora">
             <Notebook size={18} aria-hidden="true" />
             Bitácora
+          </NavLink>
+          <NavLink to="/gestion/bodega">
+            <Warehouse size={18} aria-hidden="true" />
+            Bodega
           </NavLink>
           <NavLink to="/gestion/agenda">
             <CalendarDots size={18} aria-hidden="true" />

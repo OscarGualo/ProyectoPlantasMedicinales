@@ -75,6 +75,20 @@ public class ServicioCatalogo implements ConsultaCatalogo {
         return fichaVersionId == null ? Optional.empty() : versiones.findById(fichaVersionId);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Long> fichaVersionDePlanta(Long plantaId) {
+        return plantaId == null ? Optional.empty()
+                : plantas.findById(plantaId).map(Planta::getFichaVersionId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<FichaVista> vistaVersion(Long fichaVersionId) {
+        return version(fichaVersionId).map(v -> FichaVista.de(raices.findById(v.getCatalogoCodigo()).orElseThrow(), v,
+                fuentes.findById(v.getFuenteId()).orElse(null), null));
+    }
+
     // ---------------------------------------------------------------- escritura institucional
 
     /** HU-027: alta de una ficha activa con su versión 1, su fuente y la referencia de su contenido. */

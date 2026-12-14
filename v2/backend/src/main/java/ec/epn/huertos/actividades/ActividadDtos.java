@@ -43,7 +43,7 @@ public final class ActividadDtos {
                                  Instant fechaHecho, String fechaHechoLocal, Instant registradaEn, String autor,
                                  String descripcion, @JsonRawValue String datos, String tecnica,
                                  String parteCosechada, Long fotoId, String fotoUrl, boolean fotoPublica,
-                                 Long clipId, String clipUrl,
+                                 Long clipId, String clipUrl, Long loteId,
                                  Long listaVersionId, CondicionVista condicionLunar, List<CondicionVista> condiciones,
                                  List<VinculoVista> vinculos) {
     }

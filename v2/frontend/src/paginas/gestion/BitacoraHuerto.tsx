@@ -250,8 +250,11 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
               value={v['d.peso'] ?? ''} onChange={cambiar('d.peso')} />}
           </Campo>
           {opciones('unidad', 'Unidad', [['g', 'Gramos'], ['kg', 'Kilogramos']], true)}
-          {texto('referenciaLote', 'Referencia del lote')}
+          {texto('referenciaLote', 'Referencia del lote', { ayuda: 'Si la dejas vacía se genera con la fecha del empaquetado.' })}
           {texto('ubicacion', 'Ubicación')}
+          <Campo etiqueta="Fecha de caducidad" error={envio.errorDe('datos.caducidad')} ayuda="Opcional. Se muestra en el lote y en su etiqueta.">
+            {(p) => <input {...p} data-campo="datos.caducidad" type="date" className="control" value={v['d.caducidad'] ?? ''} onChange={cambiar('d.caducidad')} />}
+          </Campo>
         </>}
 
         <Campo etiqueta="Descripción" className="ancho-completo" error={envio.errorDe('descripcion')}>

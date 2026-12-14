@@ -148,6 +148,11 @@ public class AutorizacionAmbito {
         return actor;
     }
 
+    /** Zona horaria del huerto (la usan los módulos que no dependen de M3, como la bodega). */
+    public java.time.ZoneId zonaHorariaHuerto(Long huertoId) {
+        return huertos.zonaHoraria(huertoId).orElse(java.time.ZoneId.of("America/Guayaquil"));
+    }
+
     /** Huertos que la cuenta puede gestionar ahora (selector de HU-041). */
     @Transactional(readOnly = true)
     public List<HuertoGestionado> huertosGestionados(Long usuarioId) {

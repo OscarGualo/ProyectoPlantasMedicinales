@@ -96,6 +96,8 @@ class ValidadorEtapa {
                 d.put("unidad", opcion(entrada, "unidad", "Unidad del peso (g o kg)", UNIDADES, true));
                 d.put("referenciaLote", texto(entrada, "referenciaLote", "Referencia del lote", false));
                 d.put("ubicacion", texto(entrada, "ubicacion", "Ubicación", false));
+                LocalDate caducidad = fecha(entrada, "caducidad", "Fecha de caducidad", false);
+                d.put("caducidad", caducidad == null ? null : caducidad.toString());
             }
         }
         d.values().removeIf(v -> v == null);

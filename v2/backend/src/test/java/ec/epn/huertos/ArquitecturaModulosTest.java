@@ -76,9 +76,6 @@ class ArquitecturaModulosTest {
      * solo puede decrecer: la prueba falla si aparece un uso nuevo o si una excepción ya no existe.
      */
     private static final Set<String> DEUDA_V1 = Set.of(
-            "ec.epn.huertos.actividades.ServicioActividades usa ec.epn.huertos.acceso.UsuarioRepositorio",
-            "ec.epn.huertos.actividades.ServicioActividades usa ec.epn.huertos.cultivos.CultivoRepositorio",
-            "ec.epn.huertos.actividades.ServicioActividades usa ec.epn.huertos.huertos.HuertoRepositorio",
             "ec.epn.huertos.cultivos.ServicioCultivos usa ec.epn.huertos.plantas.PlantaRepositorio");
 
     private static JavaClasses clases;

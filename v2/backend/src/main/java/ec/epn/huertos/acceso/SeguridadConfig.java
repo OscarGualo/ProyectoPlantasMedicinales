@@ -71,6 +71,8 @@ public class SeguridadConfig {
                         .requestMatchers(HttpMethod.POST, "/api/cuentas").permitAll()
                         .requestMatchers("/api/publico/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/fotos/**").permitAll()
+                        // El clip decide su visibilidad en cada solicitud (privado o galería del huerto público).
+                        .requestMatchers(HttpMethod.GET, "/api/clips/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(e -> e

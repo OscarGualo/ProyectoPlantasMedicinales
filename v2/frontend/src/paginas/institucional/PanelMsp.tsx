@@ -6,6 +6,7 @@ import type { AsignacionVista, ExpedienteResumen, HuertoTerritorio, PanelLideraz
 import { tieneFacultad } from '../../api/tipos'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { ETIQUETA_EXPEDIENTE } from './etiquetas'
+import { BandejaHitos } from './HitosMsp'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useEnvio } from '../gestion/useEnvio'
@@ -38,7 +39,7 @@ export function PanelMsp() {
         <div className="fila">
           <div>
             <h1>Panel MSP</h1>
-            <p>Revisa las fichas de los huertos de tu territorio y registra la autorización de sus líderes.</p>
+            <p>Revisa las fichas y los hitos de los huertos de tu territorio y registra la autorización de sus líderes.</p>
           </div>
           {tieneFacultad(sesion, 'CATALOGO_MSP') && (
             <Link className="boton boton-tenue boton-pequeno" to="/msp/catalogo">Catálogo de plantas</Link>
@@ -47,6 +48,8 @@ export function PanelMsp() {
       </header>
 
       <BandejaFichas />
+
+      <BandejaHitos />
 
       <Autorizar huertos={panel.huertos} alAutorizar={cargar} />
 

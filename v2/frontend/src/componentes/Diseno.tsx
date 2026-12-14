@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { BookOpenText, CalendarDots, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut } from '@phosphor-icons/react'
+import { BookOpenText, CalendarDots, Flag, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut, Trophy } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
 import { tieneFacultad } from '../api/tipos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
@@ -43,15 +43,18 @@ export function Diseno() {
   }
 
   // Destinos por perfil (HU-001 CA-01): como máximo cinco, para la barra inferior en celulares.
-  const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean }[] = [
+  // El ranking siempre está en la barra de escritorio; en la barra inferior, solo mientras quepa (cinco destinos).
+  const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean; soloEscritorio?: boolean }[] = [
     { a: '/', texto: 'Mapa', icono: MapTrifold, fin: true },
     { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', icono: CalendarDots, fin: false },
     { a: '/aprender', texto: 'Aprender', icono: BookOpenText, fin: false },
+    { a: '/ranking', texto: 'Ranking', icono: Trophy, fin: false, soloEscritorio: sesion.autenticado },
   ]
   if (!sesion.autenticado) {
     destinos.push({ a: '/ingresar', texto: 'Ingresar', icono: SignIn, fin: false })
   } else {
     if (sesion.huertos.length > 0) destinos.push({ a: '/gestion', texto: 'Mi huerto', icono: Plant, fin: false })
+    else if (sesion.comunidades.length > 0) destinos.push({ a: '/progreso', texto: 'Mis misiones', corto: 'Misiones', icono: Flag, fin: false })
     if (tieneFacultad(sesion, 'REVISION_MSP')) {
       destinos.push({ a: '/msp', texto: 'Panel MSP', icono: SealCheck, fin: false })
     } else if (tieneFacultad(sesion, 'CATALOGO_MSP')) {
@@ -116,13 +119,14 @@ export function Diseno() {
             <a href="https://commons.wikimedia.org/wiki/Category:K%C3%B6hler%27s_Medizinal-Pflanzen">
               Wikimedia Commons
             </a>
-            . Mapa: © colaboradores de OpenStreetMap. <Link to="/fuentes">Fuentes del producto</Link>.
+            . Mapa: © colaboradores de OpenStreetMap. <Link to="/fuentes">Fuentes del producto</Link> ·{' '}
+            <Link to="/ranking">Ranking de huertos</Link>.
           </p>
         </div>
       </footer>
 
       <nav className="nav-inferior" aria-label="Principal (móvil)">
-        {destinos.map(({ a, texto, corto, icono: Icono, fin }) => (
+        {destinos.filter((d) => !d.soloEscritorio).map(({ a, texto, corto, icono: Icono, fin }) => (
           <NavLink key={a} to={a} end={fin}>
             {({ isActive }) => (
               <>

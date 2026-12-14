@@ -779,3 +779,256 @@ export interface EtiquetaLote {
   fichaActiva: boolean
   fichaActualizada: boolean
 }
+
+// ---------------------------------------------------------------- M10 · juego, progreso y ranking (F7)
+
+/** Período de la campaña con extremos locales; `fin` es el último día incluido. */
+export interface CampanaVista {
+  id: number
+  codigo: string
+  nombre: string
+  reglaVersion: string
+  inicio: string
+  fin: string
+  vigente: boolean
+}
+
+export interface PreguntaVista {
+  enunciado: string
+  opciones: string[]
+}
+
+export interface MisionVista {
+  id: number
+  codigo: string
+  nombre: string
+  orden: number
+  etapa: string
+  proposito: string
+  requisitos: string[]
+  leccionCodigo: string | null
+  leccionTitulo: string | null
+  puntosHuerto: number
+  puntosPersonales: number
+  talento: string
+  pregunta: PreguntaVista
+}
+
+export interface CampanaPublica {
+  campana: CampanaVista
+  misiones: MisionVista[]
+}
+
+export type SituacionHito =
+  | 'SIN_RESPALDO' | 'PENDIENTE_REVISION' | 'INCUMPLIDO' | 'REPORTADO' | 'VERIFICADO' | 'OBSERVADO' | 'REVOCADO'
+export type CondicionRespaldo = 'COMPLETA' | 'PENDIENTE' | 'INCUMPLIDA'
+export type VerificacionRespaldo = 'SIN_ENVIAR' | 'PENDIENTE_MSP' | 'VERIFICADA' | 'OBSERVADA' | 'REVOCADA'
+export type EstadoContribucion = 'PENDIENTE' | 'CONFIRMADA' | 'RECHAZADA' | 'RETIRADA'
+
+export interface RespaldoVista {
+  id: number
+  version: number
+  condicion: CondicionRespaldo
+  detalle: string | null
+  confirmada: boolean
+  verificacion: VerificacionRespaldo
+  motivoMsp: string | null
+  actividadId: number
+  etapa: string
+  fechaHecho: string
+  versionHecho: number
+  confirmable: boolean
+}
+
+export interface HechoCandidato {
+  actividadId: number
+  fecha: string
+  detalle: string
+  usado: boolean
+}
+
+export interface ContribucionVista {
+  id: number
+  persona: string
+  estado: EstadoContribucion
+  solicitadaEn: string
+  actividadCompletada: boolean
+  motivo: string | null
+  talentoVigente: boolean
+}
+
+export interface MisionTablero {
+  mision: MisionVista
+  hitoId: number | null
+  situacion: SituacionHito
+  situacionEtiqueta: string
+  puntosPrivados: number
+  puntosPublicos: number
+  mensaje: string | null
+  siguientePaso: string
+  respaldos: RespaldoVista[]
+  candidatos: HechoCandidato[]
+  contribuciones: ContribucionVista[]
+}
+
+/** Ajuste con el detalle privado (HU-087). */
+export interface AjusteVista {
+  id: number
+  mision: string
+  ambito: 'PRIVADO' | 'PUBLICO' | 'PERSONAL'
+  persona: string | null
+  antes: number
+  despues: number
+  variacion: number
+  causaPublica: string
+  motivoPrivado: string | null
+  actor: string | null
+  registradoEn: string
+  versionRespaldo: number | null
+}
+
+export interface TableroVista {
+  huertoId: number
+  campana: CampanaVista
+  puntosPrivados: number
+  puntosPublicos: number
+  publicado: boolean
+  misiones: MisionTablero[]
+  historial: AjusteVista[]
+}
+
+export interface ResultadoConfirmacion {
+  creada: boolean
+  mensaje: string
+  tablero: TableroVista
+}
+
+export interface HuertoOpcion {
+  id: number
+  nombre: string | null
+}
+
+export interface MisionProgreso {
+  mision: MisionVista
+  iniciada: boolean
+  iniciadaEn: string | null
+  actividadCompletada: boolean
+  hitoDisponible: boolean
+  contribucion: EstadoContribucion | null
+  motivo: string | null
+  acreditada: boolean
+  siguientePaso: string
+}
+
+export interface TalentoVista {
+  codigo: string
+  nombre: string
+  mision: string | null
+  criterio: string
+  vigente: boolean
+  reconocidoEn: string
+  retiradoEn: string | null
+}
+
+export interface RecompensaVista {
+  mision: string
+  puntos: number
+  criterio: string
+  vigente: boolean
+  desde: string
+  motivoRetiro: string | null
+}
+
+export interface ProgresoVista {
+  huertos: HuertoOpcion[]
+  huertoId: number | null
+  campana: CampanaVista
+  nivel: 'APRENDIZ' | 'OFICIAL' | 'MAESTRO'
+  nivelEtiqueta: string
+  criterioNivel: string
+  puntos: number
+  tiposAcreditados: number
+  misiones: MisionProgreso[]
+  recompensas: RecompensaVista[]
+  talentos: TalentoVista[]
+  historial: AjusteVista[]
+}
+
+export interface Retroalimentacion {
+  correcta: boolean
+  explicacion: string
+  referencia: string
+  actividadCompletada: boolean
+}
+
+export interface AjustePublico {
+  mision: string
+  causa: string
+  instante: string
+  regla: string
+  antes: number
+  despues: number
+  variacion: number
+}
+
+export interface FilaHuertoRanking {
+  posicion: number
+  huertoId: number
+  nombre: string
+  comunidad: string
+  puntos: number
+  ajustes: AjustePublico[]
+}
+
+export interface FilaComunidadRanking {
+  posicion: number
+  comunidadId: number
+  nombre: string
+  puntos: number
+  mejorHuerto: string
+}
+
+export interface RankingVista {
+  campana: CampanaVista
+  criterio: string
+  criterioComunidades: string
+  huertos: FilaHuertoRanking[]
+  comunidades: FilaComunidadRanking[]
+}
+
+export interface ReferenciaEvidenciaVista {
+  posicion: number
+  finalidad: string
+  actividadVersionId: number
+  conFoto: boolean
+  resultado: string | null
+}
+
+export interface RespaldoEvaluadoVista {
+  respaldoId: number
+  version: number
+  condicion: CondicionRespaldo
+  etapa: string
+  fechaHecho: string
+  versionHecho: number
+  referencias: ReferenciaEvidenciaVista[]
+}
+
+export interface ExpedienteHitoVista {
+  id: number
+  numero: number
+  hitoId: number
+  huertoId: number
+  huerto: string
+  mision: string
+  puntos: number
+  regla: string
+  enviadoPor: string
+  enviadoEn: string
+  vigente: boolean
+  estado: 'PENDIENTE' | 'VERIFICADA' | 'OBSERVADA' | 'REVOCADA'
+  motivo: string | null
+  decididaPor: string | null
+  decididaEn: string | null
+  respaldos: RespaldoEvaluadoVista[]
+}

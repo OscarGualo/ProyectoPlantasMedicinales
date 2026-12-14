@@ -3462,3 +3462,30 @@ textarea.control {
     padding-left: 0;
   }
 }
+
+/* Con el ranking, la barra de escritorio llega a seis destinos: etiquetas en una línea y un relleno más corto. */
+.nav-escritorio a {
+  white-space: nowrap;
+  padding: 0 var(--e-3);
+}
+
+.nav-escritorio a.active::after {
+  left: var(--e-3);
+  right: var(--e-3);
+}
+
+/* Ocho pestañas de gestión caben en el ancho máximo sin cortar la última. */
+@media (min-width: 640px) {
+  .pestanas a {
+    padding: var(--e-2) var(--e-4);
+  }
+}
+
+.marcador-huerto h2,
+.nivel-personal h2 {
+  margin-top: 0;
+}
+
+.boton-salir {
+  white-space: nowrap;
+}

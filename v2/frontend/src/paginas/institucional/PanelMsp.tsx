@@ -1,0 +1,179 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { ProhibitInset, SealCheck, UserCheck } from '@phosphor-icons/react'
+import { api, mensajeDe } from '../../api/cliente'
+import type { AsignacionVista, HuertoTerritorio, PanelLiderazgos } from '../../api/tipos'
+import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
+import { Campo } from '../../componentes/Campo'
+import { useEnvio } from '../gestion/useEnvio'
+import { BotonEnviar } from '../gestion/BotonEnviar'
+
+const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** Panel del representante del MSP: liderazgos de los huertos de su territorio (HU-022, HU-089). */
+export function PanelMsp() {
+  const [panel, setPanel] = useState<PanelLiderazgos | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const cargar = useCallback(() => {
+    api.get<PanelLiderazgos>('/api/msp/asignaciones').then(setPanel).catch((e) => setError(mensajeDe(e)))
+  }, [])
+  useEffect(cargar, [cargar])
+
+  if (error) return <AvisoError>{error}</AvisoError>
+  if (!panel) return <Cargando lineas={4} />
+
+  const nombreHuerto = (a: AsignacionVista) => {
+    if (a.huertoId) return panel.huertos.find((h) => h.id === a.huertoId)?.nombre ?? `Huerto ${a.huertoId}`
+    return `Comunidad ${a.comunidadId} (todos sus huertos)`
+  }
+
+  return (
+    <>
+      <header className="cabeza-gestion">
+        <div className="fila">
+          <div>
+            <h1>Panel MSP</h1>
+            <p>Autoriza a la persona elegida por su comunidad y revoca liderazgos en tu territorio.</p>
+          </div>
+        </div>
+      </header>
+
+      <Autorizar huertos={panel.huertos} alAutorizar={cargar} />
+
+      <section className="seccion" aria-labelledby="titulo-liderazgos">
+        <h2 id="titulo-liderazgos" className="titulo-seccion">
+          <SealCheck size={24} aria-hidden="true" />
+          Liderazgos registrados
+        </h2>
+        {panel.liderazgos.length === 0 ? (
+          <Vacio titulo="Aún no hay liderazgos en tu territorio" />
+        ) : (
+          <ul className="lista-gestion">
+            {panel.liderazgos.map((a) => (
+              <FilaLiderazgo key={a.id} asignacion={a} ambito={nombreHuerto(a)} alRevocar={cargar} />
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )
+}
+
+function Autorizar({ huertos, alAutorizar }: { huertos: HuertoTerritorio[]; alAutorizar: () => void }) {
+  const vacio = { usuario: '', huertoId: '', referencia: '', hasta: '' }
+  const [datos, setDatos] = useState(vacio)
+  const formulario = useRef<HTMLFormElement>(null)
+  const envio = useEnvio(formulario)
+  const de = (k: keyof typeof vacio) => (e: { target: { value: string } }) => setDatos({ ...datos, [k]: e.target.value })
+
+  async function autorizar(e: FormEvent) {
+    e.preventDefault()
+    const r = await envio.enviar(() => api.post<AsignacionVista>('/api/msp/asignaciones', {
+      usuario: datos.usuario,
+      huertoId: datos.huertoId ? Number(datos.huertoId) : null,
+      referencia: datos.referencia,
+      // Fin de vigencia al terminar el día elegido, en la hora de Ecuador continental.
+      hasta: datos.hasta ? `${datos.hasta}T23:59:59-05:00` : null,
+    }), 'Autorización registrada.')
+    if (r) {
+      setDatos(vacio)
+      alAutorizar()
+    }
+  }
+
+  if (huertos.length === 0) {
+    return <Vacio titulo="No hay huertos en tu territorio" />
+  }
+
+  return (
+    <form ref={formulario} className="formulario seccion" onSubmit={autorizar} noValidate aria-labelledby="titulo-autorizar">
+      <h2 id="titulo-autorizar" className="titulo-seccion">
+        <UserCheck size={24} aria-hidden="true" />
+        Registrar la autorización de un líder
+      </h2>
+      <AvisoError>{envio.errorGeneral}</AvisoError>
+      <AvisoExito>{envio.exito}</AvisoExito>
+      <div className="rejilla">
+        <Campo etiqueta="Usuario de la persona elegida" obligatorio error={envio.errorDe('usuario')}
+          ayuda="Debe tener una cuenta de participante.">
+          {(p) => <input {...p} data-campo="usuario" className="control" autoCapitalize="none" spellCheck={false}
+            value={datos.usuario} onChange={de('usuario')} />}
+        </Campo>
+        <Campo etiqueta="Huerto" obligatorio error={envio.errorDe('ambito')}>
+          {(p) => (
+            <select {...p} data-campo="ambito" className="control" value={datos.huertoId} onChange={de('huertoId')}>
+              <option value="">Selecciona…</option>
+              {huertos.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.nombre ?? `Huerto ${h.id}`}{h.provincia ? ` · ${h.provincia}` : ''}
+                </option>
+              ))}
+            </select>
+          )}
+        </Campo>
+        <Campo etiqueta="Referencia de la autorización" obligatorio error={envio.errorDe('referencia')}
+          ayuda="Por ejemplo, el acta comunal o el oficio.">
+          {(p) => <input {...p} data-campo="referencia" className="control" value={datos.referencia} onChange={de('referencia')} />}
+        </Campo>
+        <Campo etiqueta="Vigente hasta" error={envio.errorDe('hasta')} ayuda="Opcional. Sin fecha, rige hasta su revocación.">
+          {(p) => <input {...p} data-campo="hasta" type="date" className="control" value={datos.hasta} onChange={de('hasta')} />}
+        </Campo>
+      </div>
+      <BotonEnviar enviando={envio.enviando} icono={<UserCheck size={20} aria-hidden="true" />} textoEnviando="Registrando…">
+        Registrar autorización
+      </BotonEnviar>
+    </form>
+  )
+}
+
+function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
+  asignacion: AsignacionVista
+  ambito: string
+  alRevocar: () => void
+}) {
+  const [revocando, setRevocando] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  const fila = useRef<HTMLLIElement>(null)
+  const envio = useEnvio(fila)
+
+  async function revocar() {
+    const r = await envio.enviar(() => api.post(`/api/msp/asignaciones/${a.id}/revocacion`, { motivo }), 'Liderazgo revocado.')
+    if (r) alRevocar()
+  }
+
+  const estado = a.revocadaEn ? `Revocado el ${fecha(a.revocadaEn)}: ${a.motivoRevocacion}` : a.vigente ? 'Vigente' : 'Fuera de vigencia'
+
+  return (
+    <li ref={fila}>
+      <div className="principal">
+        <strong>{a.nombre} <span className="secundario">({a.usuario})</span></strong>
+        <span className="secundario">
+          {ambito} · {a.referencia} · desde {fecha(a.desde)}{a.hasta ? ` hasta ${fecha(a.hasta)}` : ''}
+        </span>
+        <span className={`sello ${a.vigente ? 'sello-fria' : 'sello-neutro'}`}>{estado}</span>
+      </div>
+      <AvisoError>{envio.errorGeneral}</AvisoError>
+      {a.vigente && !revocando && (
+        <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRevocando(true)}>
+          <ProhibitInset size={18} aria-hidden="true" />
+          Revocar…
+        </button>
+      )}
+      {revocando && (
+        <div className="acciones-fila" role="group" aria-label={`Revocar el liderazgo de ${a.nombre}`}>
+          <Campo etiqueta="Motivo de la revocación" obligatorio error={envio.errorDe('motivo')}
+            ayuda="La siguiente operación de esta persona quedará restringida.">
+            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} autoFocus
+              onChange={(e) => setMotivo(e.target.value)} />}
+          </Campo>
+          <button type="button" className="boton boton-peligro boton-pequeno" disabled={envio.enviando} onClick={revocar}>
+            Confirmar revocación
+          </button>
+          <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRevocando(false)}>
+            Cancelar
+          </button>
+        </div>
+      )}
+    </li>
+  )
+}

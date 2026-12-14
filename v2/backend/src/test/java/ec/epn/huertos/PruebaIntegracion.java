@@ -1,5 +1,7 @@
 package ec.epn.huertos;
 
+import ec.epn.huertos.acceso.PoliticaReintentos;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -34,6 +36,15 @@ public abstract class PruebaIntegracion {
 
     @Autowired
     protected JdbcClient jdbc;
+
+    @Autowired
+    private PoliticaReintentos reintentos;
+
+    /** Cada caso empieza sin intentos fallidos acumulados por los anteriores (pruebas aisladas, HU-Q-08 CA-04). */
+    @BeforeEach
+    void reiniciarReintentos() {
+        reintentos.reiniciar();
+    }
 
     /** Inicia sesión y devuelve la sesión del servidor para las solicitudes siguientes. */
     protected MockHttpSession iniciarSesion(String usuario) throws Exception {

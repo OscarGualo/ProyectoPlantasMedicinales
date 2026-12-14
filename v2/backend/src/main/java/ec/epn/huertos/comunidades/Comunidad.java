@@ -1,4 +1,4 @@
-package ec.epn.huertos.huertos;
+package ec.epn.huertos.comunidades;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Comunidad que gestiona uno o más huertos (M2; tabla {@code comunidad}). */
 @Entity
 @Table(name = "comunidad")
 @Getter
@@ -24,7 +25,15 @@ public class Comunidad {
     @Column(nullable = false)
     private String nombre;
 
+    private String descripcion;
+
     /** Privado (RN-02): nunca se incluye en respuestas públicas. */
     @Column(name = "contacto_responsable")
     private String contactoResponsable;
+
+    Comunidad(String nombre, String descripcion, String contactoResponsable) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.contactoResponsable = contactoResponsable;
+    }
 }

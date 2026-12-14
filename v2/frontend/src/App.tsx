@@ -20,9 +20,15 @@ const enrutador = createBrowserRouter([
       { path: '/huertos/:id/reto', lazy: async () => ({ Component: (await import('./paginas/Reto')).Reto }) },
       { path: '/calendario', lazy: async () => ({ Component: (await import('./paginas/Calendario')).Calendario }) },
       { path: '/ingresar', lazy: async () => ({ Component: (await import('./paginas/Ingresar')).Ingresar }) },
+      { path: '/registro', lazy: async () => ({ Component: (await import('./paginas/cuenta/Registro')).Registro }) },
       {
         element: <RutaLider />,
         children: [
+          { path: '/cuenta', lazy: async () => ({ Component: (await import('./paginas/cuenta/MiCuenta')).MiCuenta }) },
+          {
+            path: '/msp',
+            lazy: async () => ({ Component: (await import('./paginas/institucional/PanelMsp')).PanelMsp }),
+          },
           {
             path: '/gestion',
             lazy: async () => ({ Component: (await import('./paginas/gestion/Gestion')).Gestion }),
@@ -38,6 +44,12 @@ const enrutador = createBrowserRouter([
               {
                 path: 'cultivos',
                 lazy: async () => ({ Component: (await import('./paginas/gestion/GestionCultivos')).GestionCultivos }),
+              },
+              {
+                path: 'comunidad',
+                lazy: async () => ({
+                  Component: (await import('./paginas/gestion/GestionComunidad')).GestionComunidad,
+                }),
               },
               {
                 path: 'cultivos/:id/bitacora',

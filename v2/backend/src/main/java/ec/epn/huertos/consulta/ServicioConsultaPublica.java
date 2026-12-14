@@ -45,7 +45,7 @@ public class ServicioConsultaPublica {
         Huerto h = huertos.publicado(huertoId);
         var fichas = plantas.deHuerto(huertoId);
         var ids = fichas.stream().map(p -> p.id()).collect(java.util.stream.Collectors.toSet());
-        return new FichaPublica(h.getId(), h.getNombre(), h.getDescripcion(), h.getComunidad().getNombre(),
+        return new FichaPublica(h.getId(), h.getNombre(), h.getDescripcion(), huertos.nombreComunidad(h),
                 h.getProvincia(), h.getParroquia(), h.getDireccion(), h.getLatitud(), h.getLongitud(),
                 h.getZonaHoraria(), h.getSuperficieM2(), h.getDiseno(), h.getTipoCerca(), h.getTipoSuelo(),
                 h.getFuenteAgua(), h.getTecnicaRiego(), h.getTipoAbono(),

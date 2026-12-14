@@ -32,6 +32,8 @@ server:
     include-stacktrace: never
   servlet:
     session:
+      # Cierre por inactividad (Anexo B §4, RC-I2-15).
+      timeout: 30m
       cookie:
         http-only: true
         same-site: lax

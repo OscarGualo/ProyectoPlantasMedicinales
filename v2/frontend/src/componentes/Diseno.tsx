@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { CalendarDots, Leaf, MapTrifold, Plant, SignIn, SignOut } from '@phosphor-icons/react'
+import { CalendarDots, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
+import { tieneFacultad } from '../api/tipos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
 
 /**
@@ -41,13 +42,20 @@ export function Diseno() {
     }
   }
 
-  const destinos = [
+  // Destinos por perfil (HU-001 CA-01): como máximo cinco, para la barra inferior en celulares.
+  const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean }[] = [
     { a: '/', texto: 'Mapa', icono: MapTrifold, fin: true },
     { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', icono: CalendarDots, fin: false },
-    sesion.autenticado
-      ? { a: '/gestion', texto: 'Mi huerto', icono: Plant, fin: false }
-      : { a: '/ingresar', texto: 'Ingresar', icono: SignIn, fin: false },
   ]
+  if (!sesion.autenticado) {
+    destinos.push({ a: '/ingresar', texto: 'Ingresar', icono: SignIn, fin: false })
+  } else {
+    if (sesion.huertos.length > 0) destinos.push({ a: '/gestion', texto: 'Mi huerto', icono: Plant, fin: false })
+    if (tieneFacultad(sesion, 'REVISION_MSP')) {
+      destinos.push({ a: '/msp', texto: 'Panel MSP', icono: SealCheck, fin: false })
+    }
+    destinos.push({ a: '/cuenta', texto: 'Mi cuenta', corto: 'Cuenta', icono: IdentificationCard, fin: false })
+  }
 
   return (
     <div className="pagina">

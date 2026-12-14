@@ -71,6 +71,20 @@ class ServicioChecklist {
         return Optional.of(new Estado(lista, ultima.orElse(null), controles));
     }
 
+    /** Resultado guardado de cada control en una revisión: {ítem, resultado_item}. */
+    @Transactional(readOnly = true)
+    public Map<Long, Long> resultadosDe(Long revisionId) {
+        return resultados.findByRevisionChecklistId(revisionId).stream()
+                .collect(Collectors.toMap(ResultadoItem::getItemId, ResultadoItem::getId));
+    }
+
+    /** Resultado de cada resultado de control pedido: {resultado_item, CUMPLE/NO_CUMPLE/…}. */
+    @Transactional(readOnly = true)
+    public Map<Long, String> resultados(java.util.Collection<Long> resultadoItemIds) {
+        return resultadoItemIds.isEmpty() ? Map.of() : resultados.findAllById(resultadoItemIds).stream()
+                .collect(Collectors.toMap(ResultadoItem::getId, r -> r.getResultado().name()));
+    }
+
     /**
      * HU-031 CA-02 y CA-04: registra una revisión nueva con el resultado de cada control humano; los automáticos se
      * calculan. No cumple y no aplica exigen motivo (MSG-54 sobre {@code item-<código>}); los controles no enviados

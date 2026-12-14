@@ -3,7 +3,9 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE movimiento_bodega, lote, recurso_bodega, espacio_bodega_categoria, espacio_bodega, clip, labor_planificada, evaluacion_lunar, regla_lunar_version, resultado_item, revision_checklist, foto_publicacion,
+TRUNCATE ajuste_puntaje, talento_reconocimiento, decision_contribucion, contribucion, progreso_mision,
+    decision_respaldo, decision_hito, respaldo_evaluado, expediente_hito, confirmacion_respaldo, referencia_evidencia,
+    respaldo_version, respaldo, hito_huerto, mision_campana, campana, movimiento_bodega, lote, recurso_bodega, espacio_bodega_categoria, espacio_bodega, clip, labor_planificada, evaluacion_lunar, regla_lunar_version, resultado_item, revision_checklist, foto_publicacion,
     nota_actividad, atribucion_actividad, vinculo_actividad, actividad_detalle_version,
     leccion_version_fuente, leccion_version, leccion, ficha_catalogo_version, fuente,
     acceso_expediente, publicacion_huerto, decision_msp, expediente_huerto_foto, expediente_huerto,
@@ -165,3 +167,4 @@ DELETE FROM catalogo_planta_msp WHERE codigo NOT IN ('MSP-MANZANILLA', 'MSP-TORO
 UPDATE catalogo_planta_msp SET activo = TRUE;
 SELECT sembrar_contenido_inicial();
 SELECT sembrar_reglas_ciclo();
+SELECT sembrar_campana_referencia();

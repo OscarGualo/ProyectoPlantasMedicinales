@@ -3146,3 +3146,346 @@ textarea.control {
     margin: 0;
   }
 }
+
+/* ---------------------------------------------------------------- F7 · misiones, progreso y ranking */
+
+/* Marcadores de puntos: cifras tabulares sobre banda, como los campos de la etiqueta. */
+.marcador-huerto,
+.nivel-personal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-5);
+}
+
+.marcador-huerto > div:first-child,
+.nivel-personal > div:first-child {
+  flex: 1 1 320px;
+}
+
+.marcadores {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+}
+
+.marcadores > div {
+  background: var(--banda);
+  padding: var(--e-3) var(--e-4);
+  min-width: 132px;
+}
+
+.marcadores dt {
+  font-size: var(--t-nota);
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.marcadores dd {
+  margin: 0;
+  font-size: var(--t-2);
+  font-weight: 800;
+  font-stretch: var(--ancho-titulo);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.nivel-nombre {
+  margin: 0;
+  font-size: var(--t-3);
+  font-weight: 800;
+  font-stretch: var(--ancho-titulo);
+}
+
+/* Tarjetas de misión: una etiqueta por hito o por misión personal. */
+.misiones-tablero,
+.misiones-personales {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-4);
+}
+
+.misiones-tablero {
+  margin-top: var(--e-5);
+}
+
+.tarjeta-mision {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-5);
+  background: var(--papel);
+  clip-path: polygon(
+    var(--chaflan) 0, calc(100% - var(--chaflan)) 0, 100% var(--chaflan), 100% calc(100% - var(--chaflan)),
+    calc(100% - var(--chaflan)) 100%, var(--chaflan) 100%, 0 calc(100% - var(--chaflan)), 0 var(--chaflan)
+  );
+}
+
+.tarjeta-mision > .boton,
+.tarjeta-mision > a.boton {
+  justify-self: start;
+}
+
+.tarjeta-mision-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.tarjeta-mision-cabeza > div:first-child {
+  flex: 1 1 280px;
+}
+
+.tarjeta-mision h3 {
+  margin: 0;
+  font-size: var(--t-entrada);
+}
+
+.tarjeta-mision-cabeza p {
+  margin: var(--e-1) 0 0;
+}
+
+.hito-estado {
+  display: grid;
+  justify-items: end;
+  gap: var(--e-2);
+}
+
+.hito-puntos {
+  font-size: var(--t-nota);
+  font-variant-numeric: tabular-nums;
+}
+
+.siguiente-paso {
+  margin: 0;
+}
+
+.detalle-condicion {
+  white-space: pre-line;
+}
+
+.requisitos-mision summary,
+.ajustes-publicos summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--enlace);
+}
+
+.requisitos-mision ul,
+.ajustes-publicos ul {
+  margin: 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-1);
+}
+
+.contribuciones h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: var(--e-2) 0;
+}
+
+/* Pasos de la misión personal: el paso actual se nombra, no solo se colorea. */
+.pasos-mision {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  counter-reset: paso;
+}
+
+.pasos-mision li {
+  counter-increment: paso;
+  flex: 1 1 140px;
+  padding: var(--e-2) var(--e-3);
+  background: var(--banda);
+  font-size: var(--t-nota);
+  color: var(--tinta-suave);
+}
+
+.pasos-mision li::before {
+  content: counter(paso) '. ';
+  font-weight: 800;
+}
+
+.pasos-mision li.hecho {
+  color: var(--exito);
+}
+
+.pasos-mision li.hecho::before {
+  content: '✓ ';
+}
+
+.pasos-mision li[aria-current='step'] {
+  background: var(--banda-fuerte);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.pregunta-mision legend {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  font-weight: 700;
+  margin-bottom: var(--e-2);
+}
+
+.pregunta-mision .opciones-control {
+  flex-direction: column;
+}
+
+.pregunta-mision .boton {
+  align-self: flex-start;
+}
+
+/* Ranking: posición grande en sello, nombre y puntos tabulares alineados a la derecha. */
+.criterio-ranking {
+  margin-top: 0;
+  max-width: 70ch;
+}
+
+.ranking,
+.misiones-campana {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.ranking > li,
+.misiones-campana > li {
+  background: var(--banda);
+  padding: var(--e-3) var(--e-4);
+}
+
+.ranking-fila,
+.ranking-comunidades > li,
+.misiones-campana > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-4);
+}
+
+.ranking-posicion,
+.mision-orden {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--sello-fria);
+  font-weight: 800;
+  font-size: var(--t-entrada);
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-nombre {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ranking-puntos {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.misiones-campana p {
+  margin: 2px 0;
+}
+
+.ajustes-publicos {
+  margin-top: var(--e-2);
+  padding-left: calc(48px + var(--e-4));
+}
+
+.ajustes-publicos li,
+.historial-puntos li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-3);
+}
+
+.variacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 4ch;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.variacion-sube {
+  color: var(--exito);
+}
+
+.variacion-baja {
+  color: var(--sello-caliente);
+}
+
+.ranking-esqueleto {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--e-5);
+}
+
+@media (max-width: 560px) {
+  .marcadores {
+    width: 100%;
+  }
+
+  .marcadores > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hito-estado {
+    justify-items: start;
+  }
+
+  .ajustes-publicos {
+    padding-left: 0;
+  }
+}
+
+/* Con el ranking, la barra de escritorio llega a seis destinos: etiquetas en una línea y un relleno más corto. */
+.nav-escritorio a {
+  white-space: nowrap;
+  padding: 0 var(--e-3);
+}
+
+.nav-escritorio a.active::after {
+  left: var(--e-3);
+  right: var(--e-3);
+}
+
+/* Ocho pestañas de gestión caben en el ancho máximo sin cortar la última. */
+@media (min-width: 640px) {
+  .pestanas a {
+    padding: var(--e-2) var(--e-4);
+  }
+}
+
+.marcador-huerto h2,
+.nivel-personal h2 {
+  margin-top: 0;
+}
+
+.boton-salir {
+  white-space: nowrap;
+}

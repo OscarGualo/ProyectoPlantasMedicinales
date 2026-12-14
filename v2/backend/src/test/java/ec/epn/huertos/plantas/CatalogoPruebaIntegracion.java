@@ -231,7 +231,7 @@ class CatalogoPruebaIntegracion extends PruebaIntegracion {
     void p_v2_20_02801() throws Exception {
         mvc.perform(get("/api/publico/lecciones"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$", hasSize(4)))
                 .andExpect(jsonPath("$[*].contenido", everyItem(containsString("Condición:"))))
                 .andExpect(jsonPath("$[*].contenido", everyItem(containsString("Pasos:"))))
                 .andExpect(jsonPath("$[?(@.codigo == 'PREPARACION_SUELO')].titulo").value("Preparar el suelo en luna oscura"))
@@ -243,7 +243,7 @@ class CatalogoPruebaIntegracion extends PruebaIntegracion {
                 DELETE FROM leccion_version_fuente WHERE leccion_version_id =
                   (SELECT v.id FROM leccion_version v JOIN leccion l ON l.id = v.leccion_id WHERE l.codigo = 'COSECHA_SEGUN_PARTE')""")
                 .update();
-        mvc.perform(get("/api/publico/lecciones")).andExpect(jsonPath("$", hasSize(2)));
+        mvc.perform(get("/api/publico/lecciones")).andExpect(jsonPath("$", hasSize(3)));
     }
 
     @Test

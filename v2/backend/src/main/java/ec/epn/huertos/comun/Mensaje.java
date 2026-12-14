@@ -61,7 +61,7 @@ public enum Mensaje {
             HttpStatus.CONFLICT),
     MSG_36("La ficha seleccionada no está disponible. Elige otra ficha activa del catálogo.", HttpStatus.BAD_REQUEST),
     MSG_37("Ingresa una cantidad mayor que cero.", HttpStatus.BAD_REQUEST),
-    MSG_38("Completa los ítems pendientes del checklist antes de confirmar el hito.", HttpStatus.CONFLICT),
+    MSG_38("Completa los ítems pendientes del checklist antes de confirmar el hito.", HttpStatus.UNPROCESSABLE_CONTENT),
     MSG_39("Hito reportado. Sus puntos aparecerán en el ranking cuando el MSP verifique el respaldo vigente.",
             HttpStatus.OK),
     MSG_40("Tu aporte está pendiente de revisión por el líder de tu comunidad.", HttpStatus.OK),

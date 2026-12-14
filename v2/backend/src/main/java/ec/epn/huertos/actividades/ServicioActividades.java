@@ -37,6 +37,7 @@ import ec.epn.huertos.luna.ContextoEvaluacion;
 import ec.epn.huertos.luna.EvaluacionLunar;
 import ec.epn.huertos.luna.ServicioEvaluacionLunar;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -54,6 +55,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -73,7 +75,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
-public class ServicioActividades {
+public class ServicioActividades implements ConsultaRespaldos {
 
     private static final DateTimeFormatter FECHA_LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     private static final int MOTIVO_MAXIMO = 500;
@@ -98,6 +100,7 @@ public class ServicioActividades {
     private final JsonMapper json;
     private final Clock reloj;
     private final JdbcClient jdbc;
+    private final ApplicationEventPublisher eventos;
 
     /** Resultado del registro: {@code creada} es falso cuando el envío repetía una clave ya registrada. */
     public record Registro(ActividadVista actividad, SiembraVista siembra, boolean creada) {
@@ -389,6 +392,7 @@ public class ServicioActividades {
         }
         checklist.arrastrar(contexto(a, vigente, detVigente), contexto(a, v, detalles.findById(v.getId()).orElseThrow(), ev),
                 afectados, lider.id(), ahora);
+        eventos.publishEvent(new HechoActualizado(actividadId, a.getHuertoId(), lider.id(), motivo));
         return registro(a, v, true);
     }
 
@@ -455,6 +459,7 @@ public class ServicioActividades {
 
     /** HU-032: hechos del huerto en el período, por fecha local del hecho (máximo 366 días). */
     @Transactional(readOnly = true)
+    @Override
     public List<HechoVista> calendarioHechos(Long huertoId, LocalDate desde, LocalDate hasta) {
         acceso.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_47);
         ZoneId zona = huertos.zonaHoraria(huertoId);
@@ -510,7 +515,122 @@ public class ServicioActividades {
         }
         checklist.revisar(contexto(a, v, detalles.findById(v.getId()).orElseThrow()), s.resultados(), lider.id(),
                 reloj.instant());
+        eventos.publishEvent(new HechoActualizado(actividadId, a.getHuertoId(), lider.id(),
+                "Revisión del checklist"));
         return vistaChecklist(a, v);
+    }
+
+    /** Notas de seguimiento de un hecho propio, de la más reciente a la más antigua. */
+    @Transactional(readOnly = true)
+    public List<ActividadDtos.NotaVista> notas(Long actividadId) {
+        actividadPropia(actividadId);
+        return jdbc.sql("""
+                        SELECT n.id, n.contenido, u.nombre, n.creada_en FROM nota_actividad n
+                          JOIN usuario u ON u.id = n.autor_id WHERE n.actividad_id = :a
+                         ORDER BY n.creada_en DESC, n.id DESC""").param("a", actividadId)
+                .query((rs, i) -> new ActividadDtos.NotaVista(rs.getLong(1), rs.getString(2), rs.getString(3),
+                        rs.getTimestamp(4).toInstant())).list();
+    }
+
+    /**
+     * HU-066 CA-05: la nota de seguimiento no crea otra versión del hecho ni cambia su checklist, así que no altera
+     * los respaldos que lo usan.
+     */
+    @Transactional
+    public List<ActividadDtos.NotaVista> agregarNota(Long actividadId, ActividadDtos.NuevaNota n) {
+        actividadPropia(actividadId);
+        String contenido = n == null ? null : limpio(n.contenido());
+        if (contenido == null) {
+            throw ErrorNegocio.campoObligatorio("Nota", "contenido");
+        }
+        if (contenido.length() > 2000) {
+            throw new SolicitudInvalida("La nota supera los 2000 caracteres");
+        }
+        jdbc.sql("""
+                        INSERT INTO nota_actividad (actividad_id, contenido, autor_id, creada_en)
+                        VALUES (:a, :c, :u, :t)""").param("a", actividadId).param("c", contenido)
+                .param("u", acceso.actor().id()).param("t", java.sql.Timestamp.from(reloj.instant())).update();
+        return notas(actividadId);
+    }
+
+    /**
+     * Versión vigente de un hecho con los datos que usa la regla de una misión (M10). No autoriza: lo hace quien
+     * llama, con el ámbito del huerto del hecho.
+     */
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<HechoRespaldo> hechoParaRespaldo(Long actividadId) {
+        Optional<Actividad> encontrada = actividades.findById(actividadId);
+        if (encontrada.isEmpty()) {
+            return Optional.empty();
+        }
+        Actividad a = encontrada.get();
+        ActividadVersion v = versiones.vigente(actividadId);
+        DetalleEtapa d = detalles.findById(v.getId()).orElseThrow();
+        EvaluacionLunar ev = lunar.guardadas(List.of(v.getId())).get(v.getId());
+        ServicioChecklist.Contexto ctx = contexto(a, v, d, ev);
+        List<HechoRespaldo.Control> controles = new ArrayList<>();
+        checklist.estado(ctx).ifPresent(e -> {
+            Map<Long, Long> guardados = e.revision() == null ? Map.of() : checklist.resultadosDe(e.revision().getId());
+            for (ServicioChecklist.Control c : e.controles()) {
+                controles.add(new HechoRespaldo.Control(c.item().getCodigo(), c.item().getEnunciado(),
+                        c.resultado().name(), guardados.get(c.item().getId())));
+            }
+        });
+        List<HechoRespaldo.Antecedente> antecedentes = new ArrayList<>();
+        for (VinculoActividad x : vinculos.findByVersionOrigenIdIn(List.of(v.getId()))) {
+            ActividadVersion ant = versiones.findById(x.getVersionAntecedenteId()).orElseThrow();
+            antecedentes.add(new HechoRespaldo.Antecedente(x.getTipo(), ant.getActividadId(), ant.getId(),
+                    versiones.vigente(ant.getActividadId()).getId().equals(ant.getId())));
+        }
+        Long clipId = clips.idsPorVersion(List.of(v.getId())).stream().map(f -> ((Number) f[1]).longValue())
+                .findFirst().orElse(null);
+        Long loteId = a.etapa() == Etapa.EMPAQUETADO ? bodega.loteDeEmpaquetado(primeraVersion(a)).orElse(null) : null;
+        HechoRespaldo.Evidencia previa = a.getCultivoId() == null ? null
+                : versiones.vigentesDeCultivo(a.getCultivoId()).stream()
+                .filter(x -> !x.getActividadId().equals(actividadId) && x.getFotoId() != null
+                        && x.getFechaHecho().isBefore(v.getFechaHecho()))
+                .max(Comparator.comparing(ActividadVersion::getFechaHecho))
+                .map(x -> new HechoRespaldo.Evidencia(x.getActividadId(), x.getId(), x.getFotoId(), x.getFechaHecho()))
+                .orElse(null);
+        return Optional.of(new HechoRespaldo(a.getId(), a.getHuertoId(), a.getCultivoId(), d.getZonaId(),
+                a.etapa().name(), v.getId(), v.getNumero(), v.getFechaHecho(), v.getFotoId(), clipId,
+                ctx.lunar().name(), controles, antecedentes, loteId, previa));
+    }
+
+    // ---------------------------------------------------------------- ConsultaRespaldos (M10)
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ActividadVersion> revisionesVigentes(Long cultivoId) {
+        return versiones.vigentesDeCultivo(cultivoId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, RevisionHecho> revisiones(Collection<Long> actividadVersionIds) {
+        if (actividadVersionIds.isEmpty()) {
+            return Map.of();
+        }
+        List<ActividadVersion> vs = versiones.findAllById(actividadVersionIds);
+        Map<Long, Actividad> porActividad = actividades.findAllById(vs.stream().map(ActividadVersion::getActividadId)
+                .collect(Collectors.toSet())).stream().collect(Collectors.toMap(Actividad::getId, a -> a));
+        return vs.stream().collect(Collectors.toMap(ActividadVersion::getId, v -> new RevisionHecho(v.getId(),
+                v.getActividadId(), porActividad.get(v.getActividadId()).etapa().name(), v.getFechaHecho(),
+                v.getNumero())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Long> revisionesDe(Long actividadId) {
+        return versiones.findByActividadIdOrderByNumeroDesc(actividadId).stream().map(ActividadVersion::getId)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, String> resultadosControl(Collection<Long> resultadoItemIds) {
+        return checklist.resultados(resultadoItemIds);
     }
 
     private ChecklistVista vistaChecklist(Actividad a, ActividadVersion v) {

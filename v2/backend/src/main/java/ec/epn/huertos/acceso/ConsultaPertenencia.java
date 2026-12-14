@@ -14,6 +14,12 @@ public interface ConsultaPertenencia {
     /** Comunidades a las que la cuenta pertenece en {@code t}, con su nombre. */
     List<ComunidadVinculada> comunidadesDe(Long usuarioId, Instant t);
 
+    /** Integrante vigente con que la cuenta pertenece a la comunidad (atribución de una contribución, RV2-18.1). */
+    java.util.Optional<Long> integranteVigente(Long usuarioId, Long comunidadId, Instant t);
+
+    /** Nombre de cada integrante pedido (atribución visible para el líder de su comunidad, HU-086). */
+    java.util.Map<Long, String> nombresIntegrantes(java.util.Collection<Long> integranteIds);
+
     record ComunidadVinculada(Long id, String nombre) {
     }
 }

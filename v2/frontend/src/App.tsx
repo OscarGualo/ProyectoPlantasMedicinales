@@ -20,12 +20,17 @@ const enrutador = createBrowserRouter([
       { path: '/huertos/:id/reto', lazy: async () => ({ Component: (await import('./paginas/Reto')).Reto }) },
       { path: '/calendario', lazy: async () => ({ Component: (await import('./paginas/Calendario')).Calendario }) },
       { path: '/aprender', lazy: async () => ({ Component: (await import('./paginas/publico/Aprender')).Aprender }) },
+      { path: '/ranking', lazy: async () => ({ Component: (await import('./paginas/publico/Ranking')).Ranking }) },
       { path: '/fuentes', lazy: async () => ({ Component: (await import('./paginas/publico/Fuentes')).Fuentes }) },
       { path: '/ingresar', lazy: async () => ({ Component: (await import('./paginas/Ingresar')).Ingresar }) },
       { path: '/registro', lazy: async () => ({ Component: (await import('./paginas/cuenta/Registro')).Registro }) },
       {
         element: <RutaLider />,
         children: [
+          {
+            path: '/progreso',
+            lazy: async () => ({ Component: (await import('./paginas/cuenta/MiProgreso')).MiProgreso }),
+          },
           { path: '/cuenta', lazy: async () => ({ Component: (await import('./paginas/cuenta/MiCuenta')).MiCuenta }) },
           {
             path: '/msp',
@@ -72,6 +77,10 @@ const enrutador = createBrowserRouter([
               {
                 path: 'lotes/:id/etiqueta',
                 lazy: async () => ({ Component: (await import('./paginas/gestion/EtiquetaLote')).EtiquetaLote }),
+              },
+              {
+                path: 'misiones',
+                lazy: async () => ({ Component: (await import('./paginas/gestion/Misiones')).Misiones }),
               },
               {
                 path: 'agenda',

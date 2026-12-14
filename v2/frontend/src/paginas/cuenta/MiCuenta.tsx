@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { HandWaving, IdentificationCard, PaperPlaneTilt, Plus, UsersThree } from '@phosphor-icons/react'
+import { Flag, HandWaving, IdentificationCard, PaperPlaneTilt, Plus, UsersThree } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import {
   tieneFacultad, type ComunidadRegistrada, type ComunidadResumen, type DocumentoVista, type EstadoSolicitud,
@@ -95,6 +95,12 @@ export function MiCuenta() {
               <li key={c.id}><div className="principal"><strong>{c.nombre}</strong></div></li>
             ))}
           </ul>
+        )}
+        {sesion.comunidades.length > 0 && (
+          <Link className="boton boton-secundario boton-pequeno" to="/progreso">
+            <Flag size={18} aria-hidden="true" />
+            Mis misiones de la campaña
+          </Link>
         )}
         <AvisoError>{error}</AvisoError>
         {solicitudes && solicitudes.length > 0 && (

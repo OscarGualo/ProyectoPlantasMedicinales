@@ -7,6 +7,8 @@ import ec.epn.huertos.acceso.Permiso;
 import ec.epn.huertos.acceso.ServicioAsignaciones;
 import ec.epn.huertos.comun.ErrorNegocio;
 import ec.epn.huertos.comun.Mensaje;
+import ec.epn.huertos.institucional.ConsultaHitos.HitoRevisable;
+import ec.epn.huertos.institucional.ConsultaHitos.RespaldoRevisable;
 import ec.epn.huertos.institucional.ConsultaRevisionHuerto.CampoFicha;
 import ec.epn.huertos.institucional.ConsultaRevisionHuerto.FichaRevision;
 import ec.epn.huertos.institucional.ConsultaRevisionHuerto.RevisionVigente;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -32,9 +35,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Revisión institucional de la ficha del huerto (M4; HU-026, HU-047 a HU-051; RF-036, RF-090 a RF-095, RF-135,
- * RF-146). Solo registra expedientes y decisiones: no modifica la publicación. M3 la aplica al publicar y escucha
- * {@link ValidacionHuertoRevocada} para cerrarla (diseño detallado, Figura 13).
+ * Revisión institucional (M4): ficha del huerto (HU-026, HU-047 a HU-051; RF-036, RF-090 a RF-095, RF-135, RF-146)
+ * y respaldos de los hitos del juego (HU-052 a HU-054; RF-094, RF-150; RV2-17.3). Solo registra expedientes y
+ * decisiones: no modifica la publicación ni el puntaje. M3 aplica la validación al publicar y escucha
+ * {@link ValidacionHuertoRevocada}; M10 escucha {@link DecisionHitoRegistrada} y recalcula (diseño detallado,
+ * Figuras 13 y 31).
  */
 @Service
 @RequiredArgsConstructor
@@ -47,6 +52,11 @@ public class ServicioRevisionInstitucional {
     private final DecisionMspRepositorio decisiones;
     private final AccesoExpedienteRepositorio accesos;
     private final ConsultaRevisionHuerto revisiones;
+    private final ExpedienteHitoRepositorio expedientesHito;
+    private final RespaldoEvaluadoRepositorio evaluados;
+    private final DecisionHitoRepositorio decisionesHito;
+    private final DecisionRespaldoRepositorio alcances;
+    private final ConsultaHitos hitos;
     private final AutorizacionAmbito autorizacion;
     private final ServicioAsignaciones cuentas;
     private final ApplicationEventPublisher eventos;
@@ -103,6 +113,23 @@ public class ServicioRevisionInstitucional {
     }
 
     public record ValidacionVigente(Long decisionId, Long expedienteId) {
+    }
+
+    /**
+     * Expediente de hito para el representante: {@code estado} es PENDIENTE o el tipo de la última decisión;
+     * {@code decisionVigenteId} es lo que se devuelve como {@code decisionPreviaId} al decidir de nuevo;
+     * {@code vigente} indica que todos sus respaldos siguen siendo la versión vigente.
+     */
+    public record ExpedienteHitoVista(Long id, int numero, Long hitoId, Long huertoId, String huerto, String mision,
+                                      int puntos, String regla, String enviadoPor, Instant enviadoEn,
+                                      boolean vigente, String estado, String motivo, String decididaPor,
+                                      Instant decididaEn, Long decisionVigenteId,
+                                      List<RespaldoRevisable> respaldos) {
+    }
+
+    /** Versión de respaldo sometida al MSP con las decisiones que la alcanzan, en orden cronológico. */
+    public record VerificacionRespaldo(Long hitoId, Long expedienteId, Long respaldoVersionId,
+                                       List<DecisionHito> decisiones) {
     }
 
     // ---------------------------------------------------------------- envío (lo invoca M3)
@@ -270,6 +297,153 @@ public class ServicioRevisionInstitucional {
     @Transactional(readOnly = true)
     public List<AccesoExpediente> accesosA(Long expedienteId) {
         return accesos.findByExpedienteHuertoIdOrderByAccedidoEn(expedienteId);
+    }
+
+    // ---------------------------------------------------------------- hitos del juego (RV2-17.3)
+
+    /**
+     * Abre el expediente del hito con las versiones exactas de respaldo que el líder confirmó. Lo invoca M10 en la
+     * misma transacción de la confirmación (ServicioPuntaje usa ServicioRevisionInstitucional, Figura 3).
+     */
+    @Transactional
+    public ExpedienteHito recibirHito(Long hitoId, Collection<Long> respaldoVersionIds, Long enviadoPor) {
+        int numero = expedientesHito.findFirstByHitoIdOrderByNumeroDesc(hitoId).map(ExpedienteHito::getNumero)
+                .orElse(0);
+        ExpedienteHito e = expedientesHito.saveAndFlush(new ExpedienteHito(hitoId, numero + 1, enviadoPor,
+                reloj.instant()));
+        for (Long v : respaldoVersionIds) {
+            evaluados.save(new RespaldoEvaluado(e.getId(), v, hitoId));
+        }
+        evaluados.flush();
+        return e;
+    }
+
+    /** Verificación de los respaldos sometidos de los hitos dados (M10 la usa para el tablero y el ranking). */
+    @Transactional(readOnly = true)
+    public List<VerificacionRespaldo> verificacionesHito(Collection<Long> hitoIds) {
+        if (hitoIds.isEmpty()) {
+            return List.of();
+        }
+        List<RespaldoEvaluado> evs = evaluados.findByHitoIdIn(hitoIds);
+        Map<Long, List<DecisionHito>> porEvaluado = decisionesPorEvaluado(evs.stream()
+                .map(RespaldoEvaluado::getExpedienteHitoId).collect(Collectors.toSet()));
+        return evs.stream().map(x -> new VerificacionRespaldo(x.getHitoId(), x.getExpedienteHitoId(),
+                x.getRespaldoVersionId(), porEvaluado.getOrDefault(x.getId(), List.of()))).toList();
+    }
+
+    /** HU-052 a HU-054: expedientes de hito vigentes de los huertos del territorio, primero los pendientes. */
+    @Transactional(readOnly = true)
+    public List<ExpedienteHitoVista> bandejaHitos() {
+        List<Long> huertos = autorizacion.huertosEnTerritorio(Permiso.REVISION_MSP).stream()
+                .map(UbicacionHuerto::huertoId).toList();
+        Map<Long, HitoRevisable> porHito = huertos.isEmpty() ? Map.of() : hitos.hitosDe(huertos).stream()
+                .collect(Collectors.toMap(HitoRevisable::hitoId, Function.identity()));
+        if (porHito.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Set<Long>> vigentes = new java.util.HashMap<>();
+        return expedientesHito.findByHitoIdInOrderByNumeroAsc(porHito.keySet()).stream()
+                .map(e -> vistaHito(e, porHito.get(e.getHitoId()),
+                        vigentes.computeIfAbsent(e.getHitoId(), hitos::versionesVigentes)))
+                .filter(ExpedienteHitoVista::vigente)
+                .sorted(Comparator.comparing((ExpedienteHitoVista x) -> !PENDIENTE.equals(x.estado()))
+                        .thenComparing(ExpedienteHitoVista::enviadoEn))
+                .toList();
+    }
+
+    /** Expediente de hito de un huerto del territorio del representante; fuera de ámbito, MSG-47. */
+    @Transactional(readOnly = true)
+    public ExpedienteHitoVista expedienteHito(Long expedienteHitoId) {
+        ExpedienteHito e = cargarHito(expedienteHitoId);
+        HitoRevisable h = hitos.hito(e.getHitoId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+        autorizacion.exigirTerritorialHuerto(Permiso.REVISION_MSP, h.huertoId());
+        return vistaHito(e, h, hitos.versionesVigentes(e.getHitoId()));
+    }
+
+    /**
+     * HU-052 a HU-054 (Figura 31): bloquea el hito y comprueba que los respaldos del expediente sigan vigentes y que
+     * la última decisión sea la que vio el representante; si no, MSG-34. Observar y revocar exigen motivo; solo se
+     * revoca una verificación. Repetir la decisión vigente no crea otra. Publica {@link DecisionHitoRegistrada}.
+     */
+    @Transactional
+    public DecisionHito decidirHito(SolicitudDecisionHito s) {
+        ExpedienteHito e = cargarHito(s == null ? null : s.expedienteHitoId());
+        HitoRevisable h = hitos.bloquear(e.getHitoId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+        Asignacion a = autorizacion.exigirTerritorialHuerto(Permiso.REVISION_MSP, h.huertoId());
+        if (s.tipo() == null) {
+            throw ErrorNegocio.campoObligatorio("Decisión", "tipo");
+        }
+        String motivo = limpio(s.motivo());
+        if (s.tipo() != TipoDecisionHito.VERIFICADA && motivo == null) {
+            throw ErrorNegocio.campoObligatorio("Motivo", "motivo");
+        }
+        List<RespaldoEvaluado> evs = evaluados.findByExpedienteHitoId(e.getId());
+        Set<Long> vigentes = hitos.versionesVigentes(e.getHitoId());
+        List<DecisionHito> previas = decisionesHito.findByExpedienteHitoIdInOrderByDecididaEnAscIdAsc(
+                List.of(e.getId()));
+        DecisionHito ultima = previas.isEmpty() ? null : previas.getLast();
+        if (evs.stream().anyMatch(x -> !vigentes.contains(x.getRespaldoVersionId()))
+                || !Objects.equals(s.decisionPreviaId(), ultima == null ? null : ultima.getId())) {
+            throw ErrorNegocio.de(Mensaje.MSG_34);
+        }
+        if (ultima != null && ultima.getTipo() == s.tipo()) {
+            return ultima;
+        }
+        if (s.tipo() == TipoDecisionHito.REVOCADA && (ultima == null
+                || ultima.getTipo() != TipoDecisionHito.VERIFICADA)) {
+            throw new ec.epn.huertos.comun.SolicitudInvalida("Solo se revoca una verificación vigente.");
+        }
+        DecisionHito d = decisionesHito.saveAndFlush(new DecisionHito(e.getId(), ultima == null ? null
+                : ultima.getId(), s.tipo(), a.getUsuarioId(), a.getId(), motivo, reloj.instant()));
+        for (RespaldoEvaluado x : evs) {
+            alcances.save(new DecisionRespaldo(d.getId(), x.getId(), e.getId()));
+        }
+        alcances.flush();
+        eventos.publishEvent(new DecisionHitoRegistrada(e.getHitoId(), e.getId(), d.getTipo().name(),
+                d.getDecididaEn()));
+        return d;
+    }
+
+    private ExpedienteHitoVista vistaHito(ExpedienteHito e, HitoRevisable h, Set<Long> vigentes) {
+        List<RespaldoEvaluado> evs = evaluados.findByExpedienteHitoId(e.getId());
+        List<DecisionHito> ds = decisionesHito.findByExpedienteHitoIdInOrderByDecididaEnAscIdAsc(List.of(e.getId()));
+        DecisionHito ultima = ds.isEmpty() ? null : ds.getLast();
+        Map<Long, RespaldoRevisable> contenido = hitos.respaldos(evs.stream()
+                .map(RespaldoEvaluado::getRespaldoVersionId).toList());
+        return new ExpedienteHitoVista(e.getId(), e.getNumero(), h.hitoId(), h.huertoId(), h.huerto(), h.mision(),
+                h.puntos(), h.regla(), cuentas.nombreDeCuenta(e.getEnviadoPor()), e.getEnviadoEn(),
+                evs.stream().allMatch(x -> vigentes.contains(x.getRespaldoVersionId())),
+                ultima == null ? PENDIENTE : ultima.getTipo().name(), ultima == null ? null : ultima.getMotivo(),
+                ultima == null ? null : cuentas.nombreDeCuenta(ultima.getActorId()),
+                ultima == null ? null : ultima.getDecididaEn(), ultima == null ? null : ultima.getId(),
+                evs.stream().map(x -> contenido.get(x.getRespaldoVersionId())).toList());
+    }
+
+    /** {respaldo evaluado, decisiones que lo alcanzan} de los expedientes dados. */
+    private Map<Long, List<DecisionHito>> decisionesPorEvaluado(Collection<Long> expedienteIds) {
+        if (expedienteIds.isEmpty()) {
+            return Map.of();
+        }
+        List<DecisionHito> ds = decisionesHito.findByExpedienteHitoIdInOrderByDecididaEnAscIdAsc(expedienteIds);
+        Map<Long, DecisionHito> porId = ds.stream().collect(Collectors.toMap(DecisionHito::getId,
+                Function.identity()));
+        Map<Long, List<DecisionHito>> mapa = new java.util.HashMap<>();
+        if (!ds.isEmpty()) {
+            alcances.findByDecisionHitoIdIn(porId.keySet()).stream()
+                    .sorted(Comparator.comparing((DecisionRespaldo x) -> porId.get(x.getDecisionHitoId())
+                            .getDecididaEn()).thenComparing(DecisionRespaldo::getDecisionHitoId))
+                    .forEach(x -> mapa.computeIfAbsent(x.getRespaldoEvaluadoId(), k -> new ArrayList<>())
+                            .add(porId.get(x.getDecisionHitoId())));
+        }
+        return mapa;
+    }
+
+    private ExpedienteHito cargarHito(Long expedienteHitoId) {
+        return (expedienteHitoId == null ? Optional.<ExpedienteHito>empty()
+                : expedientesHito.findById(expedienteHitoId)).orElseThrow(() -> {
+            autorizacion.actor();
+            return ErrorNegocio.de(Mensaje.MSG_47);
+        });
     }
 
     // ---------------------------------------------------------------- apoyo

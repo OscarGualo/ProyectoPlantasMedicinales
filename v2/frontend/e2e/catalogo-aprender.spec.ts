@@ -21,7 +21,7 @@ test('P-V2-20-02801 / 02802 Aprender y Fuentes sin iniciar sesión', async ({ pa
   await page.goto('/')
   await page.getByRole('link', { name: 'Aprender' }).first().click()
   const lecciones = page.locator('.lecciones > li')
-  await expect(lecciones).toHaveCount(3)
+  await expect(lecciones).toHaveCount(4)
   const preparar = page.getByRole('article', { name: 'Preparar el suelo en luna oscura' })
   await expect(preparar.getByText('Condición lunar:')).toBeVisible()
   await expect(preparar.getByRole('listitem')).toHaveCount(5)

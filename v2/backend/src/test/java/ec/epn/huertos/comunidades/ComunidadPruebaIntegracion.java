@@ -50,8 +50,11 @@ class ComunidadPruebaIntegracion extends PruebaIntegracion {
         Number comunidad = JsonPath.read(r, "$.comunidadId");
         Number huerto = JsonPath.read(r, "$.huertoId");
 
-        assertThat(jdbc.sql("SELECT publicado FROM huerto WHERE id = :id").param("id", huerto).query(Boolean.class)
-                .single()).isFalse();
+        // Borrador: revisión 1 con autor y sin publicación (RV2-03).
+        assertThat(jdbc.sql("SELECT count(*) FROM huerto_publico WHERE huerto_id = :id").param("id", huerto)
+                .query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT count(*) FROM revision_huerto WHERE huerto_id = :id AND numero = 1 AND creada_por = 8")
+                .param("id", huerto).query(Integer.class).single()).isEqualTo(1);
         assertThat(jdbc.sql("SELECT comunidad_id FROM huerto WHERE id = :id").param("id", huerto)
                 .query(Long.class).single()).isEqualTo(comunidad.longValue());
         assertThat(contar("SELECT count(*) FROM asignacion WHERE permiso = 'LIDERAZGO' AND comunidad_id = "

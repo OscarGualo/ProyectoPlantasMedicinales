@@ -21,7 +21,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** HU-022, HU-041 y HU-089: autorización del líder por el MSP, selector de huerto y revocación. */
 class AutorizacionLiderPruebaIntegracion extends PruebaIntegracion {
 
-    private static final String CAMBIO = "{\"nombre\": \"Nombre alterado\", \"superficieM2\": 25}";
+    /** PUT /ficha reemplaza la ficha completa: el cambio conserva el territorio del huerto. */
+    private static final String CAMBIO = """
+            {"revisionEsperada": 1, "nombre": "Nombre alterado", "superficieM2": 25, "provincia": "Pichincha",
+             "parroquia": "Parroquia de prueba 1", "latitud": -0.2, "longitud": -78.5}""";
 
     @Test
     @DisplayName("P-V2-02-02201 La asignación identifica persona, ámbito, referencia, vigencia y actor")
@@ -59,7 +62,7 @@ class AutorizacionLiderPruebaIntegracion extends PruebaIntegracion {
         jdbc.sql("UPDATE asignacion SET hasta = '2026-10-31 11:00:00-05' WHERE id = 1").update();
         String antes = nombreHuerto(1);
 
-        mvc.perform(put("/api/huertos/1/caracteristicas").session(l1).with(csrf())
+        mvc.perform(put("/api/huertos/1/ficha").session(l1).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(CAMBIO))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("MSG-03"));
@@ -78,7 +81,8 @@ class AutorizacionLiderPruebaIntegracion extends PruebaIntegracion {
         mvc.perform(get("/api/sesion").session(l1)).andExpect(jsonPath("$.huertos", hasSize(2)));
         mvc.perform(get("/api/huertos/4").session(l1))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.publicado").value(false));
+                .andExpect(jsonPath("$.publicado").value(false))
+                .andExpect(jsonPath("$.estado").value("BORRADOR"));
         mvc.perform(get("/api/huertos/4/zonas").session(l1)).andExpect(status().isOk());
         mvc.perform(get("/api/publico/huertos")).andExpect(jsonPath("$[*].id", not(hasItem(4))));
     }
@@ -88,7 +92,7 @@ class AutorizacionLiderPruebaIntegracion extends PruebaIntegracion {
     void p_v2_15_04102() throws Exception {
         MockHttpSession l1 = iniciarSesion("l1");
         String antes = nombreHuerto(2);
-        mvc.perform(put("/api/huertos/2/caracteristicas").session(l1).with(csrf())
+        mvc.perform(put("/api/huertos/2/ficha").session(l1).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(CAMBIO))
                 .andExpect(jsonPath("$.codigo").value("MSG-03"));
         mvc.perform(get("/api/comunidades/2/integrantes").session(l1))
@@ -102,7 +106,7 @@ class AutorizacionLiderPruebaIntegracion extends PruebaIntegracion {
     void p_v2_02_08901() throws Exception {
         MockHttpSession l1 = iniciarSesion("l1");
         MockHttpSession msp = iniciarSesion("msp1");
-        mvc.perform(put("/api/huertos/1/caracteristicas").session(l1).with(csrf())
+        mvc.perform(put("/api/huertos/1/ficha").session(l1).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(CAMBIO))
                 .andExpect(status().isOk());
 
@@ -117,7 +121,7 @@ class AutorizacionLiderPruebaIntegracion extends PruebaIntegracion {
         assertThat((Boolean) JsonPath.read(r, "$.vigente")).isFalse();
         assertThat(((Number) JsonPath.read(r, "$.revocadaPor")).longValue()).isEqualTo(6L);
 
-        mvc.perform(put("/api/huertos/1/caracteristicas").session(l1).with(csrf())
+        mvc.perform(put("/api/huertos/1/ficha").session(l1).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\": \"Otro\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("MSG-03"));

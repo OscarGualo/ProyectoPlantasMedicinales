@@ -60,7 +60,8 @@ class IntegridadEnviosPruebaIntegracion extends PruebaIntegracion {
     @Test
     @DisplayName("P-061 Un huerto privado de la misma comunidad no sustenta la insignia pública")
     void insigniaSoloConHuertosPublicados() throws Exception {
-        jdbc.sql("UPDATE huerto SET publicado = false, comunidad_id = 1 WHERE id = 2").update();
+        jdbc.sql("UPDATE huerto SET comunidad_id = 1 WHERE id = 2").update();
+        retirarPublicacion(2);
         String fecha = "2026-10-18T08:00";
         sembrar(mvc, iniciarSesion("l2"), 3, fecha, clave(), foto("F1.jpg", ImagenesPrueba.f1()))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.condicion.resultado").value("CONFORME"));
@@ -121,7 +122,7 @@ class IntegridadEnviosPruebaIntegracion extends PruebaIntegracion {
         mvc.perform(get(anterior)).andExpect(status().isNotFound());
         mvc.perform(get(anterior).session(iniciarSesion("l2"))).andExpect(status().isNotFound());
         mvc.perform(get(anterior).session(l1)).andExpect(status().isOk());
-        jdbc.sql("UPDATE huerto SET publicado = false WHERE id = 1").update();
+        retirarPublicacion(1);
         mvc.perform(get(vigente)).andExpect(status().isNotFound());
         mvc.perform(get(vigente).session(l1)).andExpect(status().isOk());
     }
@@ -205,5 +206,12 @@ class IntegridadEnviosPruebaIntegracion extends PruebaIntegracion {
                     () -> { barrera.await(5, TimeUnit.SECONDS); return b.call(); }), 30, TimeUnit.SECONDS);
             return List.of(resultados.get(0).get(), resultados.get(1).get());
         }
+    }
+
+    /** El huerto deja de ser público: su publicación se cierra como lo haría un cambio de dato revisado. */
+    private void retirarPublicacion(long huertoId) {
+        jdbc.sql("""
+                UPDATE publicacion_huerto SET retirada_en = '2026-10-31 12:00:00-05', causa_retiro = 'CAMBIO_DATO_REVISADO'
+                 WHERE huerto_id = :h AND retirada_en IS NULL""").param("h", huertoId).update();
     }
 }

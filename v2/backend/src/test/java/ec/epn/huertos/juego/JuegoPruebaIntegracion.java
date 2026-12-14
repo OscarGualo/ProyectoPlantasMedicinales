@@ -141,10 +141,20 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         return ids.getLast().longValue();
     }
 
+    /** Decide con la última decisión que muestra la bandeja como {@code decisionPreviaId} (la que vio el MSP). */
     private ResultActions decidir(MockHttpSession msp, long expediente, String tipo, String motivo) throws Exception {
-        return mvc.perform(post("/api/msp/hitos/expedientes/" + expediente + "/decision").session(msp).with(csrf())
+        String b = mvc.perform(get("/api/msp/hitos").session(msp)).andReturn().getResponse().getContentAsString();
+        List<Number> previa = JsonPath.read(b, "$[?(@.id == " + expediente + ")].decisionVigenteId");
+        return decidir(msp, expediente, tipo, motivo, previa.isEmpty() || previa.getFirst() == null ? null
+                : previa.getFirst().longValue());
+    }
+
+    private ResultActions decidir(MockHttpSession msp, long expediente, String tipo, String motivo, Long previa)
+            throws Exception {
+        return mvc.perform(post("/api/msp/expedientes-hito/" + expediente + "/decisiones").session(msp).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"tipo\": \"" + tipo + "\""
-                        + (motivo == null ? "" : ", \"motivo\": \"" + motivo + "\"") + "}"));
+                        + (motivo == null ? "" : ", \"motivo\": \"" + motivo + "\"")
+                        + (previa == null ? "" : ", \"decisionPreviaId\": " + previa) + "}"));
     }
 
     /** Respaldo con controles revisados, confirmado por el líder y verificado por el MSP. */
@@ -153,7 +163,7 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         revisarPendientes(lider, actividad);
         Hito h = respaldo(lider, huerto, codigo, actividad);
         confirmar(lider, h).andExpect(status().isCreated());
-        decidir(msp, expediente(msp, h.hitoId(), "PENDIENTE"), "VERIFICADA", null).andExpect(status().isOk());
+        decidir(msp, expediente(msp, h.hitoId(), "PENDIENTE"), "VERIFICADA", null).andExpect(status().isCreated());
         return h;
     }
 
@@ -229,7 +239,7 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
 
         // HU-052 CA-02: el MSP verifica el respaldo vigente.
         long exp1 = expediente(b.msp1(), h.hitoId(), "PENDIENTE");
-        decidir(b.msp1(), exp1, "VERIFICADA", null).andExpect(status().isOk())
+        decidir(b.msp1(), exp1, "VERIFICADA", null).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("VERIFICADA"));
         verificarPuntos(l1, 30, 30, 1);
         estado(l1, 1, "SEMBRAR", "VERIFICADO");
@@ -245,8 +255,8 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         // HU-052 CA-04: decidir sobre el respaldo anterior ya superado: MSG-34 y nada cambia.
         decidir(b.msp1(), exp1, "OBSERVADA", "Foto borrosa").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("MSG-34"));
-        // HU-035 CA-01: confirmar con controles pendientes: MSG-38 y sin puntos.
-        confirmar(l1, h).andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("MSG-38"));
+        // HU-035 CA-01: confirmar con controles pendientes: 422 MSG-38 y sin puntos (Figura 31).
+        confirmar(l1, h).andExpect(status().is(422)).andExpect(jsonPath("$.codigo").value("MSG-38"));
         verificarPuntos(l1, 10, 10, 2);
 
         // HU-088 CA-01: el líder revisa los controles afectados y vuelve a confirmar: 30 reportados, ranking en 10.
@@ -256,11 +266,11 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
 
         // HU-052 CA-03: el MSP verifica el respaldo corregido; una sola acreditación y resumen público de +20.
         decidir(b.msp1(), expediente(b.msp1(), h.hitoId(), "PENDIENTE"), "VERIFICADA", null)
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
         verificarPuntos(l1, 30, 30, 1);
         String r = ranking();
         List<String> causas = JsonPath.read(r, "$.huertos[?(@.huertoId == 1)].ajustes[*].causa");
-        assertThat(causas).containsSubsequence("Respaldo verificado", "Evidencia corregida", "Respaldo verificado");
+        assertThat(causas).containsSubsequence("RESPALDO_VERIFICADO", "EVIDENCIA_CORREGIDA", "RESPALDO_VERIFICADO");
         List<Number> variaciones = JsonPath.read(r, "$.huertos[?(@.huertoId == 1)].ajustes[*].variacion");
         assertThat(variaciones.getFirst().intValue()).isEqualTo(20);
 
@@ -280,7 +290,7 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
 
         mvc.perform(get("/api/publico/ranking"))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].mision").value("Sembrar con saberes"))
-                .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].causa").value("Evidencia corregida"))
+                .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].causa").value("EVIDENCIA_CORREGIDA"))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].antes").value(30))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].despues").value(10))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].variacion").value(-20))
@@ -341,10 +351,14 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
     void observacion() throws Exception {
         Base b = base();
         Hito h = verificado(b.l1(), b.msp1(), 1, "SEMBRAR", siembra(b.l1(), 1, 1, b.prepH1(), "2026-10-18T08:00"));
-        decidir(b.msp1(), expediente(b.msp1(), h.hitoId(), "VERIFICADA"), "OBSERVADA", null)
+        long exp = expediente(b.msp1(), h.hitoId(), "VERIFICADA");
+        decidir(b.msp1(), exp, "OBSERVADA", null)
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campo").value("motivo"));
-        decidir(b.msp1(), expediente(b.msp1(), h.hitoId(), "VERIFICADA"), "OBSERVADA", "La señalética no se ve")
-                .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("OBSERVADA"));
+        // §4.13: la decisión previa que vio el representante ya no es la última (aquí, no vio ninguna): MSG-34.
+        decidir(b.msp1(), exp, "OBSERVADA", "La señalética no se ve", null)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("MSG-34"));
+        decidir(b.msp1(), exp, "OBSERVADA", "La señalética no se ve")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.estado").value("OBSERVADA"));
         verificarPuntos(b.l1(), 30, 10, 2);
         mvc.perform(get("/api/huertos/1/tablero").session(b.l1()))
                 .andExpect(jsonPath("$.misiones[?(@.mision.codigo == 'SEMBRAR')].situacion").value("OBSERVADO"))
@@ -352,7 +366,7 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
                         .value("Revisa la observación del MSP: La señalética no se ve."));
         mvc.perform(get("/api/publico/ranking"))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].causa")
-                        .value("Respaldo observado por el MSP"))
+                        .value("RESPALDO_OBSERVADO_MSP"))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].antes").value(30))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].despues").value(10));
     }
@@ -363,12 +377,12 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         Base b = base();
         Hito h = verificado(b.l1(), b.msp1(), 1, "SEMBRAR", siembra(b.l1(), 1, 1, b.prepH1(), "2026-10-18T08:00"));
         decidir(b.msp1(), expediente(b.msp1(), h.hitoId(), "VERIFICADA"), "REVOCADA", "El acta no corresponde")
-                .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("REVOCADA"));
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.estado").value("REVOCADA"));
         verificarPuntos(b.l1(), 30, 10, 2);
         estado(b.l1(), 1, "SEMBRAR", "REVOCADO");
         mvc.perform(get("/api/publico/ranking"))
                 .andExpect(jsonPath("$.huertos[?(@.huertoId == 1)].ajustes[0].causa")
-                        .value("Verificación revocada por el MSP"));
+                        .value("VERIFICACION_REVOCADA_MSP"));
     }
 
     @Test
@@ -411,7 +425,7 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(jsonPath("$.misiones[?(@.mision.codigo == 'PREPARAR')].respaldos[0].detalle")
                         .value(org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.containsString(
                                 "fuera del período de la campaña"))));
-        confirmar(l1, h).andExpect(status().isBadRequest());
+        confirmar(l1, h).andExpect(status().is(422)).andExpect(jsonPath("$.codigo").value("MSG-38"));
         assertThat(privado(l1, 1)).isZero();
         assertThat(jdbc.sql("SELECT count(*) FROM actividad WHERE id = :id").param("id", prep).query(Integer.class)
                 .single()).isEqualTo(1);
@@ -492,7 +506,7 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         mvc.perform(get("/api/publico/campanas/vigente"))
                 .andExpect(jsonPath("$.misiones", hasSize(4)))
                 .andExpect(jsonPath("$.misiones[*].puntosHuerto").value(org.hamcrest.Matchers.contains(10, 20, 20, 30)))
-                .andExpect(jsonPath("$.misiones[1].leccionTitulo").value("Sembrar en cuarto creciente o luna llena"))
+                .andExpect(jsonPath("$.misiones[1].leccionVersionId").isNumber())
                 .andExpect(jsonPath("$.misiones[1].requisitos").isNotEmpty())
                 .andExpect(jsonPath("$.misiones[1].pregunta.opciones", hasSize(3)))
                 .andExpect(jsonPath("$.misiones[1].pregunta.correcta").doesNotExist());
@@ -509,27 +523,38 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
 
         // HU-064: una opción incorrecta explica el criterio y permite responder otra vez.
         mvc.perform(post("/api/misiones/" + sembrar + "/respuesta").session(p1).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"huertoId\": 1, \"opcion\": 0}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"huertoId\": 1, \"opcionesElegidas\": [\"Al día siguiente, en luna oscura\"]}"))
                 .andExpect(jsonPath("$.correcta").value(false))
                 .andExpect(jsonPath("$.explicacion").value(org.hamcrest.Matchers.containsString("15 días")))
-                .andExpect(jsonPath("$.actividadCompletada").value(false));
-        // HU-065 antes del hito: no hay a qué contribuir todavía.
+                .andExpect(jsonPath("$.leccionId").isNumber());
         mvc.perform(post("/api/misiones/" + sembrar + "/respuesta").session(p1).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"huertoId\": 1, \"opcion\": 1}"))
-                .andExpect(jsonPath("$.correcta").value(true)).andExpect(jsonPath("$.actividadCompletada").value(true));
-        mvc.perform(post("/api/misiones/" + sembrar + "/contribucion").session(p1).with(csrf())
-                .contentType(MediaType.APPLICATION_JSON).content("{\"huertoId\": 1}")).andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"huertoId\": 1, \"opcionesElegidas\": [\"Otra respuesta\"]}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campo").value("opcionesElegidas"));
+        mvc.perform(post("/api/misiones/" + sembrar + "/respuesta").session(p1).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"huertoId\": 1, \"opcionesElegidas\": "
+                                + "[\"Tras 15 días de receso, en cuarto creciente o luna llena\"]}"))
+                .andExpect(jsonPath("$.correcta").value(true));
+        // HU-065 antes del hito: el progreso no ofrece a qué contribuir todavía.
+        mvc.perform(get("/api/yo/progreso").session(p1))
+                .andExpect(jsonPath("$.misiones[?(@.mision.codigo == 'SEMBRAR')].actividadCompletada").value(true))
+                .andExpect(jsonPath("$.misiones[?(@.mision.codigo == 'SEMBRAR')].hitoId").value(
+                        org.hamcrest.Matchers.contains(org.hamcrest.Matchers.nullValue())));
 
         long prep = preparacion(l1, 1, 1, "2026-09-11T08:00");
         long s1 = siembra(l1, 1, 1, prep, "2026-10-18T08:00");
         Hito h = verificado(l1, msp1, 1, "SEMBRAR", s1);
 
         // HU-065: la solicitud queda pendiente y no suma puntos personales.
-        mvc.perform(post("/api/misiones/" + sembrar + "/contribucion").session(p1).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"huertoId\": 1}"))
-                .andExpect(status().isOk())
+        mvc.perform(post("/api/hitos/" + h.hitoId() + "/contribuciones").session(p1).with(csrf()))
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.misiones[?(@.mision.codigo == 'SEMBRAR')].contribucion").value("PENDIENTE"))
                 .andExpect(jsonPath("$.puntos").value(0));
+        // Repetir la solicitud mientras sigue pendiente no crea otra.
+        mvc.perform(post("/api/hitos/" + h.hitoId() + "/contribuciones").session(p1).with(csrf()))
+                .andExpect(status().isCreated());
+        assertThat(jdbc.sql("SELECT count(*) FROM contribucion").query(Integer.class).single()).isEqualTo(1);
         String t = tablero(l1, 1);
         List<Number> contribs = JsonPath.read(t, "$.misiones[?(@.mision.codigo == 'SEMBRAR')].contribuciones[0].id");
         long contribucion = contribs.getFirst().longValue();

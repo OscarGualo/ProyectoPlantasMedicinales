@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, Cube, Medal } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../api/cliente'
-import type { Cultivo, FichaPublica, Planta } from '../api/tipos'
+import type { Cultivo, FichaPublica, FotoEvidencia, Planta } from '../api/tipos'
 import { AvisoError, Esqueleto, Vacio } from '../componentes/Estado'
 import { SelloEstado, SenalClasificacion } from '../componentes/Senal'
 import { laminaDe } from '../datos/laminas'
@@ -167,7 +167,40 @@ export function FichaHuerto() {
           ))}
         </div>
       )}
+
+      <Galeria huertoId={ficha.id} />
     </article>
+  )
+}
+
+/** HU-055: fotos que el líder autorizó para la galería, de las versiones vigentes de sus actividades. */
+function Galeria({ huertoId }: { huertoId: number }) {
+  const [fotos, setFotos] = useState<FotoEvidencia[] | null>(null)
+  useEffect(() => {
+    let vigente = true
+    api.get<FotoEvidencia[]>(`/api/publico/huertos/${huertoId}/galeria`)
+      .then((f) => { if (vigente) setFotos(f) })
+      .catch(() => { if (vigente) setFotos([]) })
+    return () => { vigente = false }
+  }, [huertoId])
+
+  if (!fotos || fotos.length === 0) return null
+  return (
+    <section aria-labelledby="titulo-galeria">
+      <h2 id="titulo-galeria">Galería del huerto</h2>
+      <ol className="galeria">
+        {fotos.map((f) => (
+          <li key={f.fotoId}>
+            <img src={f.fotoUrl} alt={`${f.etapaEtiqueta}${f.planta ? ` de ${f.planta}` : ''} el ${f.fechaHechoLocal.slice(0, 10)}`}
+              loading="lazy" width={240} height={180} />
+            <span>
+              <strong>{f.etapaEtiqueta[0].toUpperCase() + f.etapaEtiqueta.slice(1)}</strong>
+              {f.planta ? ` · ${f.planta}` : ''} · {new Date(`${f.fechaHechoLocal}`).toLocaleDateString('es-EC', { dateStyle: 'medium' })}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 

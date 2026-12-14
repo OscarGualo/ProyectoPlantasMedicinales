@@ -5,6 +5,8 @@ import ec.epn.huertos.luna.CondicionLunar.Resultado;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +48,21 @@ public class EvaluadorLunar {
         // reglaLunarVersionId queda nulo hasta que exista regla_lunar_version: ver EvaluacionLunar.
         return new EvaluacionLunar(c.actividadVersionId(), null, condicion.fase(), condicion.resultado(),
                 condicion.codigo(), reloj.instant());
+    }
+
+    /**
+     * Describe de nuevo una evaluación guardada con la misma regla y la fase que se guardó, sin volver a calcular la
+     * fase. Vacío si la etapa no tiene regla (NO_APLICA).
+     */
+    public Optional<CondicionLunar> describir(Etapa etapa, FaseLunar fase, String parteCosechada, Instant instante,
+                                             ZoneId zona) {
+        return reglaPara(etapa).map(r -> r.evaluar(Optional.ofNullable(fase),
+                new ContextoEvaluacion(null, etapa, instante, zona, parteCosechada)));
+    }
+
+    /** Regla de la etapa, si la tiene. */
+    public Optional<ReglaLunarPorEtapa> regla(Etapa etapa) {
+        return reglaPara(etapa);
     }
 
     private Optional<ReglaLunarPorEtapa> reglaPara(Etapa etapa) {

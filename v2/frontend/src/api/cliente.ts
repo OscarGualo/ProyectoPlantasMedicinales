@@ -19,6 +19,8 @@ export class ErrorApi extends Error {
 export const SESION_FINALIZADA = 'huertos:sesion-finalizada'
 
 const MENSAJE_SIN_CONEXION = 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.'
+/** MSG-44: un envío cuya respuesta se perdió pudo registrarse; se reintenta con la misma clave (HU-Q-07 CA-03). */
+export const MSG_44 = 'No se ha confirmado el resultado del envío. Consulta el estado o reintenta el mismo envío.'
 
 function leerCookie(nombre: string): string | null {
   const par = document.cookie.split('; ').find((c) => c.startsWith(`${nombre}=`))
@@ -45,7 +47,9 @@ async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo): Prom
   try {
     respuesta = await fetch(ruta, { method: metodo, headers: cabeceras, body, credentials: 'same-origin' })
   } catch {
-    throw new ErrorApi(0, 'SIN_CONEXION', MENSAJE_SIN_CONEXION, null)
+    // Una lectura fallida no cambia nada; una escritura pudo llegar al servidor sin que veamos la respuesta.
+    if (metodo === 'GET') throw new ErrorApi(0, 'SIN_CONEXION', MENSAJE_SIN_CONEXION, null)
+    throw new ErrorApi(0, 'MSG-44', MSG_44, null)
   }
 
   if (respuesta.status === 204) return undefined as T

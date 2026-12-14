@@ -3,7 +3,9 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE leccion_version_fuente, leccion_version, leccion, ficha_catalogo_version, fuente,
+TRUNCATE evaluacion_lunar, regla_lunar_version, resultado_item, revision_checklist, foto_publicacion,
+    nota_actividad, atribucion_actividad, vinculo_actividad, actividad_detalle_version,
+    leccion_version_fuente, leccion_version, leccion, ficha_catalogo_version, fuente,
     acceso_expediente, publicacion_huerto, decision_msp, expediente_huerto_foto, expediente_huerto,
     zona_revision_huerto, revision_huerto, solicitud_vinculo, integrante, aceptacion, asignacion, actividad_version, actividad, cultivo, planta,
     foto, zona, huerto, comunidad, usuario RESTART IDENTITY CASCADE;
@@ -162,3 +164,4 @@ DELETE FROM catalogo_planta_msp WHERE codigo NOT IN ('MSP-MANZANILLA', 'MSP-TORO
     'MSP-HIERBA-LUISA', 'TEST-FRIA', 'TEST-CALIENTE', 'TEST-NEUTRA');
 UPDATE catalogo_planta_msp SET activo = TRUE;
 SELECT sembrar_contenido_inicial();
+SELECT sembrar_reglas_ciclo();

@@ -65,6 +65,31 @@ public class ServicioHuertos {
                 capturas.findByRevisionHuertoIdOrderByCodigo(r.getId()).stream().map(ZonaVista::de).toList());
     }
 
+    /** Zona horaria del huerto: la fase lunar y la fecha local de sus hechos se calculan en ella (AD-10). */
+    @Transactional(readOnly = true)
+    public java.time.ZoneId zonaHoraria(Long huertoId) {
+        return huertos.findById(huertoId).map(Huerto::zona).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_03));
+    }
+
+    /** Zona vigente del huerto, si existe (ámbito de la preparación del suelo). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<ZonaVista> zonaVigente(Long zonaId, Long huertoId) {
+        return zonaId == null ? java.util.Optional.empty() : zonas.findById(zonaId)
+                .filter(z -> z.getHuertoId().equals(huertoId) && z.isActiva()).map(ZonaVista::de);
+    }
+
+    /** Zona de cualquier estado (las retiradas conservan su identidad para el historial). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<ZonaVista> zona(Long zonaId) {
+        return zonaId == null ? java.util.Optional.empty() : zonas.findById(zonaId).map(ZonaVista::de);
+    }
+
+    /** ¿El huerto cumple hoy la condición pública (RV2-03.1)? */
+    @Transactional(readOnly = true)
+    public boolean esPublico(Long huertoId) {
+        return visibilidad.esPublico(huertoId);
+    }
+
     /** Nombre de la comunidad del huerto, para las vistas públicas (sin el contacto privado). */
     @Transactional(readOnly = true)
     public String nombreComunidad(Long comunidadId) {

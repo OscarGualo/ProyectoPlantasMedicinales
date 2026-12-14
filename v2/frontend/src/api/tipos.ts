@@ -461,6 +461,8 @@ export interface Bitacora {
   cultivo: Cultivo
   zonaHoraria: string
   siembras: Siembra[]
+  /** Hechos vigentes de todas las etapas del cultivo (V2). */
+  actividades: Actividad[]
 }
 
 // ---------- Corrección e historial (HU-016, HU-017) ----------
@@ -541,4 +543,130 @@ export interface CalendarioLunar {
   actividadesPorFase: Record<FaseLunar, string[]>
   opciones: { id: string; etiqueta: string }[]
   fuente: string
+}
+
+// ---------- Ciclo agrícola por etapas (F4) ----------
+
+export type Etapa = 'PREPARACION' | 'SIEMBRA' | 'CUIDADO' | 'BANO_PREVIO' | 'COSECHA' | 'LIMPIEZA' | 'SECADO' | 'EMPAQUETADO'
+
+export const ETAPAS: { valor: Etapa; etiqueta: string }[] = [
+  { valor: 'PREPARACION', etiqueta: 'Preparación del suelo' },
+  { valor: 'SIEMBRA', etiqueta: 'Siembra' },
+  { valor: 'CUIDADO', etiqueta: 'Cuidado' },
+  { valor: 'BANO_PREVIO', etiqueta: 'Baño previo a la cosecha' },
+  { valor: 'COSECHA', etiqueta: 'Cosecha' },
+  { valor: 'LIMPIEZA', etiqueta: 'Limpieza' },
+  { valor: 'SECADO', etiqueta: 'Secado' },
+  { valor: 'EMPAQUETADO', etiqueta: 'Empaquetado' },
+]
+
+/** Condición de un hecho con su origen: calculada por una regla versionada, declarada u observada. */
+export interface CondicionHecho {
+  nombre: string
+  resultado: 'CONFORME' | 'NO_CONFORME' | 'PENDIENTE' | 'NO_APLICA' | 'DECLARADA'
+  fase: string | null
+  codigo: string | null
+  mensaje: string
+  origen: 'CALCULADA' | 'DECLARADA' | 'OBSERVADA'
+  regla: string | null
+  reglaVersion: number | null
+  criterio: string | null
+  fuenteId: number | null
+}
+
+export interface Actividad {
+  id: number
+  etapa: Etapa
+  etapaEtiqueta: string
+  huertoId: number
+  cultivoId: number | null
+  planta: string | null
+  zonaId: number | null
+  zona: string | null
+  version: number
+  corregida: boolean
+  fechaHecho: string
+  fechaHechoLocal: string
+  registradaEn: string
+  autor: string
+  descripcion: string | null
+  datos: Record<string, string | number | boolean>
+  tecnica: string | null
+  parteCosechada: string | null
+  fotoId: number
+  fotoUrl: string
+  fotoPublica: boolean
+  listaVersionId: number | null
+  condicionLunar: CondicionHecho
+  condiciones: CondicionHecho[]
+  vinculos: { actividadId: number; etapa: Etapa; etapaEtiqueta: string; fechaHechoLocal: string; tipo: string }[]
+}
+
+export interface RevisionActividad {
+  numero: number
+  fechaHechoLocal: string
+  descripcion: string | null
+  datos: Record<string, string | number | boolean>
+  fotoUrl: string
+  autor: string
+  creadaEn: string
+  motivo: string | null
+  condicionLunar: CondicionHecho
+}
+
+export interface HistorialActividad {
+  actividad: Actividad
+  revisiones: RevisionActividad[]
+  mensaje: string | null
+}
+
+export interface HechoCalendario {
+  actividadId: number
+  etapa: Etapa
+  etapaEtiqueta: string
+  fecha: string
+  fechaHechoLocal: string
+  registradaEn: string
+  cultivoId: number | null
+  planta: string | null
+  zonaId: number | null
+  zona: string | null
+  condicion: string
+}
+
+export interface FotoEvidencia {
+  actividadId: number
+  version: number
+  etapa: Etapa
+  etapaEtiqueta: string
+  fechaHechoLocal: string
+  planta: string | null
+  zona: string | null
+  fotoId: number
+  fotoUrl: string
+  publica: boolean
+}
+
+export type ResultadoControl = 'CUMPLE' | 'NO_CUMPLE' | 'PENDIENTE' | 'NO_APLICA'
+
+export interface ItemChecklist {
+  itemId: number
+  codigo: string
+  enunciado: string
+  tipoControl: 'AUTOMATICO' | 'HUMANO'
+  resultado: ResultadoControl
+  resultadoEtiqueta: string
+  motivo: string | null
+}
+
+export interface Checklist {
+  actividadId: number
+  version: number
+  listaVersionId: number
+  practica: string
+  listaNumero: number
+  revision: number | null
+  revisadaPor: string | null
+  revisadaEn: string | null
+  items: ItemChecklist[]
 }

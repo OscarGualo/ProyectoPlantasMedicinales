@@ -40,8 +40,8 @@ public class ActividadVersion {
     @Column(name = "fecha_hecho", nullable = false)
     private Instant fechaHecho;
 
+    /** Técnica de propagación: solo en la siembra (nula en las demás etapas). */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Tecnica tecnica;
 
     private String descripcion;
@@ -78,17 +78,17 @@ public class ActividadVersion {
     }
 
     /**
-     * Corrección (RN-07, HU-016): versión siguiente con la fecha y la foto indicadas y el motivo. Técnica y
-     * descripción se conservan de la versión vigente; la anterior no se toca.
+     * Corrección (RN-07, HU-016): versión siguiente con los datos indicados y el motivo; la anterior no se toca.
      */
-    static ActividadVersion correccion(ActividadVersion vigente, Instant fechaHecho, Long fotoId, String motivo,
-                                       UUID clave, String huella, Long autorId, Instant ahora) {
+    static ActividadVersion correccion(ActividadVersion vigente, Instant fechaHecho, Tecnica tecnica,
+                                       String descripcion, Long fotoId, String motivo, UUID clave, String huella,
+                                       Long autorId, Instant ahora) {
         ActividadVersion v = new ActividadVersion();
         v.actividadId = vigente.actividadId;
         v.numero = vigente.numero + 1;
         v.fechaHecho = fechaHecho;
-        v.tecnica = vigente.tecnica;
-        v.descripcion = vigente.descripcion;
+        v.tecnica = tecnica;
+        v.descripcion = descripcion;
         v.fotoId = fotoId;
         v.motivo = motivo;
         v.claveCorreccion = clave;

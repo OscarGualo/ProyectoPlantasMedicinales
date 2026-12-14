@@ -1,34 +1,48 @@
 package ec.epn.huertos.luna;
 
 import ec.epn.huertos.luna.CondicionLunar.Resultado;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
 /**
- * Evaluación lunar de una versión de actividad, con los campos de la tabla {@code evaluacion_lunar}
- * (diseño detallado, Parte IV, Figura 21 de M7; modelo de datos, Parte III, grupo 2.3).
- *
- * <p>Pendiente para el equipo de desarrollo: todavía no es una entidad JPA porque la tabla
- * {@code evaluacion_lunar} y la tabla {@code regla_lunar_version} llegan con la migración del ciclo. Con
- * ellas se agrega {@code @Entity}, {@code @Table(name = "evaluacion_lunar")}, su repositorio y se resuelve
- * {@code reglaLunarVersionId}.
+ * Evaluación lunar persistida de una versión exacta de actividad (tabla {@code evaluacion_lunar}; diseño
+ * detallado, Parte III §3.2.4). Una corrección crea otra versión y, con ella, otra evaluación.
  */
+@Entity
+@Table(name = "evaluacion_lunar")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class EvaluacionLunar {
 
-    private final Long actividadVersionId;
+    @Id
+    @Column(name = "actividad_version_id")
+    private Long actividadVersionId;
 
-    /** Fila de {@code regla_lunar_version} aplicada; {@code null} hasta que exista esa tabla o si no aplica. */
-    private final Long reglaLunarVersionId;
+    /** Fila de {@code regla_lunar_version} aplicada; nula si la etapa no tiene regla (NO_APLICA). */
+    @Column(name = "regla_lunar_version_id")
+    private Long reglaLunarVersionId;
 
-    private final FaseLunar fase;
+    @Enumerated(EnumType.STRING)
+    private FaseLunar fase;
 
-    private final Resultado resultado;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Resultado resultado;
 
-    private final String codigoMensaje;
+    @Column(name = "codigo_mensaje")
+    private String codigoMensaje;
 
-    private final Instant evaluadaEn;
+    @Column(name = "evaluada_en", nullable = false)
+    private Instant evaluadaEn;
 
     public EvaluacionLunar(Long actividadVersionId, Long reglaLunarVersionId, FaseLunar fase, Resultado resultado,
                            String codigoMensaje, Instant evaluadaEn) {
@@ -38,5 +52,10 @@ public class EvaluacionLunar {
         this.resultado = resultado;
         this.codigoMensaje = codigoMensaje;
         this.evaluadaEn = evaluadaEn;
+    }
+
+    EvaluacionLunar conRegla(Long reglaLunarVersionId) {
+        return new EvaluacionLunar(actividadVersionId, reglaLunarVersionId, fase, resultado, codigoMensaje,
+                evaluadaEn);
     }
 }

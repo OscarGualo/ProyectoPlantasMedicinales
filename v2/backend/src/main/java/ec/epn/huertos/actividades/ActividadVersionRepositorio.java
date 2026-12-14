@@ -23,6 +23,16 @@ public interface ActividadVersionRepositorio extends JpaRepository<ActividadVers
                AND v.numero = (SELECT MAX(v2.numero) FROM ActividadVersion v2 WHERE v2.actividadId = :actividadId)""")
     ActividadVersion vigente(Long actividadId);
 
+    /** Versión vigente de cada hecho del huerto, de cualquier etapa. */
+    @Query("""
+            SELECT v FROM ActividadVersion v
+             WHERE v.actividadId IN (SELECT a.id FROM Actividad a WHERE a.huertoId = :huertoId)
+               AND v.numero = (SELECT MAX(v2.numero) FROM ActividadVersion v2 WHERE v2.actividadId = v.actividadId)
+             ORDER BY v.fechaHecho DESC, v.actividadId DESC""")
+    List<ActividadVersion> vigentesDeHuerto(Long huertoId);
+
+    List<ActividadVersion> findByFotoId(Long fotoId);
+
     Optional<ActividadVersion> findByActividadIdAndClaveCorreccion(Long actividadId, UUID claveCorreccion);
 
     Optional<ActividadVersion> findByActividadIdAndNumero(Long actividadId, int numero);
@@ -38,7 +48,7 @@ public interface ActividadVersionRepositorio extends JpaRepository<ActividadVers
             SELECT v FROM ActividadVersion v
              WHERE v.actividadId IN (
                    SELECT a.id FROM Actividad a, Cultivo c, Huerto h, Planta p
-                    WHERE c.id = a.cultivoId AND h.id = c.huertoId
+                    WHERE a.tipo = 'SIEMBRA' AND c.id = a.cultivoId AND h.id = a.huertoId
                       AND p.id = c.plantaId AND p.fichaVersionId IS NOT NULL
                       AND h.comunidadId = :comunidadId AND h.publicado = true)
                AND v.numero = (SELECT MAX(v2.numero) FROM ActividadVersion v2 WHERE v2.actividadId = v.actividadId)

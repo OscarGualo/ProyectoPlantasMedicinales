@@ -27,4 +27,10 @@ class ConsultaPublicaController {
     FichaPublica ficha(@PathVariable Long id) {
         return servicio.ficha(id);
     }
+
+    /** HU-055: galería pública de un huerto publicado (solo fotos autorizadas de versiones vigentes). */
+    @GetMapping("/{id}/galeria")
+    List<ec.epn.huertos.actividades.ActividadDtos.FotoEvidencia> galeria(@PathVariable Long id) {
+        return servicio.galeria(id);
+    }
 }

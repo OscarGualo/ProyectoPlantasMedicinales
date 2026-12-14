@@ -3,7 +3,7 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE ajuste_puntaje, talento_reconocimiento, decision_contribucion, contribucion, progreso_mision,
+TRUNCATE decision_foro, aporte_version, aporte, ajuste_puntaje, talento_reconocimiento, decision_contribucion, contribucion, progreso_mision,
     decision_respaldo, decision_hito, respaldo_evaluado, expediente_hito, confirmacion_respaldo, referencia_evidencia,
     respaldo_version, respaldo, hito_huerto, mision_campana, campana, movimiento_bodega, lote, recurso_bodega, espacio_bodega_categoria, espacio_bodega, clip, labor_planificada, evaluacion_lunar, regla_lunar_version, resultado_item, revision_checklist, foto_publicacion,
     nota_actividad, atribucion_actividad, vinculo_actividad, actividad_detalle_version,

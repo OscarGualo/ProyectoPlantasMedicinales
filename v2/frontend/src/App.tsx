@@ -62,6 +62,14 @@ const enrutador = createBrowserRouter([
                 }),
               },
               {
+                path: 'bitacora',
+                lazy: async () => ({ Component: (await import('./paginas/gestion/BitacoraHuerto')).BitacoraHuerto }),
+              },
+              {
+                path: 'actividades/:id',
+                lazy: async () => ({ Component: (await import('./paginas/gestion/ActividadDetalle')).ActividadDetalle }),
+              },
+              {
                 path: 'cultivos/:id/bitacora',
                 lazy: async () => ({ Component: (await import('./paginas/gestion/Bitacora')).Bitacora }),
               },

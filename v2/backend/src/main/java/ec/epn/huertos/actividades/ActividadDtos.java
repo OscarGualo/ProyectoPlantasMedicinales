@@ -59,8 +59,8 @@ public final class ActividadDtos {
 
     /** Hecho en el calendario del huerto (HU-032): fecha local del hecho y fecha de registro diferenciadas. */
     public record HechoVista(Long actividadId, Etapa etapa, String etapaEtiqueta, String fecha,
-                             String fechaHechoLocal, Instant registradaEn, String planta, String zona,
-                             String condicion) {
+                             String fechaHechoLocal, Instant registradaEn, Long cultivoId, String planta, Long zonaId,
+                             String zona, String condicion) {
     }
 
     /** Foto de una evidencia (HU-082, HU-055) con su etapa y fecha. */

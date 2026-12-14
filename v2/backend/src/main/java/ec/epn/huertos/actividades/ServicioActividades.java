@@ -449,7 +449,7 @@ public class ServicioActividades {
         return vigentes.stream().sorted(Comparator.comparing(ActividadVersion::getFechaHecho)).map(v -> {
             ActividadVista x = ctx.vista(porId.get(v.getActividadId()), v);
             return new HechoVista(x.id(), x.etapa(), x.etapaEtiqueta(), LocalDate.ofInstant(v.getFechaHecho(), zona)
-                    .toString(), x.fechaHechoLocal(), x.registradaEn(), x.planta(), x.zona(),
+                    .toString(), x.fechaHechoLocal(), x.registradaEn(), x.cultivoId(), x.planta(), x.zonaId(), x.zona(),
                     x.condicionLunar().resultado());
         }).toList();
     }

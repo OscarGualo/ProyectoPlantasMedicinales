@@ -8,6 +8,7 @@ import {
   type Bitacora as DatosBitacora,
   type CondicionLunar,
   type Historial,
+  type FotoEvidencia,
   type Siembra,
 } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando, Vacio } from '../../componentes/Estado'
@@ -92,7 +93,43 @@ export function Bitacora() {
           </ul>
         )}
       </section>
+
+      <FotosCultivo cultivoId={cultivo.id} recarga={datos.actividades.length} />
     </>
+  )
+}
+
+/** HU-082: avance del cultivo con las fotos vigentes de todas sus etapas, por fecha, sin registros de otros cultivos. */
+function FotosCultivo({ cultivoId, recarga }: { cultivoId: number; recarga: number }) {
+  const [fotos, setFotos] = useState<FotoEvidencia[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    let vigente = true
+    api.get<FotoEvidencia[]>(`/api/cultivos/${cultivoId}/fotos`)
+      .then((f) => { if (vigente) setFotos(f) })
+      .catch((e) => { if (vigente) setError(mensajeDe(e)) })
+    return () => { vigente = false }
+  }, [cultivoId, recarga])
+
+  return (
+    <section className="seccion" aria-labelledby="titulo-fotos-cultivo">
+      <h2 id="titulo-fotos-cultivo" style={{ marginTop: 0 }}>Avance del cultivo</h2>
+      <AvisoError>{error}</AvisoError>
+      {fotos === null && !error && <Cargando lineas={1} />}
+      {fotos?.length === 0 && <Vacio titulo="Aún no hay evidencias de este cultivo" />}
+      {fotos && fotos.length > 0 && (
+        <ol className="galeria">
+          {fotos.map((f) => (
+            <li key={`${f.actividadId}-${f.version}`}>
+              <Link to={`/gestion/actividades/${f.actividadId}`}>
+                <img src={f.fotoUrl} alt={`${f.etapaEtiqueta} del ${f.fechaHechoLocal.slice(0, 10)}`} loading="lazy" width={240} height={180} />
+              </Link>
+              <span><strong>{f.etapaEtiqueta[0].toUpperCase() + f.etapaEtiqueta.slice(1)}</strong> · {f.fechaHechoLocal.replace('T', ' ')}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   )
 }
 

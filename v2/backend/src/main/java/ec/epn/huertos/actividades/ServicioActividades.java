@@ -83,6 +83,7 @@ public class ServicioActividades {
     private final DetalleEtapaRepositorio detalles;
     private final VinculoActividadRepositorio vinculos;
     private final FotoPublicacionRepositorio publicaciones;
+    private final ClipRepositorio clips;
     private final ServicioCultivos cultivos;
     private final ServicioHuertos huertos;
     private final ServicioAsignaciones cuentas;
@@ -628,7 +629,9 @@ public class ServicioActividades {
                 .stream().collect(Collectors.groupingBy(VinculoActividad::getVersionOrigenId));
         Set<Long> publicadas = ids.isEmpty() ? Set.of() : publicaciones.findByActividadVersionIdInAndRetiradaEnIsNull(ids)
                 .stream().map(FotoPublicacion::getActividadVersionId).collect(Collectors.toSet());
-        return new Contexto(det, lunar.guardadas(ids), vin, publicadas, new HashMap<>(), new HashMap<>());
+        Map<Long, Long> clipPorVersion = ids.isEmpty() ? Map.of() : clips.idsPorVersion(ids).stream()
+                .collect(Collectors.toMap(r -> (Long) r[0], r -> (Long) r[1]));
+        return new Contexto(det, lunar.guardadas(ids), vin, publicadas, clipPorVersion, new HashMap<>(), new HashMap<>());
     }
 
     private final class Contexto {
@@ -636,12 +639,14 @@ public class ServicioActividades {
         private final Map<Long, EvaluacionLunar> evaluaciones;
         private final Map<Long, List<VinculoActividad>> vinculosPorVersion;
         private final Set<Long> publicadas;
+        private final Map<Long, Long> clipPorVersion;
         private final Map<Long, CultivoVista> cultivosCache;
         private final Map<Long, String> autores;
 
         Contexto(Map<Long, DetalleEtapa> detalles, Map<Long, EvaluacionLunar> evaluaciones,
                  Map<Long, List<VinculoActividad>> vinculosPorVersion, Set<Long> publicadas,
-                 Map<Long, CultivoVista> cultivosCache, Map<Long, String> autores) {
+                 Map<Long, Long> clipPorVersion, Map<Long, CultivoVista> cultivosCache, Map<Long, String> autores) {
+            this.clipPorVersion = clipPorVersion;
             this.detalles = detalles;
             this.evaluaciones = evaluaciones;
             this.vinculosPorVersion = vinculosPorVersion;
@@ -694,6 +699,8 @@ public class ServicioActividades {
                     v.getFechaHecho(), local(v.getFechaHecho(), zona), a.getRegistradaEn(), autor(v.getAutorId()),
                     v.getDescripcion(), d.getDatosEtapa(), v.getTecnica() == null ? null : v.getTecnica().etiqueta(),
                     d.getParteCosechada(), v.getFotoId(), "/api/fotos/" + v.getFotoId(), publicadas.contains(v.getId()),
+                    clipPorVersion.get(v.getId()),
+                    clipPorVersion.containsKey(v.getId()) ? "/api/clips/" + clipPorVersion.get(v.getId()) : null,
                     d.getListaVersionId(), lunarVista, condiciones, vs);
         }
     }

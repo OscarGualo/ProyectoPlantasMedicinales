@@ -40,6 +40,10 @@ server:
         secure: ${COOKIE_SECURE:false}
 
 huertos:
+  # Clips de las actividades (diseño detallado §4.8): MP4 con video H.264. Los topes no superan los de la tabla clip.
+  clips:
+    max-bytes: ${CLIP_MAX_BYTES:5242880}
+    max-duracion-ms: ${CLIP_MAX_DURACION_MS:30000}
   reloj:
     # Instante fijo opcional (ISO-8601). Solo se usa en pruebas; vacío = reloj del sistema.
     fijo: ${RELOJ_FIJO:}

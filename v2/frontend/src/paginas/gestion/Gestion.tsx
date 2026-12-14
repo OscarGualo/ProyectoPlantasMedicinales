@@ -3,7 +3,7 @@ import { api, mensajeDe } from '../../api/cliente'
 import type { HuertoGestion } from '../../api/tipos'
 import { AvisoError, Cargando } from '../../componentes/Estado'
 import { Link, NavLink, Outlet, useLocation, useOutletContext } from 'react-router'
-import { CalendarDots, Eye, Flag, Flower, House, Notebook, Plant, UsersThree, Warehouse } from '@phosphor-icons/react'
+import { CalendarDots, ChatsCircle, Eye, Flag, Flower, House, Notebook, Plant, UsersThree, Warehouse } from '@phosphor-icons/react'
 import type { AvisoLabor } from '../../api/tipos'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { Vacio } from '../../componentes/Estado'
@@ -130,6 +130,10 @@ export function Gestion() {
             {avisos > 0 && (
               <span className="contador-pestana" aria-label={`${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}`}>{avisos}</span>
             )}
+          </NavLink>
+          <NavLink to="/gestion/foro">
+            <ChatsCircle size={18} aria-hidden="true" />
+            Foro
           </NavLink>
           <NavLink to="/gestion/comunidad">
             <UsersThree size={18} aria-hidden="true" />

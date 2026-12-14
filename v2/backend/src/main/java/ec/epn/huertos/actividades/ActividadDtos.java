@@ -78,6 +78,13 @@ public final class ActividadDtos {
                             String resultadoEtiqueta, String motivo) {
     }
 
+    /** Nota de seguimiento independiente de las versiones del hecho (HU-066 CA-05). */
+    public record NotaVista(Long id, String contenido, String autor, Instant creadaEn) {
+    }
+
+    public record NuevaNota(String contenido) {
+    }
+
     public record ChecklistVista(Long actividadId, int version, Long listaVersionId, String practica, int listaNumero,
                                  Integer revision, String revisadaPor, Instant revisadaEn, List<ItemVista> items) {
     }

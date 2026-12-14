@@ -6,6 +6,8 @@ import ec.epn.huertos.actividades.ActividadDtos.CorreccionActividad;
 import ec.epn.huertos.actividades.ActividadDtos.FotoEvidencia;
 import ec.epn.huertos.actividades.ActividadDtos.HechoVista;
 import ec.epn.huertos.actividades.ActividadDtos.HistorialActividad;
+import ec.epn.huertos.actividades.ActividadDtos.NotaVista;
+import ec.epn.huertos.actividades.ActividadDtos.NuevaNota;
 import ec.epn.huertos.actividades.ActividadDtos.RegistroActividad;
 import ec.epn.huertos.actividades.ActividadDtos.SolicitudChecklist;
 import ec.epn.huertos.actividades.ActividadDtos.SolicitudPublicacionFoto;
@@ -59,6 +61,16 @@ class ActividadController {
     @GetMapping("/api/actividades/{id}/revisiones")
     HistorialActividad revisiones(@PathVariable Long id) {
         return servicio.historial(id);
+    }
+
+    @GetMapping("/api/actividades/{id}/notas")
+    List<NotaVista> notas(@PathVariable Long id) {
+        return servicio.notas(id);
+    }
+
+    @PostMapping("/api/actividades/{id}/notas")
+    ResponseEntity<List<NotaVista>> agregarNota(@PathVariable Long id, @RequestBody NuevaNota n) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.agregarNota(id, n));
     }
 
     @GetMapping("/api/actividades/{id}/checklist")

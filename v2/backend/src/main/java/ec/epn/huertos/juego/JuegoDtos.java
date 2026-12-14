@@ -3,7 +3,7 @@ package ec.epn.huertos.juego;
 import java.time.Instant;
 import java.util.List;
 
-/** Contrato HTTP de M10: campaña, tablero del huerto, progreso personal, ranking y bandeja de hitos del MSP. */
+/** Contrato HTTP de M10: campaña, tablero del huerto, progreso personal y ranking público. */
 public final class JuegoDtos {
 
     private JuegoDtos() {
@@ -19,9 +19,10 @@ public final class JuegoDtos {
     public record PreguntaVista(String enunciado, List<String> opciones) {
     }
 
+    /** {@code leccionVersionId}: versión de la lección de M5 que abre la misión (Aprender la sirve). */
     public record MisionVista(Long id, String codigo, String nombre, int orden, String etapa, String proposito,
-                              List<String> requisitos, String leccionCodigo, String leccionTitulo, int puntosHuerto,
-                              int puntosPersonales, String talento, PreguntaVista pregunta) {
+                              List<String> requisitos, Long leccionVersionId, int puntosHuerto, int puntosPersonales,
+                              String talento, PreguntaVista pregunta) {
     }
 
     public record CampanaPublica(CampanaVista campana, List<MisionVista> misiones) {
@@ -47,7 +48,10 @@ public final class JuegoDtos {
                                 List<ContribucionVista> contribuciones) {
     }
 
-    /** Ajuste con el detalle privado (HU-087): solo para quien gestiona el huerto o para la propia persona. */
+    /**
+     * Ajuste con el detalle privado (HU-087): solo para quien gestiona el huerto o para la propia persona.
+     * {@code causaPublica} es el nombre de {@link CausaAjuste} o nulo.
+     */
     public record AjusteVista(Long id, String mision, String ambito, String persona, int antes, int despues,
                               int variacion, String causaPublica, String motivoPrivado, String actor,
                               Instant registradoEn, Integer versionRespaldo) {
@@ -71,8 +75,9 @@ public final class JuegoDtos {
     public record HuertoOpcion(Long id, String nombre) {
     }
 
+    /** {@code hitoId}: hito del huerto al que se puede pedir la atribución; nulo si aún no existe. */
     public record MisionProgreso(MisionVista mision, boolean iniciada, Instant iniciadaEn,
-                                 boolean actividadCompletada, boolean hitoDisponible, String contribucion,
+                                 boolean actividadCompletada, Long hitoId, String contribucion,
                                  String motivo, boolean acreditada, String siguientePaso) {
     }
 
@@ -93,46 +98,33 @@ public final class JuegoDtos {
     public record SolicitudHuerto(Long huertoId) {
     }
 
-    public record Respuesta(Long huertoId, Integer opcion) {
+    /**
+     * Respuesta a la pregunta de la lección (§4.13): las opciones elegidas, por su texto. {@code huertoId} identifica
+     * el progreso, que es por persona, misión y huerto (HU-034 CA-02).
+     */
+    public record Respuesta(Long huertoId, List<String> opcionesElegidas) {
     }
 
-    public record Retroalimentacion(boolean correcta, String explicacion, String referencia,
-                                    boolean actividadCompletada) {
+    /** §4.13: {@code leccionId} identifica la lección de la misión por su versión, para volver a leerla. */
+    public record Retroalimentacion(boolean correcta, String explicacion, Long leccionId) {
     }
 
     // ---------------------------------------------------------------- ranking público
 
+    /** Resumen público de un ajuste (RV2-17.6): {@code causa} es el nombre de {@link CausaAjuste}. */
     public record AjustePublico(String mision, String causa, Instant instante, String regla, int antes, int despues,
                                 int variacion) {
     }
 
-    public record FilaHuerto(int posicion, Long huertoId, String nombre, String comunidad, int puntos,
-                             List<AjustePublico> ajustes) {
+    /** Fila del ranking de huertos (diseño detallado, Figura 17: posición, huerto y puntos). */
+    public record FilaRanking(int posicion, Long huertoId, String huerto, String comunidad, int puntos,
+                              List<AjustePublico> ajustes) {
     }
 
     public record FilaComunidad(int posicion, Long comunidadId, String nombre, int puntos, String mejorHuerto) {
     }
 
     public record RankingVista(CampanaVista campana, String criterio, String criterioComunidades,
-                               List<FilaHuerto> huertos, List<FilaComunidad> comunidades) {
-    }
-
-    // ---------------------------------------------------------------- revisión del MSP
-
-    public record ReferenciaVista(int posicion, String finalidad, Long actividadVersionId, boolean conFoto,
-                                  String resultado) {
-    }
-
-    public record RespaldoEvaluadoVista(Long respaldoId, int version, String condicion, String etapa,
-                                        String fechaHecho, int versionHecho, List<ReferenciaVista> referencias) {
-    }
-
-    public record ExpedienteVista(Long id, int numero, Long hitoId, Long huertoId, String huerto, String mision,
-                                  int puntos, String regla, String enviadoPor, Instant enviadoEn, boolean vigente,
-                                  String estado, String motivo, String decididaPor, Instant decididaEn,
-                                  List<RespaldoEvaluadoVista> respaldos) {
-    }
-
-    public record SolicitudDecisionHito(String tipo, String motivo) {
+                               List<FilaRanking> huertos, List<FilaComunidad> comunidades) {
     }
 }

@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -102,47 +103,58 @@ public class ServicioMisiones {
 
     /**
      * HU-064: con la opción correcta se completa la actividad educativa; con otra, se explica el criterio correcto y
-     * se puede responder otra vez.
+     * se puede responder otra vez. Las opciones se identifican por su texto (§4.13).
      */
     @Transactional
     public Retroalimentacion responder(Long misionId, Respuesta r) {
         Long huertoId = r == null ? null : r.huertoId();
         LiderSesion yo = exigirParticipante(huertoId);
         MisionCampana m = misionVigente(misionId);
-        Criterios.Pregunta pregunta = progreso.criterios(m).pregunta();
-        if (r.opcion() == null || r.opcion() < 0 || r.opcion() >= pregunta.opciones().size()) {
-            throw ErrorNegocio.campoObligatorio("Respuesta", "opcion");
+        Criterios.Pregunta pregunta = campanas.criterios(m).pregunta();
+        List<String> elegidas = r.opcionesElegidas() == null ? List.of() : r.opcionesElegidas();
+        if (elegidas.isEmpty() || !pregunta.opciones().containsAll(elegidas)) {
+            throw ErrorNegocio.campoObligatorio("Respuesta", "opcionesElegidas");
         }
         ProgresoMision p = iniciado(yo.id(), m, huertoId);
-        boolean correcta = r.opcion() == pregunta.correcta();
-        if (correcta) {
+        boolean correcta = elegidas.size() == 1 && elegidas.getFirst().equals(pregunta.opciones()
+                .get(pregunta.correcta()));
+        if (correcta && p.getActividadEducativaCompletadaEn() == null) {
             p.completarActividadEducativa(reloj.instant());
             progresos.saveAndFlush(p);
         }
-        return new Retroalimentacion(correcta, pregunta.explicacion(), pregunta.referencia(),
-                p.getActividadEducativaCompletadaEn() != null);
+        return new Retroalimentacion(correcta, pregunta.explicacion() + " Fuente: " + pregunta.referencia() + ".",
+                m.getLeccionVersionId());
     }
 
     /**
-     * HU-065: con la actividad educativa completada y el hito del huerto ya registrado, la persona pide al líder que
-     * confirme su aporte. Queda pendiente y no suma puntos personales.
+     * HU-065: con la actividad educativa completada, la persona pide al líder que confirme su aporte al hito de su
+     * huerto. Queda pendiente y no suma puntos personales. Mientras una solicitud siga pendiente o confirmada no se
+     * crea otra; tras un rechazo o un retiro se puede pedir de nuevo (el hito se bloquea para decidirlo).
      */
     @Transactional
-    public ProgresoVista contribuir(Long misionId, Long huertoId) {
-        LiderSesion yo = exigirParticipante(huertoId);
-        MisionCampana m = misionVigente(misionId);
-        ProgresoMision p = progresos.findByUsuarioIdAndMisionCampanaIdAndHuertoId(yo.id(), m.getId(), huertoId)
+    public ProgresoVista contribuir(Long hitoId) {
+        HitoHuerto hito = hitos.bloquear(hitoId).orElseThrow(() -> {
+            acceso.actor();
+            return ErrorNegocio.de(Mensaje.MSG_47);
+        });
+        LiderSesion yo = exigirParticipante(hito.getHuertoId());
+        MisionCampana m = misionVigente(hito.getMisionCampanaId());
+        ProgresoMision p = progresos.findByUsuarioIdAndMisionCampanaIdAndHuertoId(yo.id(), m.getId(),
+                        hito.getHuertoId())
                 .filter(x -> x.getActividadEducativaCompletadaEn() != null)
                 .orElseThrow(() -> new SolicitudInvalida("Completa primero la actividad educativa de la misión."));
-        HitoHuerto hito = hitos.findByHuertoIdAndMisionCampanaId(huertoId, m.getId())
-                .orElseThrow(() -> new SolicitudInvalida("El huerto aún no registra el hito de esta misión."));
-        Long comunidad = ambito.ubicacion(huertoId).map(UbicacionHuerto::comunidadId).orElseThrow();
+        Long comunidad = ambito.ubicacion(hito.getHuertoId()).map(UbicacionHuerto::comunidadId).orElseThrow();
         Long integrante = pertenencias.integranteVigente(yo.id(), comunidad, reloj.instant())
                 .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
-        if (contribuciones.findByProgresoMisionIdAndHitoId(p.getId(), hito.getId()).isEmpty()) {
-            contribuciones.saveAndFlush(new Contribucion(p.getId(), hito.getId(), integrante, reloj.instant()));
+        List<Contribucion> previas = contribuciones.findByProgresoMisionIdAndHitoIdOrderByIdAsc(p.getId(), hitoId);
+        Map<Long, DecisionContribucion> ultimas = progreso.ultimas(previas.stream().map(Contribucion::getId)
+                .toList());
+        boolean abierta = previas.stream().map(x -> EstadoContribucion.de(ultimas.get(x.getId())))
+                .anyMatch(e -> e == EstadoContribucion.PENDIENTE || e == EstadoContribucion.CONFIRMADA);
+        if (!abierta) {
+            contribuciones.saveAndFlush(new Contribucion(p.getId(), hitoId, integrante, reloj.instant()));
         }
-        return progreso(huertoId);
+        return progreso(hito.getHuertoId());
     }
 
     /** HU-037: progreso propio en el huerto elegido (o el primero de sus comunidades). */
@@ -178,14 +190,14 @@ public class ServicioMisiones {
                     : hitos.findByHuertoIdAndMisionCampanaId(elegido, m.getId());
             Contribucion contrib = p == null || hito.isEmpty() ? null : cs.stream()
                     .filter(x -> x.getProgresoMisionId().equals(p.getId()) && x.getHitoId().equals(hito.get().getId()))
-                    .findFirst().orElse(null);
+                    .max(Comparator.comparing(Contribucion::getId)).orElse(null);
             List<DecisionContribucion> ds = contrib == null ? List.of()
                     : historialDecisiones.getOrDefault(contrib.getId(), List.of());
             DecisionContribucion ultima = ds.isEmpty() ? null : ds.getLast();
-            String estado = contrib == null ? null : ultima == null ? "PENDIENTE" : ultima.getEstadoResultante().name();
+            String estado = contrib == null ? null : EstadoContribucion.de(ultima).name();
             boolean completada = p != null && p.getActividadEducativaCompletadaEn() != null;
             filas.add(new MisionProgreso(campanas.vista(m), p != null, p == null ? null : p.getIniciadaEn(),
-                    completada, hito.isPresent(), estado, ultima == null ? null : ultima.getMotivo(),
+                    completada, hito.map(HitoHuerto::getId).orElse(null), estado, ultima == null ? null : ultima.getMotivo(),
                     acreditadas.containsKey(m.getId()), siguientePaso(p, completada, hito.isPresent(), estado, m)));
             for (DecisionContribucion d : ds) {
                 if (d.getEstadoResultante() == EstadoContribucion.CONFIRMADA) {
@@ -200,11 +212,11 @@ public class ServicioMisiones {
             }
         }
         Map<String, MisionCampana> porTalento = ms.stream()
-                .collect(Collectors.toMap(m -> progreso.criterios(m).talento().codigo(), Function.identity()));
+                .collect(Collectors.toMap(m -> campanas.criterios(m).talento().codigo(), Function.identity()));
         List<TalentoVista> talentosVista = talentos.stream().map(t -> {
             MisionCampana m = porTalento.get(t.getCodigoTalento());
             return new TalentoVista(t.getCodigoTalento(), m == null ? t.getCodigoTalento()
-                    : progreso.criterios(m).talento().nombre(), m == null ? null : m.getNombre(),
+                    : campanas.criterios(m).talento().nombre(), m == null ? null : m.getNombre(),
                     "Contribución acreditada a la misión, con evidencia revisada por el líder.", t.vigente(),
                     t.getReconocidoEn(), t.getRetiradoEn());
         }).toList();

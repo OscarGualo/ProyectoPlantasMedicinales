@@ -8,7 +8,6 @@ import ec.epn.huertos.comun.SolicitudInvalida;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -40,13 +39,9 @@ public class ServicioProgreso {
     private final MisionCampanaRepositorio misiones;
     private final HitoHuertoRepositorio hitos;
     private final CargaInstantanea carga;
+    private final Campanas campanas;
     private final AutorizacionAmbito acceso;
-    private final JsonMapper json;
     private final Clock reloj;
-
-    Criterios criterios(MisionCampana m) {
-        return json.readValue(m.getCriterios(), Criterios.class);
-    }
 
     /** Última decisión de cada contribución dada. */
     Map<Long, DecisionContribucion> ultimas(Collection<Long> contribucionIds) {
@@ -85,7 +80,10 @@ public class ServicioProgreso {
         return talentos.findByUsuarioIdAndCampanaIdOrderByReconocidoEnAsc(usuarioId, campanaId);
     }
 
-    Nivel nivel(Long usuarioId, Long campanaId) {
+    /** RV2-18.2: nivel de la persona en la campaña vigente. */
+    @Transactional(readOnly = true)
+    public Nivel nivel(Long usuarioId) {
+        Long campanaId = campanas.vigente().getId();
         return Nivel.de(acreditadas(usuarioId, campanaId).size(),
                 talentosDe(usuarioId, campanaId).stream().anyMatch(TalentoReconocimiento::vigente));
     }
@@ -167,7 +165,7 @@ public class ServicioProgreso {
         if (d == null || d.getEstadoResultante() != EstadoContribucion.CONFIRMADA) {
             throw new SolicitudInvalida("Confirma primero la contribución que sustenta el talento.");
         }
-        String codigo = criterios(x.mision()).talento().codigo();
+        String codigo = campanas.criterios(x.mision()).talento().codigo();
         Long usuario = x.progreso().getUsuarioId();
         Optional<TalentoReconocimiento> vigente = talentosDe(usuario, x.mision().getCampanaId()).stream()
                 .filter(t -> t.vigente() && t.getCodigoTalento().equals(codigo)).findFirst();
@@ -178,8 +176,8 @@ public class ServicioProgreso {
     // ================================================================ rectificación
 
     /**
-     * RV2-18.1 y RV2-18.2: tras recalcular los hitos, retira la acreditación cuyo respaldo ya no es la versión
-     * vigente completa y confirmada, cierra los talentos que dependían de ella y registra el ajuste personal.
+     * RV2-18.1: tras recalcular los hitos, retira la acreditación cuyo respaldo ya no es la versión vigente completa y
+     * confirmada, registra el ajuste personal y reevalúa los talentos de la persona (RV2-18.2).
      */
     void revisarContribuciones(Instantanea snap, Collection<Long> hitoIds, Long actorId, String motivo,
                                UUID operacion) {
@@ -199,13 +197,37 @@ public class ServicioProgreso {
             int antes = puntosPersonales(p.getUsuarioId(), m.getCampanaId());
             DecisionContribucion retiro = decisiones.saveAndFlush(new DecisionContribucion(c.getId(), null,
                     EstadoContribucion.RETIRADA, actorId, "Evidencia corregida: " + motivo, ahora));
-            for (TalentoReconocimiento t : talentos.findByDecisionContribucionIdIn(List.of(d.getId()))) {
-                t.retirar(ahora);
-            }
-            talentos.flush();
+            reevaluarTalento(p.getUsuarioId());
             ajustePersonal(c.getHitoId(), p.getUsuarioId(), antes, puntosPersonales(p.getUsuarioId(),
                     m.getCampanaId()), d.getRespaldoVersionId(), retiro.getMotivo(), actorId, operacion, ahora);
         }
+    }
+
+    /**
+     * HU-069 CA-02 y RV2-18.2: un talento sigue vigente mientras la contribución que lo sustenta conserve esa
+     * confirmación como su última decisión; si no, se retira y el nivel que dependía de él se recalcula al leerlo.
+     */
+    @Transactional
+    public void reevaluarTalento(Long usuarioId) {
+        List<TalentoReconocimiento> vigentes = talentos.findByUsuarioIdOrderByReconocidoEnAsc(usuarioId).stream()
+                .filter(TalentoReconocimiento::vigente).toList();
+        if (vigentes.isEmpty()) {
+            return;
+        }
+        Map<Long, DecisionContribucion> sustentos = decisiones.findAllById(vigentes.stream()
+                        .map(TalentoReconocimiento::getDecisionContribucionId).toList()).stream()
+                .collect(Collectors.toMap(DecisionContribucion::getId, Function.identity()));
+        Map<Long, DecisionContribucion> ult = ultimas(sustentos.values().stream()
+                .map(DecisionContribucion::getContribucionId).collect(Collectors.toSet()));
+        Instant ahora = reloj.instant();
+        for (TalentoReconocimiento t : vigentes) {
+            DecisionContribucion sustento = sustentos.get(t.getDecisionContribucionId());
+            DecisionContribucion ultima = ult.get(sustento.getContribucionId());
+            if (ultima == null || !ultima.getId().equals(sustento.getId())) {
+                t.retirar(ahora);
+            }
+        }
+        talentos.flush();
     }
 
     private void ajustePersonal(Long hitoId, Long usuarioId, int antes, int despues, Long respaldoVersionId,

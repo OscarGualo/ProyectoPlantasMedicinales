@@ -1,6 +1,7 @@
 package ec.epn.huertos.juego;
 
 import ec.epn.huertos.institucional.DecisionHito;
+import ec.epn.huertos.institucional.ServicioRevisionInstitucional.VerificacionRespaldo;
 
 import java.util.Comparator;
 import java.util.List;
@@ -8,13 +9,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Estado leído de un conjunto de hitos: respaldos y sus versiones, confirmaciones, expedientes, decisiones del MSP y
- * huertos públicos. A partir de él se derivan el tablero privado y el ranking público sin guardar saldos (RV2-17).
+ * Estado leído de un conjunto de hitos: respaldos y sus versiones, confirmaciones del líder, verificación del MSP
+ * (leída de M4) y huertos públicos (leídos de M3). A partir de él se derivan el tablero privado y el ranking público
+ * sin guardar saldos (RV2-17).
  */
 record Instantanea(Map<Long, HitoHuerto> hitos, Map<Long, MisionCampana> misiones,
                    Map<Long, List<Respaldo>> respaldosPorHito, Map<Long, List<RespaldoVersion>> versionesPorRespaldo,
-                   Map<Long, ConfirmacionRespaldo> confirmaciones, Map<Long, List<RespaldoEvaluado>> evaluadosPorVersion,
-                   Map<Long, List<DecisionHito>> decisionesPorEvaluado, Set<Long> huertosPublicos) {
+                   Map<Long, ConfirmacionRespaldo> confirmaciones,
+                   Map<Long, List<VerificacionRespaldo>> verificacionesPorVersion, Set<Long> huertosPublicos) {
 
     private static final Comparator<DecisionHito> CRONOLOGICO = Comparator.comparing(DecisionHito::getDecididaEn)
             .thenComparing(DecisionHito::getId);
@@ -49,10 +51,8 @@ record Instantanea(Map<Long, HitoHuerto> hitos, Map<Long, MisionCampana> misione
 
     EstadoRespaldo estadoRespaldo(Respaldo r) {
         RespaldoVersion v = vigente(r.getId());
-        List<RespaldoEvaluado> evaluados = evaluadosPorVersion.getOrDefault(v.getId(), List.of());
-        DecisionHito ultima = evaluados.stream()
-                .flatMap(e -> decisionesPorEvaluado.getOrDefault(e.getId(), List.of()).stream())
-                .max(CRONOLOGICO).orElse(null);
+        List<VerificacionRespaldo> evaluados = verificacionesPorVersion.getOrDefault(v.getId(), List.of());
+        DecisionHito ultima = evaluados.stream().flatMap(e -> e.decisiones().stream()).max(CRONOLOGICO).orElse(null);
         Verificacion verificacion = ultima != null ? Verificacion.valueOf(ultima.getTipo().name())
                 : evaluados.isEmpty() ? Verificacion.SIN_ENVIAR : Verificacion.PENDIENTE_MSP;
         return new EstadoRespaldo(r, v, confirmaciones.get(v.getId()), verificacion, ultima);

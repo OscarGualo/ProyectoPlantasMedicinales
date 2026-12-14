@@ -16,5 +16,7 @@ public interface TalentoReconocimientoRepositorio extends JpaRepository<TalentoR
 
     List<TalentoReconocimiento> findByDecisionContribucionIdIn(Collection<Long> decisiones);
 
+    List<TalentoReconocimiento> findByUsuarioIdOrderByReconocidoEnAsc(Long usuario);
+
     List<TalentoReconocimiento> findByCampanaIdAndUsuarioIdIn(Long campana, Collection<Long> usuarios);
 }

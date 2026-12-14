@@ -1,4 +1,4 @@
-package ec.epn.huertos.juego;
+package ec.epn.huertos.institucional;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
-import java.util.UUID;
 
 /** Revisión de un hito sometida al MSP con los respaldos que incluye (RV2-17.3). */
 @Entity

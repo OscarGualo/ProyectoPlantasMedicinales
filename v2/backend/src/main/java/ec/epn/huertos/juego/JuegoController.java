@@ -2,14 +2,12 @@ package ec.epn.huertos.juego;
 
 import ec.epn.huertos.juego.JuegoDtos.CampanaPublica;
 import ec.epn.huertos.juego.JuegoDtos.DecisionContribucionSolicitud;
-import ec.epn.huertos.juego.JuegoDtos.ExpedienteVista;
 import ec.epn.huertos.juego.JuegoDtos.NuevoRespaldo;
 import ec.epn.huertos.juego.JuegoDtos.ProgresoVista;
 import ec.epn.huertos.juego.JuegoDtos.RankingVista;
 import ec.epn.huertos.juego.JuegoDtos.Respuesta;
 import ec.epn.huertos.juego.JuegoDtos.ResultadoConfirmacion;
 import ec.epn.huertos.juego.JuegoDtos.Retroalimentacion;
-import ec.epn.huertos.juego.JuegoDtos.SolicitudDecisionHito;
 import ec.epn.huertos.juego.JuegoDtos.SolicitudHuerto;
 import ec.epn.huertos.juego.JuegoDtos.TableroVista;
 import ec.epn.huertos.comun.ErrorNegocio;
@@ -23,9 +21,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
-/** API de M10 (diseño detallado, Figura 24): campaña, misiones, tablero, progreso, ranking y hitos del MSP. */
+/**
+ * API de M10 (diseño detallado, Figura 24 y Parte IV §6.2): campaña, misiones, contribuciones, tablero, progreso y
+ * ranking. La bandeja y las decisiones del MSP sobre los hitos son de M4 ({@code RevisionInstitucionalController}).
+ * Además del diseño: formar el respaldo de un hito y la decisión y el talento de una contribución, que la Figura 24
+ * no enumera y que piden HU-035, HU-086 y HU-069.
+ */
 @RestController
 @RequiredArgsConstructor
 public class JuegoController {
@@ -61,16 +62,17 @@ public class JuegoController {
         return misiones.responder(id, r);
     }
 
-    @PostMapping("/api/misiones/{id}/contribucion")
-    public ProgresoVista contribuir(@PathVariable Long id, @RequestBody SolicitudHuerto s) {
-        return misiones.contribuir(id, s == null ? null : s.huertoId());
+    /** HU-065: la persona pide al líder que confirme su aporte al hito (la contribución queda pendiente). */
+    @PostMapping("/api/hitos/{id}/contribuciones")
+    public ResponseEntity<ProgresoVista> contribuir(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(misiones.contribuir(id));
     }
 
     // ---------------------------------------------------------------- líder
 
     @GetMapping("/api/huertos/{id}/tablero")
-    public TableroVista tablero(@PathVariable Long id) {
-        return puntaje.tablero(id);
+    public TableroVista tablero(@PathVariable Long id, @RequestParam(required = false) Long campanaId) {
+        return puntaje.tableroPrivado(id, campanaId);
     }
 
     @PostMapping("/api/huertos/{id}/hitos")
@@ -80,7 +82,7 @@ public class JuegoController {
 
     @PostMapping("/api/hitos/{id}/respaldos/{respaldoId}/confirmacion")
     public ResponseEntity<ResultadoConfirmacion> confirmar(@PathVariable Long id, @PathVariable Long respaldoId) {
-        ResultadoConfirmacion r = puntaje.confirmar(id, respaldoId);
+        ResultadoConfirmacion r = puntaje.confirmarRespaldo(id, respaldoId);
         return ResponseEntity.status(r.creada() ? HttpStatus.CREATED : HttpStatus.OK).body(r);
     }
 
@@ -94,24 +96,12 @@ public class JuegoController {
         } else {
             throw ErrorNegocio.campoObligatorio("Decisión", "estado");
         }
-        return puntaje.tablero(progreso.huertoDeContribucion(id));
+        return puntaje.tableroPrivado(progreso.huertoDeContribucion(id), null);
     }
 
     @PostMapping("/api/contribuciones/{id}/talento")
     public TableroVista reconocerTalento(@PathVariable Long id) {
         progreso.reconocerTalento(id);
-        return puntaje.tablero(progreso.huertoDeContribucion(id));
-    }
-
-    // ---------------------------------------------------------------- MSP
-
-    @GetMapping("/api/msp/hitos")
-    public List<ExpedienteVista> bandeja() {
-        return puntaje.bandeja();
-    }
-
-    @PostMapping("/api/msp/hitos/expedientes/{id}/decision")
-    public ExpedienteVista decidir(@PathVariable Long id, @RequestBody SolicitudDecisionHito s) {
-        return puntaje.decidir(id, s);
+        return puntaje.tableroPrivado(progreso.huertoDeContribucion(id), null);
     }
 }

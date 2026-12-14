@@ -12,7 +12,8 @@ import java.util.Optional;
 
 public interface ContribucionRepositorio extends JpaRepository<Contribucion, Long> {
 
-    Optional<Contribucion> findByProgresoMisionIdAndHitoId(Long progreso, Long hito);
+    /** Solicitudes de la persona para el hito: una nueva es posible tras un rechazo o un retiro. */
+    List<Contribucion> findByProgresoMisionIdAndHitoIdOrderByIdAsc(Long progreso, Long hito);
 
     List<Contribucion> findByProgresoMisionIdIn(Collection<Long> progresos);
 

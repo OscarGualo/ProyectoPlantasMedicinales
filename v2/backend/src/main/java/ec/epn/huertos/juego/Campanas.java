@@ -6,18 +6,20 @@ import ec.epn.huertos.juego.JuegoDtos.CampanaVista;
 import ec.epn.huertos.juego.JuegoDtos.MisionVista;
 import ec.epn.huertos.juego.JuegoDtos.PreguntaVista;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
-/** Campaña vigente y vistas de campaña y misiones compartidas por los servicios de M10. */
+/**
+ * Campaña vigente, criterios de las misiones y vistas de campaña y misión compartidas por los servicios de M10. La
+ * lección de una misión se identifica por su versión (Figura 25): su contenido lo sirve Aprender (M5).
+ */
 @Component
 @RequiredArgsConstructor
 class Campanas {
@@ -27,8 +29,7 @@ class Campanas {
 
     private final CampanaRepositorio campanas;
     private final MisionCampanaRepositorio misiones;
-    private final ServicioProgreso progreso;
-    private final JdbcClient jdbc;
+    private final JsonMapper json;
     private final Clock reloj;
 
     /** Campaña que incluye el instante actual; si ninguna, la más reciente (consulta de resultados). */
@@ -44,9 +45,13 @@ class Campanas {
         return id == null ? vigente() : campanas.findById(id).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
     }
 
+    Criterios criterios(MisionCampana m) {
+        return json.readValue(m.getCriterios(), Criterios.class);
+    }
+
     List<MisionCampana> misiones(Campana c) {
         return misiones.findByCampanaIdOrderByIdAsc(c.getId()).stream()
-                .sorted(Comparator.comparingInt(m -> progreso.criterios(m).orden())).toList();
+                .sorted(Comparator.comparingInt(m -> criterios(m).orden())).toList();
     }
 
     CampanaVista vista(Campana c) {
@@ -56,14 +61,13 @@ class Campanas {
     }
 
     MisionVista vista(MisionCampana m) {
-        Criterios cr = progreso.criterios(m);
-        Map<String, Object> leccion = jdbc.sql("""
-                        SELECT l.codigo, lv.titulo FROM leccion_version lv JOIN leccion l ON l.id = lv.leccion_id
-                         WHERE lv.id = :id""").param("id", m.getLeccionVersionId())
-                .query().singleRow();
+        Criterios cr = criterios(m);
         return new MisionVista(m.getId(), m.getCodigo(), m.getNombre(), cr.orden(), cr.etapa(), cr.proposito(),
-                cr.requisitos(), (String) leccion.get("codigo"), (String) leccion.get("titulo"), m.getPuntosHuerto(),
-                m.getPuntosPersonales(), cr.talento().nombre(),
-                new PreguntaVista(cr.pregunta().enunciado(), cr.pregunta().opciones()));
+                cr.requisitos(), m.getLeccionVersionId(), m.getPuntosHuerto(), m.getPuntosPersonales(),
+                cr.talento().nombre(), new PreguntaVista(cr.pregunta().enunciado(), cr.pregunta().opciones()));
+    }
+
+    static String regla(Campana c) {
+        return c.getCodigo() + " · regla " + c.getReglaVersion();
     }
 }

@@ -6,6 +6,7 @@ import type { Cultivo, FichaPublica, Planta } from '../api/tipos'
 import { AvisoError, Esqueleto, Vacio } from '../componentes/Estado'
 import { SelloEstado, SenalClasificacion } from '../componentes/Senal'
 import { laminaDe } from '../datos/laminas'
+import { dato, Procedencia } from '../componentes/Procedencia'
 
 /** HU-011: la ficha pública como la etiqueta del huerto, con sus plantas y cultivos, sin datos privados. */
 export function FichaHuerto() {
@@ -207,11 +208,11 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
           <dl className="campos">
             <div>
               <dt>Familia</dt>
-              <dd>{planta.familia ?? 'No consta en la ficha incorporada'}</dd>
+              <dd>{dato(planta.familia)}</dd>
             </div>
             <div>
               <dt>Ciclo</dt>
-              <dd>{planta.ciclo === 'CORTO' ? 'Corto' : planta.ciclo === 'LARGO' ? 'Largo' : 'Sin indicar'}</dd>
+              <dd>{planta.ciclo === 'CORTO' ? 'Corto' : planta.ciclo === 'LARGO' ? 'Largo' : dato(null)}</dd>
             </div>
             {planta.otrosNombres && (
               <div className="ancho-completo">
@@ -219,18 +220,28 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
                 <dd>{planta.otrosNombres}</dd>
               </div>
             )}
-            {planta.altitud && <div><dt>Altitud</dt><dd>{planta.altitud}</dd></div>}
-            {planta.distribucion && <div><dt>Distribución</dt><dd>{planta.distribucion}</dd></div>}
+            <div><dt>Altitud</dt><dd>{dato(planta.altitud)}</dd></div>
+            <div><dt>Distribución</dt><dd>{dato(planta.distribucion)}</dd></div>
             {planta.usos && (
               <div className="ancho-completo">
                 <dt>Información de la fuente MSP</dt>
                 <dd>{planta.usos}</dd>
               </div>
             )}
+            {planta.advertencias && (
+              <div className="ancho-completo">
+                <dt>Advertencias de la fuente</dt>
+                <dd>{planta.advertencias}</dd>
+              </div>
+            )}
           </dl>
           {planta.descripcion && <p style={{ margin: 0 }}>{planta.descripcion}</p>}
-          <p className="fuente">Fuente: {planta.fuente}</p>
-          {planta.institucional && <a href="/fuentes/msp-lineamientos-2017.pdf" target="_blank" rel="noopener noreferrer">Consultar fuente institucional MSP</a>}
+          {planta.procedencia ? (
+            <Procedencia fuente={planta.procedencia.fuente} referencia={planta.procedencia.referenciaContenido}
+              version={planta.procedencia.versionReferencia} />
+          ) : (
+            <p className="fuente">Fuente: {planta.fuente}</p>
+          )}
         </div>
       </article>
     </li>

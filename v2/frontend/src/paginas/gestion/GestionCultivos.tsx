@@ -24,14 +24,20 @@ export function GestionCultivos() {
   const [datos, setDatos] = useState<Datos | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // Una respuesta que llega después de que la carga se reemplazó (doble efecto de StrictMode, cambio de huerto)
+  // se descarta: si no, podría sobrescribir un cambio de estado ya guardado.
   const cargar = useCallback(() => {
+    let vigente = true
     Promise.all([
       api.get<Cultivo[]>(`/api/huertos/${huertoId}/cultivos`),
       api.get<Planta[]>(`/api/huertos/${huertoId}/plantas`),
       api.get<Zona[]>(`/api/huertos/${huertoId}/zonas`),
     ])
-      .then(([cultivos, plantas, zonas]) => setDatos({ cultivos, plantas: plantas.filter(p => p.institucional), zonas }))
-      .catch((e) => setError(mensajeDe(e)))
+      .then(([cultivos, plantas, zonas]) => {
+        if (vigente) setDatos({ cultivos, plantas: plantas.filter(p => p.institucional), zonas })
+      })
+      .catch((e) => { if (vigente) setError(mensajeDe(e)) })
+    return () => { vigente = false }
   }, [huertoId])
 
   useEffect(cargar, [cargar])

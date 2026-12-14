@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, PencilSimple, Plus, Tray, UserMinus, UsersThree, X } from '@phosphor-icons/react'
+import { Check, FloppyDisk, IdentificationBadge, PencilSimple, Plus, Tray, UserMinus, UsersThree, X } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
-import type { IntegranteVista, SolicitudVista } from '../../api/tipos'
+import type { FichaComunidad, IntegranteVista, SolicitudVista } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useDatosHuertoGestionado } from './Gestion'
@@ -43,6 +43,7 @@ export function GestionComunidad() {
 
   return (
     <>
+      <DatosComunidad comunidadId={comunidadId} />
       <section className="seccion" aria-labelledby="titulo-solicitudes">
         <h2 id="titulo-solicitudes" className="titulo-seccion">
           <Tray size={24} aria-hidden="true" />
@@ -299,5 +300,62 @@ function FilaIntegrante({ integrante, alCambiar }: { integrante: IntegranteVista
         </>
       )}
     </li>
+  )
+}
+
+/** HU-083: nombre, descripción y contacto de la comunidad. El contacto es privado: no aparece en la consulta pública. */
+function DatosComunidad({ comunidadId }: { comunidadId: number }) {
+  const [v, setV] = useState<{ nombre: string; descripcion: string; contactoResponsable: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const formulario = useRef<HTMLFormElement>(null)
+  const envio = useEnvio(formulario)
+
+  useEffect(() => {
+    api.get<FichaComunidad>(`/api/comunidades/${comunidadId}`)
+      .then((c) => setV({ nombre: c.nombre, descripcion: c.descripcion ?? '', contactoResponsable: c.contactoResponsable ?? '' }))
+      .catch((e) => setError(mensajeDe(e)))
+  }, [comunidadId])
+
+  if (error) return <AvisoError>{error}</AvisoError>
+  if (!v) return <Cargando lineas={2} />
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault()
+    await envio.enviar(() => api.put<FichaComunidad>(`/api/comunidades/${comunidadId}`, {
+      nombre: v!.nombre,
+      descripcion: v!.descripcion.trim() || null,
+      contactoResponsable: v!.contactoResponsable.trim() || null,
+    }), 'Datos de la comunidad guardados.')
+  }
+
+  return (
+    <form ref={formulario} className="formulario seccion" onSubmit={guardar} noValidate aria-labelledby="titulo-datos-comunidad">
+      <h2 id="titulo-datos-comunidad" className="titulo-seccion">
+        <IdentificationBadge size={24} aria-hidden="true" />
+        Datos de la comunidad
+      </h2>
+      <AvisoError>{envio.errorGeneral}</AvisoError>
+      <div className="rejilla">
+        <Campo etiqueta="Nombre" obligatorio error={envio.errorDe('nombre')}>
+          {(p) => <input {...p} data-campo="nombre" className="control" maxLength={150} value={v.nombre}
+            onChange={(e) => setV({ ...v, nombre: e.target.value })} />}
+        </Campo>
+        <Campo etiqueta="Contacto del responsable" error={envio.errorDe('contactoResponsable')}
+          ayuda="Privado: solo lo ven quienes gestionan la comunidad.">
+          {(p) => <input {...p} data-campo="contactoResponsable" className="control" maxLength={200} value={v.contactoResponsable}
+            onChange={(e) => setV({ ...v, contactoResponsable: e.target.value })} />}
+        </Campo>
+        <Campo etiqueta="Descripción" className="ancho-completo" error={envio.errorDe('descripcion')}>
+          {(p) => <textarea {...p} data-campo="descripcion" className="control" rows={3} maxLength={2000} value={v.descripcion}
+            onChange={(e) => setV({ ...v, descripcion: e.target.value })} />}
+        </Campo>
+      </div>
+      <AvisoExito>{envio.exito}</AvisoExito>
+      <div>
+        <BotonEnviar enviando={envio.enviando} icono={<FloppyDisk size={20} aria-hidden="true" />}>
+          Guardar datos de la comunidad
+        </BotonEnviar>
+      </div>
+    </form>
   )
 }

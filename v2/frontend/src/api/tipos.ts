@@ -283,21 +283,75 @@ export interface Planta {
   ciclo: 'CORTO' | 'LARGO' | null
   clasificacion: Clasificacion | null
   usos: string | null
+  advertencias: string | null
   fotoUrl: string | null
   catalogoCodigo: string | null
   institucional: boolean
+  /** Versión y fuente de la ficha vinculada; nula en un registro heredado sin procedencia. */
+  procedencia: {
+    fichaVersionId: number
+    version: number
+    versionReferencia: string
+    fuente: FuenteVista | null
+    referenciaContenido: string | null
+    versionVigente: number
+    fichaActiva: boolean
+  } | null
 }
 
+/** Referencia institucional o bibliográfica (RV2-06). */
+export interface FuenteVista {
+  id: number
+  titulo: string
+  institucion: string | null
+  anio: number | null
+  localizador: string | null
+  url: string | null
+}
+
+/** Ficha del catálogo con su versión vigente y procedencia (GET /api/publico/catalogo-plantas, /api/msp/fichas). */
 export interface FichaMsp {
   codigo: string
+  activo: boolean
+  versionId: number
+  version: number
+  versionReferencia: string
+  creadaEn: string
   nombreComun: string
   nombreCientifico: string | null
   familia: string | null
-  fuente: string
-  descripcion: string | null
+  otrosNombres: string | null
+  altitud: string | null
+  distribucion: string | null
+  ciclo: 'CORTO' | 'LARGO' | null
   clasificacion: Clasificacion | null
+  descripcion: string | null
   usos: string | null
-  version: string
+  advertencias: string | null
+  dosificacionEtiqueta: string | null
+  referenciaContenido: string | null
+  fuente: FuenteVista | null
+  /** Solo en la vista del MSP. */
+  plantasVinculadas: number | null
+}
+
+export interface LeccionVista {
+  codigo: string
+  titulo: string
+  contenido: string
+  version: number
+  fuentes: FuenteVista[]
+}
+
+export interface FuenteUso extends FuenteVista {
+  usos: string[]
+}
+
+export interface FichaComunidad {
+  id: number
+  nombre: string
+  descripcion: string | null
+  contactoResponsable: string | null
 }
 
 export type EstadoCultivo = 'SEMBRADO' | 'EN_CRECIMIENTO' | 'COSECHADO' | 'PERDIDO'

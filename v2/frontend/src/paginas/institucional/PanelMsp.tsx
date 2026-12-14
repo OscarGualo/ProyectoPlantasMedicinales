@@ -3,6 +3,8 @@ import { ArrowRight, ClipboardText, ProhibitInset, SealCheck, UserCheck } from '
 import { Link } from 'react-router'
 import { api, mensajeDe } from '../../api/cliente'
 import type { AsignacionVista, ExpedienteResumen, HuertoTerritorio, PanelLiderazgos } from '../../api/tipos'
+import { tieneFacultad } from '../../api/tipos'
+import { useSesion } from '../../sesion/ContextoSesion'
 import { ETIQUETA_EXPEDIENTE } from './etiquetas'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
@@ -13,6 +15,7 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 
 
 /** Panel del representante del MSP: liderazgos de los huertos de su territorio (HU-022, HU-089). */
 export function PanelMsp() {
+  const { sesion } = useSesion()
   const [panel, setPanel] = useState<PanelLiderazgos | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -37,6 +40,9 @@ export function PanelMsp() {
             <h1>Panel MSP</h1>
             <p>Revisa las fichas de los huertos de tu territorio y registra la autorización de sus líderes.</p>
           </div>
+          {tieneFacultad(sesion, 'CATALOGO_MSP') && (
+            <Link className="boton boton-tenue boton-pequeno" to="/msp/catalogo">Catálogo de plantas</Link>
+          )}
         </div>
       </header>
 

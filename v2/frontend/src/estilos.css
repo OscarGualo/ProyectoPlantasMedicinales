@@ -2531,8 +2531,14 @@ textarea.control {
 .parte-campos {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: var(--e-2);
+}
+
+@media (min-width: 960px) {
+  .parte-campos {
+    grid-template-columns: 88px minmax(150px, 2fr) minmax(130px, 1.3fr) repeat(4, minmax(72px, 1fr));
+  }
 }
 
 .parte-campos label {
@@ -2540,10 +2546,6 @@ textarea.control {
   gap: 2px;
   font-size: var(--t-nota);
   font-weight: 700;
-}
-
-.parte-nombre {
-  grid-column: span 2;
 }
 
 .parte-campos input[readonly] {
@@ -2616,4 +2618,13 @@ textarea.control {
   margin: 0;
   font-weight: 700;
   color: var(--sobre-bolsa-suave);
+}
+
+/* Sobre el campo verde de la cabecera, el sello se lee en claro: su texto nombra el estado. */
+.cabeza-gestion .sello {
+  color: var(--sobre-bolsa);
+}
+
+.campos-expediente + h3 {
+  margin-top: var(--e-5);
 }

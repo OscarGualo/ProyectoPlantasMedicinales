@@ -31,7 +31,7 @@ export function ExpedienteMsp() {
   if (error) {
     return (
       <>
-        <Volver />
+        <Volver enBolsa={false} />
         <AvisoError>{error}</AvisoError>
       </>
     )
@@ -43,8 +43,8 @@ export function ExpedienteMsp() {
 
   return (
     <>
-      <Volver />
       <header className="cabeza-gestion">
+        <Volver enBolsa />
         <div className="fila">
           <div>
             <h1>{resumen.huerto ?? `Huerto ${resumen.huertoId}`}</h1>
@@ -166,9 +166,10 @@ export function ExpedienteMsp() {
   )
 }
 
-function Volver() {
+/** Sobre el campo verde usa el estilo claro de la bolsa; fuera de él, el de un enlace de acción. */
+function Volver({ enBolsa }: { enBolsa: boolean }) {
   return (
-    <Link className="volver" to="/msp">
+    <Link className={enBolsa ? 'volver' : 'enlace-accion'} to="/msp">
       <ArrowLeft size={18} aria-hidden="true" />
       Volver al panel MSP
     </Link>

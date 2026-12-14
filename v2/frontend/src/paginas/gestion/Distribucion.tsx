@@ -218,7 +218,7 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
                   </label>
                 ))}
               </div>
-              <button type="button" className="boton boton-tenue boton-pequeno"
+              <button type="button" className="boton boton-secundario boton-pequeno"
                 onClick={() => setPartes(partes.filter((x) => x.clave !== p.clave))}
                 aria-label={`Retirar la parte ${p.codigo || 'sin código'}`}>
                 <Trash size={18} aria-hidden="true" />
@@ -267,7 +267,10 @@ function VistaCroquis({ partes }: { partes: ParteEditable[] }) {
         {validas.map((p) => (
           <g key={p.clave} className={`croquis-${p.tipo.toLowerCase()}`}>
             <rect x={p.nx - p.na / 2} y={p.ny - p.nl / 2} width={p.na} height={p.nl} />
-            <text x={p.nx} y={p.ny} fontSize={letra} textAnchor="middle" dominantBaseline="central">{p.codigo}</text>
+            {/* Las partes delgadas (cercas) no llevan rótulo: no cabe y la lista las nombra. */}
+            {Math.min(p.na, p.nl) >= letra * 1.4 && (
+              <text x={p.nx} y={p.ny} fontSize={letra} textAnchor="middle" dominantBaseline="central">{p.codigo}</text>
+            )}
           </g>
         ))}
       </svg>

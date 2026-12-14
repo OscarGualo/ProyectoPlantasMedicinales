@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ClipboardText, ClockCounterClockwise, FilmStrip, Globe, PencilSimple, UploadSimple } from '@phosphor-icons/react'
+import { ArrowLeft, ClipboardText, ClockCounterClockwise, FilmStrip, Globe, PencilSimple, Tag, UploadSimple } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
 import type { Actividad, Checklist, CondicionHecho, HistorialActividad, ResultadoControl } from '../../api/tipos'
@@ -16,6 +16,7 @@ const ETIQUETA_DATO: Record<string, string> = {
   ritualGratitud: 'Ritual de gratitud', sinHumedad: 'Sin humedad', procedimiento: 'Procedimiento', lugar: 'Lugar',
   inicio: 'Inicio del secado', fin: 'Fin del secado', sombra: 'A la sombra', techo: 'Bajo techo',
   ventilacion: 'Ventilación', peso: 'Peso', unidad: 'Unidad', referenciaLote: 'Referencia del lote', ubicacion: 'Ubicación',
+  caducidad: 'Caducidad',
 }
 const RESULTADO: Record<string, string> = {
   CONFORME: 'Conforme', NO_CONFORME: 'No conforme', PENDIENTE: 'Pendiente', NO_APLICA: 'No aplica', DECLARADA: 'Declarada',
@@ -79,6 +80,13 @@ export function ActividadDetalle() {
               </dl>
             )}
             {a.descripcion && <p>{a.descripcion}</p>}
+            {a.loteId && (
+              <p>
+                <Link className="boton boton-secundario boton-pequeno" to={`/gestion/lotes/${a.loteId}/etiqueta`}>
+                  <Tag size={18} aria-hidden="true" /> Ver el lote y su etiqueta
+                </Link>
+              </p>
+            )}
             {a.vinculos.length > 0 && (
               <p className="secundario">
                 Vinculada a: {a.vinculos.map((x, i) => (

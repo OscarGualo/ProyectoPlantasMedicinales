@@ -2946,3 +2946,202 @@ textarea.control {
   font-size: var(--t-nota);
   font-weight: 800;
 }
+
+/* ---------- F6 · Bodega, lotes y etiqueta ---------- */
+.subformulario {
+  margin-top: var(--e-6);
+  padding-top: var(--e-5);
+  border-top: 2px solid var(--banda-fuerte);
+}
+
+.subformulario h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0 0 var(--e-3);
+}
+
+.fila-recurso,
+.fila-lote {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.fila-recurso-cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-4);
+}
+
+.fila-recurso-cabeza .principal {
+  display: grid;
+  gap: 2px;
+}
+
+.fila-recurso-cabeza .secundario svg {
+  vertical-align: -2px;
+}
+
+.existencias {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.existencias-cifra {
+  font-size: var(--t-entrada);
+  font-stretch: var(--ancho-titulo);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.movimiento-bodega {
+  padding: var(--e-4);
+  background: var(--papel);
+}
+
+.movimiento-bodega .opciones-control legend,
+.grupo-casillas legend {
+  font-weight: 700;
+  margin-bottom: var(--e-2);
+}
+
+.grupo-casillas {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-2);
+  align-content: start;
+}
+
+.historial-movimientos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.historial-movimientos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  background: var(--papel);
+}
+
+.historial-movimientos strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.sello-mov-entrada,
+.sello-caducidad-vigente,
+.sello-finalidad-conservacion {
+  color: var(--exito);
+}
+
+.sello-mov-salida,
+.sello-caducidad-vencida {
+  color: var(--sello-caliente);
+}
+
+.sello-finalidad-bodega,
+.sello-finalidad-secado {
+  color: var(--sello-neutro);
+}
+
+.ubicar {
+  display: inline-grid;
+  gap: var(--e-1);
+}
+
+.control-pequeno {
+  min-height: 40px;
+  padding: 6px var(--e-3);
+  width: auto;
+}
+
+.caducidad {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.espacios-bodega {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--e-3);
+}
+
+.tarjeta-espacio {
+  display: grid;
+  gap: var(--e-2);
+  align-content: start;
+  padding: var(--e-4);
+  background: var(--banda);
+}
+
+.tarjeta-espacio p {
+  margin: 0;
+}
+
+.condiciones-espacio {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-1);
+}
+
+.condiciones-espacio li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+}
+
+.condiciones-espacio svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.condiciones-espacio .no-declarada {
+  color: var(--tinta-suave);
+}
+
+.etiqueta-lote {
+  max-width: 560px;
+  margin-top: var(--e-4);
+}
+
+.etiqueta-lote .etiqueta-cabeza p {
+  margin: 0;
+}
+
+.etiqueta-pie {
+  padding: var(--e-4) var(--e-5) var(--e-5);
+  font-size: var(--t-nota);
+  color: var(--tinta-suave);
+}
+
+@media print {
+  .no-imprimir,
+  .barra,
+  .cabeza-gestion,
+  .nav-inferior,
+  .pie,
+  .saltar {
+    display: none !important;
+  }
+
+  .etiqueta-lote {
+    margin: 0;
+  }
+}

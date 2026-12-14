@@ -598,6 +598,7 @@ export interface Actividad {
   fotoPublica: boolean
   clipId: number | null
   clipUrl: string | null
+  loteId: number | null
   listaVersionId: number | null
   condicionLunar: CondicionHecho
   condiciones: CondicionHecho[]
@@ -692,4 +693,89 @@ export interface AvisoLabor {
   huertoId: number
   huerto: string
   cuando: 'HOY' | 'MANANA'
+}
+
+/** Bodega (F6; HU-033, HU-060 a HU-063, HU-081). */
+export type Finalidad = 'BODEGA' | 'SECADO' | 'CONSERVACION'
+export type CategoriaRecurso = 'HERRAMIENTA' | 'IMPLEMENTO' | 'SEMILLA' | 'ESTACA' | 'ESQUEJE' | 'PLANTULA' | 'ABONO' | 'LOTE_EMPACADO'
+
+export interface RecursoBodega {
+  id: number
+  nombre: string
+  categoria: CategoriaRecurso
+  categoriaEtiqueta: string
+  unidad: string
+  espacioId: number | null
+  espacio: string | null
+  existencias: number
+  loteId: number | null
+  registradoEn: string
+}
+
+export interface EspacioBodega {
+  id: number
+  codigo: string
+  nombre: string
+  finalidad: Finalidad
+  finalidadEtiqueta: string
+  ubicacion: string
+  condiciones: { clave: string; enunciado: string; declarada: boolean }[]
+  categorias: CategoriaRecurso[]
+  recursos: RecursoBodega[]
+}
+
+export interface MovimientoBodega {
+  id: number
+  recursoId: number
+  tipo: 'ENTRADA' | 'SALIDA'
+  cantidad: number
+  unidad: string
+  motivo: string
+  autor: string
+  confirmadoEn: string
+}
+
+export interface OrigenLote {
+  cosechaActividadId: number
+  cosechaFecha: string
+  planta: string | null
+  parteCosechada: string | null
+  empaquetadoActividadId: number | null
+}
+
+export interface LoteBodega {
+  id: number
+  referencia: string
+  recursoId: number
+  espacioId: number | null
+  espacio: string | null
+  pesoInicial: number
+  unidad: string
+  existencias: number
+  empaquetadoFecha: string
+  caducidadFecha: string | null
+  estadoCaducidad: 'VIGENTE' | 'VENCIDA' | null
+  avisoCaducidad: string | null
+  origen: OrigenLote | null
+  fichaVersionId: number
+}
+
+export interface EtiquetaLote {
+  lote: LoteBodega
+  huerto: string | null
+  fichaCodigo: string
+  fichaVersion: number
+  fichaVersionReferencia: string
+  nombreComun: string
+  nombreCientifico: string | null
+  familia: string | null
+  usos: string | null
+  advertencias: string | null
+  dosificacionEtiqueta: string | null
+  fuente: string | null
+  fuenteInstitucion: string | null
+  fuenteAnio: number | null
+  fuenteUrl: string | null
+  fichaActiva: boolean
+  fichaActualizada: boolean
 }

@@ -11,6 +11,7 @@ import { BotonEnviar } from './BotonEnviar'
 
 const fechaLarga = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })
+const inicial = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 /** Día siguiente al de hoy en la zona del huerto, como mínimo del selector de fecha. */
 function manana(zona: string): string {
@@ -156,7 +157,7 @@ function FilaLabor({ labor: l, minimo, alGuardar }: { labor: LaborPlanificada; m
   return (
     <li className="fila-labor">
       <div className="fila-labor-cabecera">
-        <span className="fecha-labor">{fechaLarga(l.fechaPrevista)}</span>
+        <span className="fecha-labor">{inicial(fechaLarga(l.fechaPrevista))}</span>
         <span className="sello sello-planificada">Planificada</span>
       </div>
       <strong>{l.labor}</strong>
@@ -174,7 +175,7 @@ function FilaLabor({ labor: l, minimo, alGuardar }: { labor: LaborPlanificada; m
           </Campo>
           <div className="ancho-completo acciones-fila">
             <BotonEnviar enviando={envio.enviando}>Guardar fecha</BotonEnviar>
-            <button type="button" className="boton boton-tenue" onClick={() => setEditando(false)}>Cancelar</button>
+            <button type="button" className="boton boton-secundario" onClick={() => setEditando(false)}>Cancelar</button>
           </div>
         </form>
       ) : (
@@ -182,7 +183,7 @@ function FilaLabor({ labor: l, minimo, alGuardar }: { labor: LaborPlanificada; m
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setEditando(true)}>
             <PencilSimple size={18} aria-hidden="true" /> Reprogramar
           </button>
-          <Link className="boton boton-tenue boton-pequeno" to="/gestion/bitacora">
+          <Link className="boton boton-secundario boton-pequeno" to="/gestion/bitacora">
             <Notebook size={18} aria-hidden="true" /> Registrar como hecho
           </Link>
           <AvisoExito>{envio.exito}</AvisoExito>

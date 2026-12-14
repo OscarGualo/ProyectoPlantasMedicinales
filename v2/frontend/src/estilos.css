@@ -2651,7 +2651,7 @@ textarea.control {
 
 .lecciones {
   list-style: none;
-  margin: 0 0 var(--e-5);
+  margin: var(--e-5) 0;
   padding: 0;
   display: grid;
   gap: var(--e-5);
@@ -2722,4 +2722,8 @@ textarea.control {
 .lista-fuentes > li,
 .leccion {
   padding: var(--e-5);
+}
+
+.leccion > h2.etiqueta-nombre {
+  margin-top: 0;
 }

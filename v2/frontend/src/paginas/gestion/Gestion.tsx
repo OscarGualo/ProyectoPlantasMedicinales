@@ -6,6 +6,7 @@ import { Link, NavLink, Outlet, useOutletContext } from 'react-router'
 import { Eye, Flower, House, Plant, UsersThree } from '@phosphor-icons/react'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { Vacio } from '../../componentes/Estado'
+import { ESTADOS_FICHA } from './ficha'
 
 interface ContextoGestion {
   huertoId: number
@@ -59,10 +60,10 @@ export function Gestion() {
       <header className="cabeza-gestion">
         <div className="fila">
           <div>
-            <h1>{huerto.nombre ?? 'Mi huerto'}</h1>
+            <h1>{datos.nombre ?? huerto.nombre ?? 'Mi huerto'}</h1>
             <p>
-              {datos.comunidad} · {datos.publicado ? 'Publicado en el mapa' : 'Borrador fuera del mapa público'}. La
-              consulta pública depende de su publicación.
+              {datos.comunidad} · Revisión {datos.revision}: {ESTADOS_FICHA[datos.estado].toLowerCase()}
+              {datos.publicado ? ', visible en el mapa.' : ', fuera del mapa público.'}
             </p>
           </div>
           {sesion.huertos.length > 1 && (

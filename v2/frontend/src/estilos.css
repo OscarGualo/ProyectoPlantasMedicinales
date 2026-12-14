@@ -2278,3 +2278,342 @@ textarea.control {
   font-weight: 700;
   color: var(--enlace);
 }
+
+/* ---------------------------------------------------------------- F2 · ficha versionada, expediente y publicación */
+
+.con-icono {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+}
+
+.cabecera-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+/* Estado de la ficha: el mismo sello de la etiqueta, con texto que nombra el estado (no solo color). */
+.sello-ficha-borrador,
+.sello-expediente-pendiente {
+  color: var(--sello-neutro);
+}
+
+.sello-ficha-en_revision {
+  color: var(--sello-ambar);
+}
+
+.sello-ficha-observado,
+.sello-expediente-observada,
+.sello-ficha-revocado,
+.sello-expediente-revocada {
+  color: var(--sello-caliente);
+}
+
+.sello-ficha-validado,
+.sello-expediente-validada {
+  color: var(--sello-fria);
+}
+
+.sello-ficha-publicado {
+  color: var(--exito);
+}
+
+.observacion-msp {
+  display: block;
+  border-left: 4px solid var(--sello-caliente);
+}
+
+.observacion-msp p {
+  margin: 0 0 var(--e-1);
+}
+
+.envio-revision {
+  margin-top: var(--e-4);
+  padding: var(--e-4);
+  background: var(--banda);
+}
+
+.envio-revision h3 {
+  margin: 0;
+}
+
+.lista-respaldos {
+  list-style: none;
+  margin: var(--e-2) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-2);
+}
+
+.lista-respaldos li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.lista-respaldos img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  background: var(--banda-fuerte);
+}
+
+.respaldo-finalidad {
+  flex: 1;
+}
+
+.respaldo-carga {
+  display: grid;
+  gap: var(--e-1);
+  font-weight: 700;
+}
+
+.historial-envios {
+  margin-top: var(--e-4);
+}
+
+.historial-envios summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--enlace);
+}
+
+.lista-envios {
+  list-style: none;
+  margin: var(--e-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lista-envios li {
+  padding: var(--e-3);
+  background: var(--banda);
+}
+
+.lista-envios li[aria-current='true'] {
+  box-shadow: inset 4px 0 0 var(--accion);
+}
+
+.envio-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-3);
+}
+
+.envio-motivo {
+  margin: var(--e-2) 0 0;
+}
+
+/* Configurador del croquis (HU-025) */
+.croquis {
+  margin: var(--e-4) 0;
+}
+
+.croquis svg {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  background: var(--papel);
+}
+
+.croquis-terreno {
+  fill: var(--banda);
+}
+
+.croquis rect {
+  stroke-width: 0.04;
+  vector-effect: non-scaling-stroke;
+}
+
+.croquis text {
+  font-family: var(--f);
+  font-weight: 700;
+  fill: var(--tinta);
+  pointer-events: none;
+}
+
+.croquis-cultivo rect,
+.croquis-muestra-cultivo {
+  fill: var(--exito-fondo);
+  background: var(--exito-fondo);
+  stroke: var(--sello-fria);
+}
+
+.croquis-camino rect,
+.croquis-muestra-camino {
+  fill: var(--papel);
+  background: var(--papel);
+  stroke: var(--tinta-suave);
+}
+
+.croquis-cerca rect,
+.croquis-muestra-cerca {
+  fill: var(--bolsa);
+  background: var(--bolsa);
+  stroke: var(--bolsa-profunda);
+}
+
+.croquis-bodega rect,
+.croquis-muestra-bodega {
+  fill: var(--tinta-suave);
+  background: var(--tinta-suave);
+  stroke: var(--tinta);
+}
+
+.croquis-cerca text,
+.croquis-bodega text {
+  fill: var(--sobre-bolsa);
+}
+
+.croquis figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  margin-top: var(--e-2);
+}
+
+.croquis figcaption > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.croquis-vacio {
+  padding: var(--e-4);
+  background: var(--banda);
+}
+
+.partes-croquis {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.partes-croquis legend {
+  font-weight: 700;
+  margin-bottom: var(--e-2);
+}
+
+.lista-partes {
+  list-style: none;
+  margin: 0 0 var(--e-3);
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.parte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  background: var(--banda);
+  border-left: 4px solid var(--tinta-suave);
+}
+
+.parte-cultivo {
+  border-left-color: var(--sello-fria);
+}
+
+.parte-cerca {
+  border-left-color: var(--bolsa);
+}
+
+.parte-campos {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: var(--e-2);
+}
+
+.parte-campos label {
+  display: grid;
+  gap: 2px;
+  font-size: var(--t-nota);
+  font-weight: 700;
+}
+
+.parte-nombre {
+  grid-column: span 2;
+}
+
+.parte-campos input[readonly] {
+  background: var(--banda-fuerte);
+  border-style: dashed;
+}
+
+/* Expediente del MSP */
+.campos-expediente {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.zonas-expediente {
+  margin: 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-1);
+}
+
+.tabla-diferencias {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-diferencias th,
+.tabla-diferencias td {
+  text-align: left;
+  padding: var(--e-2) var(--e-3);
+  border-bottom: 1px solid var(--banda-fuerte);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.tabla-diferencias thead th {
+  font-size: var(--t-nota);
+  color: var(--tinta-suave);
+}
+
+.respaldos-expediente {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--e-3);
+}
+
+.respaldos-expediente li {
+  display: grid;
+  gap: var(--e-1);
+}
+
+.respaldos-expediente img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--banda-fuerte);
+}
+
+.opciones-decision {
+  border: none;
+  margin: 0 0 var(--e-3);
+  padding: 0;
+  display: grid;
+  gap: var(--e-2);
+}
+
+.tipo-escena {
+  margin: 0;
+  font-weight: 700;
+  color: var(--sobre-bolsa-suave);
+}

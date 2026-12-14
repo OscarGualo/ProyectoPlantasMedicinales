@@ -337,6 +337,8 @@ export interface FichaMsp {
 
 export interface LeccionVista {
   codigo: string
+  /** Versión vigente: la que referencia una misión de la campaña. */
+  versionId: number
   titulo: string
   contenido: string
   version: number
@@ -806,8 +808,8 @@ export interface MisionVista {
   etapa: string
   proposito: string
   requisitos: string[]
-  leccionCodigo: string | null
-  leccionTitulo: string | null
+  /** Versión de la lección de Aprender que abre la misión. */
+  leccionVersionId: number
   puntosHuerto: number
   puntosPersonales: number
   talento: string
@@ -871,16 +873,21 @@ export interface MisionTablero {
   contribuciones: ContribucionVista[]
 }
 
+/** Causa de un ajuste (diseño, §4.13); las cuatro últimas son las causas públicas de RV2-17.6. */
+export type CausaAjuste =
+  | 'RESPALDO_CONFIRMADO' | 'RESPALDO_VERIFICADO' | 'EVIDENCIA_CORREGIDA' | 'RESPALDO_OBSERVADO_MSP'
+  | 'VERIFICACION_REVOCADA_MSP'
+
 /** Ajuste con el detalle privado (HU-087). */
 export interface AjusteVista {
   id: number
   mision: string
-  ambito: 'PRIVADO' | 'PUBLICO' | 'PERSONAL'
+  ambito: 'PRIVADO_HUERTO' | 'PUBLICO' | 'PERSONAL'
   persona: string | null
   antes: number
   despues: number
   variacion: number
-  causaPublica: string
+  causaPublica: CausaAjuste | null
   motivoPrivado: string | null
   actor: string | null
   registradoEn: string
@@ -913,7 +920,8 @@ export interface MisionProgreso {
   iniciada: boolean
   iniciadaEn: string | null
   actividadCompletada: boolean
-  hitoDisponible: boolean
+  /** Hito del huerto al que se pide la atribución (`POST /api/hitos/{id}/contribuciones`); nulo si aún no existe. */
+  hitoId: number | null
   contribucion: EstadoContribucion | null
   motivo: string | null
   acreditada: boolean
@@ -954,16 +962,16 @@ export interface ProgresoVista {
   historial: AjusteVista[]
 }
 
+/** Diseño, §4.13: `leccionId` es la versión de la lección de la misión. */
 export interface Retroalimentacion {
   correcta: boolean
   explicacion: string
-  referencia: string
-  actividadCompletada: boolean
+  leccionId: number
 }
 
 export interface AjustePublico {
   mision: string
-  causa: string
+  causa: CausaAjuste
   instante: string
   regla: string
   antes: number
@@ -971,10 +979,11 @@ export interface AjustePublico {
   variacion: number
 }
 
-export interface FilaHuertoRanking {
+/** Fila del ranking de huertos (diseño, Figura 17). */
+export interface FilaRanking {
   posicion: number
   huertoId: number
-  nombre: string
+  huerto: string
   comunidad: string
   puntos: number
   ajustes: AjustePublico[]
@@ -992,11 +1001,12 @@ export interface RankingVista {
   campana: CampanaVista
   criterio: string
   criterioComunidades: string
-  huertos: FilaHuertoRanking[]
+  huertos: FilaRanking[]
   comunidades: FilaComunidadRanking[]
 }
 
-export interface ReferenciaEvidenciaVista {
+/** Expediente de hito de M4 (`GET /api/msp/hitos`). */
+export interface ReferenciaRevisable {
   posicion: number
   finalidad: string
   actividadVersionId: number
@@ -1004,15 +1014,18 @@ export interface ReferenciaEvidenciaVista {
   resultado: string | null
 }
 
-export interface RespaldoEvaluadoVista {
+export interface RespaldoRevisable {
+  versionId: number
   respaldoId: number
-  version: number
+  numero: number
   condicion: CondicionRespaldo
   etapa: string
   fechaHecho: string
   versionHecho: number
-  referencias: ReferenciaEvidenciaVista[]
+  referencias: ReferenciaRevisable[]
 }
+
+export type TipoDecisionHito = 'VERIFICADA' | 'OBSERVADA' | 'REVOCADA'
 
 export interface ExpedienteHitoVista {
   id: number
@@ -1026,9 +1039,11 @@ export interface ExpedienteHitoVista {
   enviadoPor: string
   enviadoEn: string
   vigente: boolean
-  estado: 'PENDIENTE' | 'VERIFICADA' | 'OBSERVADA' | 'REVOCADA'
+  estado: 'PENDIENTE' | TipoDecisionHito
   motivo: string | null
   decididaPor: string | null
   decididaEn: string | null
-  respaldos: RespaldoEvaluadoVista[]
+  /** Última decisión: se devuelve como `decisionPreviaId` al decidir otra vez (MSG-34 si cambió). */
+  decisionVigenteId: number | null
+  respaldos: RespaldoRevisable[]
 }

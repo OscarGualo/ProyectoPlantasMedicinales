@@ -2,7 +2,8 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { ArrowDown, ArrowUp, ListNumbers, Trophy, UsersThree } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
-import type { AjustePublico, CampanaPublica, FilaHuertoRanking, RankingVista } from '../../api/tipos'
+import { etiquetaCausa, useLeccionesPorVersion } from '../../api/juego'
+import type { AjustePublico, CampanaPublica, FilaRanking, RankingVista } from '../../api/tipos'
 import { AvisoError, Esqueleto, Vacio } from '../../componentes/Estado'
 
 const dia = (iso: string) =>
@@ -20,6 +21,7 @@ export function Ranking() {
   const [ranking, setRanking] = useState<RankingVista | null>(null)
   const [campana, setCampana] = useState<CampanaPublica | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const lecciones = useLeccionesPorVersion()
 
   useEffect(() => {
     Promise.all([
@@ -98,19 +100,22 @@ export function Ranking() {
             <ListNumbers size={24} aria-hidden="true" /> Misiones de la campaña
           </h2>
           <ol className="misiones-campana">
-            {campana.misiones.map((m) => (
+            {campana.misiones.map((m) => {
+              const leccion = lecciones.get(m.leccionVersionId)
+              return (
               <li key={m.id}>
                 <span className="mision-orden" aria-hidden="true">{m.orden}</span>
                 <div>
                   <strong>{m.nombre}</strong>
                   <p className="secundario">{m.proposito}</p>
-                  {m.leccionCodigo && (
-                    <Link to={`/aprender#${m.leccionCodigo.toLowerCase()}`}>Lección: {m.leccionTitulo}</Link>
+                  {leccion && (
+                    <Link to={`/aprender#${leccion.codigo.toLowerCase()}`}>Lección: {leccion.titulo}</Link>
                   )}
                 </div>
                 <span className="ranking-puntos">{puntos(m.puntosHuerto)}</span>
               </li>
-            ))}
+              )
+            })}
           </ol>
         </section>
       )}
@@ -118,13 +123,13 @@ export function Ranking() {
   )
 }
 
-function FilaHuerto({ fila: h, orden }: { fila: FilaHuertoRanking; orden: number }) {
+function FilaHuerto({ fila: h, orden }: { fila: FilaRanking; orden: number }) {
   return (
     <li className="revelar" style={{ '--orden': orden } as CSSProperties}>
       <div className="ranking-fila">
         <span className="ranking-posicion" aria-label={`Posición ${h.posicion}`}>{h.posicion}</span>
         <div className="ranking-nombre">
-          <Link to={`/huertos/${h.huertoId}`}><strong>{h.nombre}</strong></Link>
+          <Link to={`/huertos/${h.huertoId}`}><strong>{h.huerto}</strong></Link>
           <span className="secundario">{h.comunidad}</span>
         </div>
         <span className="ranking-puntos">{puntos(h.puntos)}</span>
@@ -150,7 +155,7 @@ function FilaAjuste({ ajuste: a }: { ajuste: AjustePublico }) {
         {sube ? '+' : '−'}{Math.abs(a.variacion)}
       </span>
       <span>
-        <strong>{a.causa}</strong> · {a.mision}
+        <strong>{etiquetaCausa(a.causa)}</strong> · {a.mision}
         <span className="secundario"> · de {a.antes} a {a.despues} · {instante(a.instante)} · {a.regla}</span>
       </span>
     </li>

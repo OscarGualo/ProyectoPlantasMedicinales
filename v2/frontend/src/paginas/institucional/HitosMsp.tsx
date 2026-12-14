@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, Eye, ProhibitInset, SealCheck, Trophy } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
-import type { ExpedienteHitoVista } from '../../api/tipos'
+import type { ExpedienteHitoVista, TipoDecisionHito } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useEnvio } from '../gestion/useEnvio'
@@ -68,9 +68,9 @@ function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (
   const [accion, setAccion] = useState<'OBSERVADA' | 'REVOCADA' | null>(null)
   const [motivo, setMotivo] = useState('')
 
-  async function decidir(tipo: 'VERIFICADA' | 'OBSERVADA' | 'REVOCADA') {
-    const r = await envio.enviar(() => api.post<ExpedienteHitoVista>(`/api/msp/hitos/expedientes/${e.id}/decision`,
-      { tipo, motivo: tipo === 'VERIFICADA' ? null : motivo }),
+  async function decidir(tipo: TipoDecisionHito) {
+    const r = await envio.enviar(() => api.post<ExpedienteHitoVista>(`/api/msp/expedientes-hito/${e.id}/decisiones`,
+      { tipo, motivo: tipo === 'VERIFICADA' ? null : motivo, decisionPreviaId: e.decisionVigenteId }),
     tipo === 'VERIFICADA' ? 'Respaldo verificado.' : tipo === 'OBSERVADA' ? 'Observación registrada.' : 'Verificación revocada.')
     if (r) {
       setAccion(null)
@@ -93,8 +93,8 @@ function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (
         {e.motivo && <span className="secundario">Motivo: {e.motivo}</span>}
         {e.decididaPor && e.decididaEn && <span className="secundario">Decidido por {e.decididaPor}, {fecha(e.decididaEn)}</span>}
         {e.respaldos.map((r) => (
-          <details key={r.respaldoId} className="requisitos-mision">
-            <summary>Respaldo v{r.version}: hecho del {fechaHecho(r.fechaHecho)} (versión {r.versionHecho})</summary>
+          <details key={r.versionId} className="requisitos-mision">
+            <summary>Respaldo v{r.numero}: hecho del {fechaHecho(r.fechaHecho)} (versión {r.versionHecho})</summary>
             <ul>
               {r.referencias.map((ref) => (
                 <li key={ref.posicion}>

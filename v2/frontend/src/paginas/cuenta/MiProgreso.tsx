@@ -4,6 +4,7 @@ import {
   BookOpenText, CheckCircle, Flag, HandHeart, Medal, Play, Question, Sparkle, Trophy,
 } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
+import { etiquetaCausa, useLeccionesPorVersion } from '../../api/juego'
 import type { AjusteVista, MisionProgreso, ProgresoVista, Retroalimentacion } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando, Vacio } from '../../componentes/Estado'
 import { useEnvio } from '../gestion/useEnvio'
@@ -141,6 +142,7 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
   const caja = useRef<HTMLLIElement>(null)
   const envio = useEnvio(caja)
   const { mision } = m
+  const leccion = useLeccionesPorVersion().get(mision.leccionVersionId)
 
   async function iniciar() {
     const r = await envio.enviar(() => api.post<ProgresoVista>(`/api/misiones/${mision.id}/inicio`, { huertoId }),
@@ -149,7 +151,9 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
   }
 
   async function contribuir() {
-    const r = await envio.enviar(() => api.post<ProgresoVista>(`/api/misiones/${mision.id}/contribucion`, { huertoId }),
+    if (m.hitoId === null) return
+    const hito = m.hitoId
+    const r = await envio.enviar(() => api.post<ProgresoVista>(`/api/hitos/${hito}/contribuciones`),
       'Solicitud enviada al líder.')
     if (r) alCambiar(r)
   }
@@ -189,21 +193,21 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
       )}
       {m.iniciada && !m.actividadCompletada && (
         <>
-          {mision.leccionCodigo && (
-            <Link className="boton boton-secundario boton-pequeno" to={`/aprender#${mision.leccionCodigo.toLowerCase()}`}>
-              <BookOpenText size={18} aria-hidden="true" /> Leer la lección: {mision.leccionTitulo}
+          {leccion && (
+            <Link className="boton boton-secundario boton-pequeno" to={`/aprender#${leccion.codigo.toLowerCase()}`}>
+              <BookOpenText size={18} aria-hidden="true" /> Leer la lección: {leccion.titulo}
             </Link>
           )}
           <Pregunta m={m} huertoId={huertoId} alCompletar={alResponder} />
         </>
       )}
       {m.actividadCompletada && !m.contribucion && (
-        <button type="button" className="boton" onClick={contribuir} disabled={envio.enviando || !m.hitoDisponible}
-          aria-describedby={m.hitoDisponible ? undefined : `sin-hito-${mision.id}`}>
+        <button type="button" className="boton" onClick={contribuir} disabled={envio.enviando || m.hitoId === null}
+          aria-describedby={m.hitoId !== null ? undefined : `sin-hito-${mision.id}`}>
           <HandHeart size={18} aria-hidden="true" /> Pedir al líder que confirme mi aporte
         </button>
       )}
-      {m.actividadCompletada && !m.contribucion && !m.hitoDisponible && (
+      {m.actividadCompletada && !m.contribucion && m.hitoId === null && (
         <p id={`sin-hito-${mision.id}`} className="secundario">El huerto aún no registra el respaldo de este hito.</p>
       )}
     </li>
@@ -213,39 +217,39 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
 function Pregunta({ m, huertoId, alCompletar }: { m: MisionProgreso; huertoId: number; alCompletar: () => void }) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
-  const [opcion, setOpcion] = useState<number | null>(null)
+  const [opcion, setOpcion] = useState<string | null>(null)
   const [resultado, setResultado] = useState<Retroalimentacion | null>(null)
   const { mision } = m
 
   async function responder(e: FormEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<Retroalimentacion>(`/api/misiones/${mision.id}/respuesta`,
-      { huertoId, opcion }), 'Respuesta registrada.')
+      { huertoId, opcionesElegidas: opcion === null ? [] : [opcion] }), 'Respuesta registrada.')
     if (r) {
       setResultado(r)
-      if (r.actividadCompletada) alCompletar()
+      if (r.correcta) alCompletar()
     }
   }
 
   return (
     <form ref={formulario} className="formulario pregunta-mision" onSubmit={responder} noValidate>
-      <fieldset className="opciones-control" data-campo="opcion" tabIndex={-1}>
+      <fieldset className="opciones-control" data-campo="opcionesElegidas" tabIndex={-1}>
         <legend><Question size={18} aria-hidden="true" /> {mision.pregunta.enunciado}</legend>
         {mision.pregunta.opciones.map((texto, i) => (
           <label key={i} className="casilla">
-            <input type="radio" name={`pregunta-${mision.id}`} checked={opcion === i}
-              onChange={() => { setOpcion(i); setResultado(null) }} />
+            <input type="radio" name={`pregunta-${mision.id}`} checked={opcion === texto}
+              onChange={() => { setOpcion(texto); setResultado(null) }} />
             <span>{texto}</span>
           </label>
         ))}
       </fieldset>
-      {envio.errorDe('opcion') && <p className="campo-error" role="alert">Elige una opción.</p>}
+      {envio.errorDe('opcionesElegidas') && <p className="campo-error" role="alert">Elige una opción.</p>}
       <AvisoError>{envio.errorGeneral}</AvisoError>
       {resultado && !resultado.correcta && (
         <div className="aviso aviso-info" role="status">
           <div>
             <span className="aviso-titulo">Aún no. Puedes responder otra vez.</span>
-            {resultado.explicacion} <span className="secundario">({resultado.referencia})</span>
+            {resultado.explicacion}
           </div>
         </div>
       )}
@@ -266,7 +270,7 @@ export function HistorialPuntos({ historial, titulo = 'Historial de puntos' }: {
                 {a.variacion >= 0 ? '+' : '−'}{Math.abs(a.variacion)}
               </span>
               <div className="principal">
-                <strong>{a.causaPublica} · {a.mision}</strong>
+                <strong>{etiquetaCausa(a.causaPublica) ?? 'Ajuste'} · {a.mision}</strong>
                 <span className="secundario">
                   {ETIQUETA_AMBITO[a.ambito]}{a.persona ? ` de ${a.persona}` : ''}: de {a.antes} a {a.despues}
                   {a.versionRespaldo ? ` · respaldo v${a.versionRespaldo}` : ''} · {fecha(a.registradoEn)}
@@ -283,7 +287,7 @@ export function HistorialPuntos({ historial, titulo = 'Historial de puntos' }: {
 }
 
 const ETIQUETA_AMBITO: Record<AjusteVista['ambito'], string> = {
-  PRIVADO: 'Tablero del huerto',
+  PRIVADO_HUERTO: 'Tablero del huerto',
   PUBLICO: 'Ranking público',
   PERSONAL: 'Puntos personales',
 }

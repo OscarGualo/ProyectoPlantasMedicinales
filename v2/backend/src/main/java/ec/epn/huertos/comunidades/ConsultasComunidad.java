@@ -31,6 +31,13 @@ class ConsultasComunidad implements ConsultaPertenencia, ConsultaComunidad {
 
     @Override
     @Transactional(readOnly = true)
+    public Optional<Long> integranteVigente(Long usuarioId, Long comunidadId, Instant t) {
+        return integrantes.findByUsuarioIdAndComunidadIdAndFinVigenciaIsNull(usuarioId, comunidadId)
+                .filter(i -> i.vigenteEn(t)).map(Integrante::getId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ComunidadVinculada> comunidadesDe(Long usuarioId, Instant t) {
         return integrantes.findByUsuarioIdOrderById(usuarioId).stream()
                 .filter(i -> i.vigenteEn(t))

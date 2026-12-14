@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SesionPruebaIntegracion extends PruebaIntegracion {
 
     private static final String CAMBIO_NOMBRE = """
-            {"nombre": "Nombre alterado", "superficieM2": 25}""";
+            {"revisionEsperada": 1, "nombre": "Nombre alterado", "superficieM2": 25}""";
 
     @Test
     @DisplayName("P-001 Inicio de sesión con credenciales válidas")
@@ -62,7 +62,7 @@ class SesionPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("MSG-03"))
                 .andExpect(jsonPath("$.mensaje").value("No tienes permiso para modificar la información de este huerto."));
-        mvc.perform(put("/api/huertos/1/caracteristicas").session(l2).with(csrf())
+        mvc.perform(put("/api/huertos/1/ficha").session(l2).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(CAMBIO_NOMBRE))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("MSG-03"));
@@ -93,13 +93,13 @@ class SesionPruebaIntegracion extends PruebaIntegracion {
         mvc.perform(delete("/api/sesion").session(sesion).with(csrf())).andExpect(status().isNoContent());
 
         // Reenvío de la solicitud capturada con su token CSRF.
-        mvc.perform(put("/api/huertos/1/caracteristicas").session(sesion).with(csrf())
+        mvc.perform(put("/api/huertos/1/ficha").session(sesion).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(CAMBIO_NOMBRE))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("MSG-02"))
                 .andExpect(jsonPath("$.mensaje").value("Tu sesión ha finalizado. Inicia sesión para continuar."));
         // Reenvío sin un token CSRF válido: también MSG-02, no un error genérico.
-        mvc.perform(put("/api/huertos/1/caracteristicas").session(sesion).with(csrf().useInvalidToken())
+        mvc.perform(put("/api/huertos/1/ficha").session(sesion).with(csrf().useInvalidToken())
                         .contentType(MediaType.APPLICATION_JSON).content(CAMBIO_NOMBRE))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("MSG-02"));

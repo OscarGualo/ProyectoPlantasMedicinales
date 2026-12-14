@@ -1,14 +1,15 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
-import { CheckCircle, FloppyDisk, Globe, MapPin, SquaresFour } from '@phosphor-icons/react'
-import { api } from '../../api/cliente'
+import { useRef, useState, type FormEvent } from 'react'
+import { FloppyDisk, MapPin, SquaresFour } from '@phosphor-icons/react'
 import type { HuertoGestion } from '../../api/tipos'
 import { AvisoError, AvisoExito } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useDatosHuertoGestionado } from './Gestion'
 import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
-import { ABONOS, CERCAS, DISENOS, FUENTES_AGUA, PROVINCIAS, SUELOS, TECNICAS_RIEGO } from './catalogos'
+import { ABONOS, FUENTES_AGUA, PROVINCIAS, SUELOS, TECNICAS_RIEGO } from './catalogos'
+import { guardarFicha, resultadoGuardado } from './ficha'
+import { RevisionFicha } from './RevisionFicha'
+import { Distribucion } from './Distribucion'
 
 type Valores = Record<string, string>
 
@@ -16,15 +17,19 @@ const texto = (v: string | number | null | undefined) => (v == null ? '' : Strin
 const nulo = (v: string) => (v.trim() === '' ? null : v.trim())
 const numero = (v: string) => (v.trim() === '' ? null : Number(v))
 
-/** HU-003 (ubicación), HU-004 (características) y HU-005 (publicación). */
+/**
+ * Ficha del huerto para su líder: revisión y publicación (HU-005, HU-047 a HU-050), ubicación (HU-003),
+ * características (HU-004) y distribución del croquis (HU-025). Cada guardado crea una revisión nueva.
+ */
 export function GestionHuerto() {
-  const { huerto, actualizarHuerto: setHuerto } = useDatosHuertoGestionado()
+  const { huerto, actualizarHuerto } = useDatosHuertoGestionado()
 
   return (
     <>
-      <Publicacion huerto={huerto} alGuardar={setHuerto} />
-      <Ubicacion huerto={huerto} alGuardar={setHuerto} />
-      <Caracteristicas huerto={huerto} alGuardar={setHuerto} />
+      <RevisionFicha huerto={huerto} alCambiar={actualizarHuerto} />
+      <Ubicacion huerto={huerto} alGuardar={actualizarHuerto} />
+      <Caracteristicas huerto={huerto} alGuardar={actualizarHuerto} />
+      <Distribucion huerto={huerto} alGuardar={actualizarHuerto} />
     </>
   )
 }
@@ -42,39 +47,44 @@ function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
     latitud: texto(huerto.latitud),
     longitud: texto(huerto.longitud),
   })
-  const envio = useEnvio()
+  const formulario = useRef<HTMLFormElement>(null)
+  const envio = useEnvio(formulario)
   const cambiar = (k: string) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
-    const r = await envio.enviar(
-      () =>
-        api.put<HuertoGestion>(`/api/huertos/${huerto.id}/ubicacion`, {
-          provincia: nulo(v.provincia),
-          parroquia: nulo(v.parroquia),
-          direccion: nulo(v.direccion),
-          latitud: numero(v.latitud),
-          longitud: numero(v.longitud),
-        }),
-      'Ubicación guardada.',
-    )
-    if (r) alGuardar(r)
+    let mensaje = ''
+    const r = await envio.enviar(async () => {
+      const nuevo = await guardarFicha(huerto, {
+        provincia: nulo(v.provincia),
+        parroquia: nulo(v.parroquia),
+        direccion: nulo(v.direccion),
+        latitud: numero(v.latitud),
+        longitud: numero(v.longitud),
+      })
+      mensaje = resultadoGuardado(huerto, nuevo, 'Ubicación guardada')
+      return nuevo
+    }, 'Ubicación guardada.')
+    if (r) {
+      alGuardar(r)
+      envio.mostrarExito(mensaje)
+    }
   }
 
   // MSG-06 se refiere al par de coordenadas: se muestra bajo la latitud y ambas quedan marcadas.
   const errorCoordenadas = envio.errorDe('coordenadas')
 
   return (
-    <form className="formulario seccion" onSubmit={guardar} aria-labelledby="titulo-ubicacion" noValidate>
+    <form ref={formulario} className="formulario seccion" onSubmit={guardar} aria-labelledby="titulo-ubicacion" noValidate>
       <h2 id="titulo-ubicacion" className="titulo-seccion">
         <MapPin size={24} aria-hidden="true" />
         Ubicación
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
       <div className="rejilla">
-        <Campo etiqueta="Provincia">
+        <Campo etiqueta="Provincia" error={envio.errorDe('provincia')}>
           {(p) => (
-            <select {...p} className="control" value={v.provincia} onChange={cambiar('provincia')}>
+            <select {...p} data-campo="provincia" className="control" value={v.provincia} onChange={cambiar('provincia')}>
               <option value="">Selecciona…</option>
               {PROVINCIAS.map((pr) => (
                 <option key={pr}>{pr}</option>
@@ -82,8 +92,10 @@ function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
             </select>
           )}
         </Campo>
-        <Campo etiqueta="Parroquia">
-          {(p) => <input {...p} className="control" value={v.parroquia} onChange={cambiar('parroquia')} maxLength={120} />}
+        <Campo etiqueta="Parroquia" error={envio.errorDe('parroquia')}>
+          {(p) => (
+            <input {...p} data-campo="parroquia" className="control" value={v.parroquia} onChange={cambiar('parroquia')} maxLength={120} />
+          )}
         </Campo>
         <Campo etiqueta="Dirección" className="ancho-completo">
           {(p) => (
@@ -124,35 +136,36 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
   const [v, setV] = useState<Valores>({
     nombre: texto(huerto.nombre),
     descripcion: texto(huerto.descripcion),
-    diseno: texto(huerto.diseno),
-    tipoCerca: texto(huerto.tipoCerca),
     superficieM2: texto(huerto.superficieM2),
     tipoSuelo: texto(huerto.tipoSuelo),
     fuenteAgua: texto(huerto.fuenteAgua),
     tecnicaRiego: texto(huerto.tecnicaRiego),
     tipoAbono: texto(huerto.tipoAbono),
   })
-  const envio = useEnvio()
+  const formulario = useRef<HTMLFormElement>(null)
+  const envio = useEnvio(formulario)
   const cambiar = (k: string) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
-    const r = await envio.enviar(
-      () =>
-        api.put<HuertoGestion>(`/api/huertos/${huerto.id}/caracteristicas`, {
-          nombre: v.nombre,
-          descripcion: nulo(v.descripcion),
-          diseno: nulo(v.diseno),
-          tipoCerca: nulo(v.tipoCerca),
-          superficieM2: numero(v.superficieM2),
-          tipoSuelo: nulo(v.tipoSuelo),
-          fuenteAgua: nulo(v.fuenteAgua),
-          tecnicaRiego: nulo(v.tecnicaRiego),
-          tipoAbono: nulo(v.tipoAbono),
-        }),
-      'Características guardadas.',
-    )
-    if (r) alGuardar(r)
+    let mensaje = ''
+    const r = await envio.enviar(async () => {
+      const nuevo = await guardarFicha(huerto, {
+        nombre: v.nombre,
+        descripcion: nulo(v.descripcion),
+        superficieM2: numero(v.superficieM2),
+        tipoSuelo: nulo(v.tipoSuelo),
+        fuenteAgua: nulo(v.fuenteAgua),
+        tecnicaRiego: nulo(v.tecnicaRiego),
+        tipoAbono: nulo(v.tipoAbono),
+      })
+      mensaje = resultadoGuardado(huerto, nuevo, 'Características guardadas')
+      return nuevo
+    }, 'Características guardadas.')
+    if (r) {
+      alGuardar(r)
+      envio.mostrarExito(mensaje)
+    }
   }
 
   const conSugerencias = (k: string, etiqueta: string, opciones: string[]) => (
@@ -171,7 +184,7 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
   )
 
   return (
-    <form className="formulario seccion" onSubmit={guardar} aria-labelledby="titulo-caracteristicas" noValidate>
+    <form ref={formulario} className="formulario seccion" onSubmit={guardar} aria-labelledby="titulo-caracteristicas" noValidate>
       <h2 id="titulo-caracteristicas" className="titulo-seccion">
         <SquaresFour size={24} aria-hidden="true" />
         Características
@@ -188,8 +201,6 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
             <textarea {...p} className="control" value={v.descripcion} onChange={cambiar('descripcion')} rows={3} maxLength={2000} />
           )}
         </Campo>
-        {conSugerencias('diseno', 'Diseño', DISENOS)}
-        {conSugerencias('tipoCerca', 'Tipo de cerca', CERCAS)}
         <Campo etiqueta="Superficie (m²)" error={envio.errorDe('superficieM2')} ayuda="Número mayor o igual a 0.">
           {(p) => (
             <input
@@ -210,46 +221,5 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
         </BotonEnviar>
       </div>
     </form>
-  )
-}
-
-function Publicacion({ huerto, alGuardar }: PropsSeccion) {
-  const envio = useEnvio()
-
-  async function publicar() {
-    const r = await envio.enviar(
-      () => api.post<HuertoGestion>(`/api/huertos/${huerto.id}/publicacion`),
-      'El huerto ya aparece en el mapa público.',
-    )
-    if (r) alGuardar(r)
-  }
-
-  return (
-    <section className="seccion" aria-labelledby="titulo-publicacion">
-      <h2 id="titulo-publicacion" className="titulo-seccion">
-        <Globe size={24} aria-hidden="true" />
-        Publicación en el mapa
-      </h2>
-      <AvisoError>{envio.error}</AvisoError>
-      <AvisoExito>{envio.exito}</AvisoExito>
-      {huerto.publicado ? (
-        <p style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: 0 }}>
-          <CheckCircle size={22} weight="fill" color="var(--c-exito)" aria-hidden="true" />
-          <span>
-            Tu huerto está publicado. <Link to={`/huertos/${huerto.id}`}>Ver la ficha pública</Link>
-          </span>
-        </p>
-      ) : (
-        <>
-          <p className="secundario">
-            Tu huerto todavía no es visible. Para publicarlo necesita un nombre y su ubicación con coordenadas.
-          </p>
-          <button type="button" className="boton" onClick={publicar} disabled={envio.enviando} aria-busy={envio.enviando}>
-            <Globe size={20} aria-hidden="true" />
-            Publicar en el mapa
-          </button>
-        </>
-      )}
-    </section>
   )
 }

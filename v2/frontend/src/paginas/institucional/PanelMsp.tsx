@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ProhibitInset, SealCheck, UserCheck } from '@phosphor-icons/react'
+import { ArrowRight, ClipboardText, ProhibitInset, SealCheck, UserCheck } from '@phosphor-icons/react'
+import { Link } from 'react-router'
 import { api, mensajeDe } from '../../api/cliente'
-import type { AsignacionVista, HuertoTerritorio, PanelLiderazgos } from '../../api/tipos'
+import type { AsignacionVista, ExpedienteResumen, HuertoTerritorio, PanelLiderazgos } from '../../api/tipos'
+import { ETIQUETA_EXPEDIENTE } from './etiquetas'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useEnvio } from '../gestion/useEnvio'
@@ -33,10 +35,12 @@ export function PanelMsp() {
         <div className="fila">
           <div>
             <h1>Panel MSP</h1>
-            <p>Autoriza a la persona elegida por su comunidad y revoca liderazgos en tu territorio.</p>
+            <p>Revisa las fichas de los huertos de tu territorio y registra la autorización de sus líderes.</p>
           </div>
         </div>
       </header>
+
+      <BandejaFichas />
 
       <Autorizar huertos={panel.huertos} alAutorizar={cargar} />
 
@@ -175,5 +179,55 @@ function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
         </div>
       )}
     </li>
+  )
+}
+
+/** HU-026: bandeja de expedientes de ficha del territorio; primero los que esperan decisión. */
+function BandejaFichas() {
+  const [lista, setLista] = useState<ExpedienteResumen[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    api.get<ExpedienteResumen[]>('/api/msp/expedientes').then(setLista).catch((e) => setError(mensajeDe(e)))
+  }, [])
+
+  const pendientes = lista?.filter((x) => x.estado === 'PENDIENTE' && x.revisionVigente).length ?? 0
+
+  return (
+    <section className="seccion" aria-labelledby="titulo-bandeja">
+      <h2 id="titulo-bandeja" className="titulo-seccion">
+        <ClipboardText size={24} aria-hidden="true" />
+        Fichas por revisar
+        {lista && <span className="secundario">· {pendientes} {pendientes === 1 ? 'pendiente' : 'pendientes'}</span>}
+      </h2>
+      <AvisoError>{error}</AvisoError>
+      {lista === null && !error && <Cargando lineas={2} />}
+      {lista?.length === 0 && (
+        <Vacio titulo="No hay fichas enviadas en tu territorio">
+          Cuando un líder envíe la ficha de su huerto, aparecerá aquí.
+        </Vacio>
+      )}
+      {lista && lista.length > 0 && (
+        <ul className="lista-gestion">
+          {lista.map((x) => (
+            <li key={x.id}>
+              <div className="principal">
+                <strong>{x.huerto ?? `Huerto ${x.huertoId}`}</strong>
+                <span className="secundario">
+                  {[x.parroquia, x.provincia].filter(Boolean).join(', ')} · revisión {x.revision}, envío {x.numeroEnvio} ·{' '}
+                  {fecha(x.enviadoEn)}{x.enviadoPor ? ` · ${x.enviadoPor}` : ''}
+                </span>
+                <span className={`sello sello-expediente-${x.estado.toLowerCase()}`}>
+                  {x.estado === 'PENDIENTE' && !x.revisionVigente ? 'Superada por otra revisión' : ETIQUETA_EXPEDIENTE[x.estado]}
+                </span>
+              </div>
+              <Link className="boton boton-secundario boton-pequeno" to={`/msp/expedientes/${x.id}`}>
+                Abrir expediente
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

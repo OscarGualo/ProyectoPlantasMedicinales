@@ -30,6 +30,10 @@ const enrutador = createBrowserRouter([
             lazy: async () => ({ Component: (await import('./paginas/institucional/PanelMsp')).PanelMsp }),
           },
           {
+            path: '/msp/expedientes/:id',
+            lazy: async () => ({ Component: (await import('./paginas/institucional/ExpedienteMsp')).ExpedienteMsp }),
+          },
+          {
             path: '/gestion',
             lazy: async () => ({ Component: (await import('./paginas/gestion/Gestion')).Gestion }),
             children: [

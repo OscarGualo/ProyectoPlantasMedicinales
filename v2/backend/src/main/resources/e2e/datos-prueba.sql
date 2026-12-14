@@ -3,7 +3,8 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE solicitud_vinculo, integrante, aceptacion, asignacion, actividad_version, actividad, cultivo, planta,
+TRUNCATE acceso_expediente, publicacion_huerto, decision_msp, expediente_huerto_foto, expediente_huerto,
+    zona_revision_huerto, revision_huerto, solicitud_vinculo, integrante, aceptacion, asignacion, actividad_version, actividad, cultivo, planta,
     foto, zona, huerto, comunidad, usuario RESTART IDENTITY CASCADE;
 
 -- Las versiones de documentos que crean las pruebas se retiran; las de la migración quedan vigentes.
@@ -32,14 +33,15 @@ INSERT INTO comunidad (id, nombre, contacto_responsable) VALUES
     (4, 'Comunidad de prueba 4', 'contacto-privado-4@ejemplo.ec'),
     (5, 'Comunidad de prueba 5', 'contacto-privado-5@ejemplo.ec');
 
--- H1 y H2 publicados con coordenadas. H3 no publicado. H4 no publicado y sin coordenadas.
--- H5 no publicado, con nombre y coordenadas.
-INSERT INTO huerto (id, comunidad_id, lider_id, nombre, provincia, latitud, longitud, superficie_m2, publicado) VALUES
-    (1, 1, 1, 'Huerto de prueba H1', 'Pichincha', -0.200000, -78.500000, 25, TRUE),
-    (2, 2, 2, 'Huerto de prueba H2', 'Imbabura', 0.350000, -78.120000, 40, TRUE),
-    (3, 3, 5, 'Huerto de prueba H3', 'Cotopaxi', -0.930000, -78.610000, 15, FALSE),
-    (4, 4, 3, 'Huerto de prueba H4', NULL, NULL, NULL, 10, FALSE),
-    (5, 5, 4, 'Huerto de prueba H5', 'Azuay', -2.900000, -79.000000, 30, FALSE);
+-- H1 y H2 publicados con coordenadas (validados por el MSP). H3 en borrador. H4 en borrador y sin coordenadas.
+-- H5 validado por el MSP y sin confirmación de publicación, con nombre y coordenadas (P-024, P-011).
+-- La tabla huerto guarda la copia de la revisión vigente; los datos de la ficha están en revision_huerto.
+INSERT INTO huerto (id, comunidad_id, lider_id, nombre, provincia, parroquia, latitud, longitud) VALUES
+    (1, 1, 1, 'Huerto de prueba H1', 'Pichincha', 'Parroquia de prueba 1', -0.200000, -78.500000),
+    (2, 2, 2, 'Huerto de prueba H2', 'Imbabura', 'Parroquia de prueba 2', 0.350000, -78.120000),
+    (3, 3, 5, 'Huerto de prueba H3', 'Cotopaxi', 'Parroquia de prueba 3', -0.930000, -78.610000),
+    (4, 4, 3, 'Huerto de prueba H4', NULL, NULL, NULL, NULL),
+    (5, 5, 4, 'Huerto de prueba H5', 'Azuay', 'Parroquia de prueba 5', -2.900000, -79.000000);
 
 -- Zonas: Z1, Z2 y Z4 (sin cultivos) en H1; Z3 en H2. H1 incluye además el camino, la cerca y la bodega del
 -- croquis CR1 que compara P-027. Geometría en metros: (x, z) es el centro; ancho en x, largo en z.
@@ -89,6 +91,40 @@ INSERT INTO asignacion (id, usuario_id, permiso, huerto_id, comunidad_id, ambito
     (9, 10, 'REVISION_MSP', NULL, NULL, 'EC', 'PRUEBA · Habilitación MSP nacional', 10, '2026-01-01 00:00:00-05'),
     (10, 10, 'CATALOGO_MSP', NULL, NULL, 'EC', 'PRUEBA · Catálogo MSP nacional', 10, '2026-01-01 00:00:00-05');
 
+-- Ficha versionada (F2): revisión 1 de cada huerto con las zonas de su croquis. H1 y H2 tienen tipos y cercas
+-- distintos para comparar sus escenas (HU-012 CA-01).
+INSERT INTO revision_huerto (id, huerto_id, numero, nombre, provincia, parroquia, latitud, longitud, zona_horaria,
+                             superficie_m2, tipo_huerto, tipo_cerca, croquis, caracteristicas, creada_por, creada_en,
+                             origen)
+SELECT h.id, h.id, 1, h.nombre, h.provincia, h.parroquia, h.latitud, h.longitud, h.zona_horaria, d.superficie,
+       d.tipo, d.cerca, jsonb_build_object('plantilla', d.plantilla), '{}'::jsonb, h.lider_id,
+       '2026-10-01 09:00:00-05', 'V2'
+  FROM huerto h
+  JOIN (VALUES (1, 25, 'TIERRA', 'CERCA_VIVA', 'en tierra: camellones'),
+               (2, 40, 'RECIPIENTES', 'MALLA', 'en maceteros'),
+               (3, 15, 'TIERRA', 'MADERA', 'en tierra: eras'),
+               (4, 10, NULL, NULL, NULL),
+               (5, 30, 'VERTICAL', 'SIN_CERCA', 'vertical')) d(id, superficie, tipo, cerca, plantilla)
+    ON d.id = h.id;
+INSERT INTO zona_revision_huerto (revision_huerto_id, zona_id, huerto_id, codigo, nombre, tipo, geometria)
+SELECT r.id, z.id, z.huerto_id, z.codigo, z.nombre, z.tipo, z.geometria
+  FROM zona z JOIN revision_huerto r ON r.huerto_id = z.huerto_id;
+
+-- Expedientes validados: H1 por el MSP de Pichincha; H2 y H5 por el MSP nacional. H1 y H2 publicados.
+INSERT INTO expediente_huerto (id, huerto_id, revision_huerto_id, numero_envio, clave_operacion, enviado_por,
+                               asignacion_id, enviado_en) VALUES
+    (1, 1, 1, 1, '00000000-0000-4000-8000-000000000001', 1, 1, '2026-10-02 09:00:00-05'),
+    (2, 2, 2, 1, '00000000-0000-4000-8000-000000000002', 2, 2, '2026-10-02 09:00:00-05'),
+    (3, 5, 5, 1, '00000000-0000-4000-8000-000000000003', 4, 5, '2026-10-02 09:00:00-05');
+INSERT INTO decision_msp (id, expediente_huerto_id, resultado, actor_id, asignacion_id, decidida_en) VALUES
+    (1, 1, 'VALIDADA', 6, 6, '2026-10-03 09:00:00-05'),
+    (2, 2, 'VALIDADA', 10, 9, '2026-10-03 09:00:00-05'),
+    (3, 3, 'VALIDADA', 10, 9, '2026-10-03 09:00:00-05');
+INSERT INTO publicacion_huerto (id, huerto_id, revision_huerto_id, expediente_huerto_id, validacion_id,
+                                confirmada_por, confirmada_en) VALUES
+    (1, 1, 1, 1, 1, 1, '2026-10-04 09:00:00-05'),
+    (2, 2, 2, 2, 2, 2, '2026-10-04 09:00:00-05');
+
 -- El participante p1 aceptó las versiones vigentes y pertenece a la comunidad 1.
 INSERT INTO aceptacion (usuario_id, documento_version_id, aceptada_en)
 SELECT 7, d.id, '2026-10-01 10:00:00-05' FROM documento_version d WHERE d.vigente_hasta IS NULL;
@@ -104,6 +140,11 @@ SELECT setval('huerto_id_seq', 100);
 SELECT setval('zona_id_seq', 100);
 SELECT setval('planta_id_seq', 100);
 SELECT setval('cultivo_id_seq', 100);
+SELECT setval('revision_huerto_id_seq', 100);
+SELECT setval('expediente_huerto_id_seq', 100);
+SELECT setval('decision_msp_id_seq', 100);
+SELECT setval('publicacion_huerto_id_seq', 100);
+SELECT setval('acceso_expediente_id_seq', 100);
 
 -- Catálogo sintético exclusivo de las bases test/e2e; no es contenido medicinal.
 INSERT INTO catalogo_planta_msp(codigo,nombre_comun,nombre_cientifico,familia,fuente,descripcion,clasificacion,version)

@@ -6,7 +6,8 @@ async function ingresar(page: import('@playwright/test').Page) {
   await page.getByLabel('Usuario').fill('l1')
   await page.locator('input[name="contrasena"]').fill('clave-prueba')
   await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click()
-  await expect(page).toHaveURL(/\/gestion$/)
+  // En el servidor de desarrollo, la primera visita a /gestion compila sus módulos: se amplía la espera.
+  await expect(page).toHaveURL(/\/gestion$/, { timeout: 15_000 })
 }
 
 test('P-071 Cierre interrumpido conserva estado y permite reintentar',async({page,consola})=>{
@@ -48,7 +49,7 @@ test('P-076 El fallo cartográfico se informa y la ficha sigue accesible',async(
   consola.permitir(/net::ERR_FAILED/)
   await page.route('**/*.tile.openstreetmap.org/**',r=>r.abort())
   await page.goto('/')
-  await expect(page.getByText('No se pudo cargar el mapa base. Puedes consultar los huertos en la lista.')).toBeVisible()
+  await expect(page.getByText('El mapa no está disponible. Puedes consultar los huertos en la lista.')).toBeVisible()
   await page.getByRole('heading',{name:'Huerto de prueba H1',exact:true}).click()
   await expect(page).toHaveURL(/\/huertos\/1$/)
 })
@@ -56,7 +57,7 @@ test('P-076 El fallo cartográfico se informa y la ficha sigue accesible',async(
 test('P-077 El mapa sin huertos muestra estado vacío',async({page})=>{
   await page.route('**/api/publico/huertos',r=>r.fulfill({json:[]}))
   await page.goto('/')
-  await expect(page.getByText('Todavía no hay huertos publicados')).toBeVisible()
+  await expect(page.getByText('Aún no hay huertos publicados para mostrar.')).toBeVisible()
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(0)
 })
 
@@ -75,7 +76,7 @@ test('P-073 La ficha muestra altitud y distribución cuando la fuente las aporta
 test('P-074 Gestión de Galápagos usa la hora del huerto',async({page})=>{
   await ingresar(page)
   const token=(await page.context().cookies()).find(c=>c.name==='XSRF-TOKEN')!.value
-  const r=await page.request.put('/api/huertos/1/ubicacion',{headers:{'X-XSRF-TOKEN':token},data:{provincia:'Galápagos',latitud:-0.74,longitud:-90.31}})
+  const r=await page.request.put('/api/huertos/1/ficha',{headers:{'X-XSRF-TOKEN':token},data:{revisionEsperada:1,nombre:'Huerto de prueba H1',provincia:'Galápagos',parroquia:'Puerto Ayora',latitud:-0.74,longitud:-90.31}})
   expect(r.status()).toBe(200)
   await page.goto('/gestion/cultivos')
   const esperado=await page.evaluate(()=>new Intl.DateTimeFormat('es-EC',{dateStyle:'medium',timeStyle:'short',timeZone:'Pacific/Galapagos'}).format(new Date('2026-10-30T14:00:00Z')))

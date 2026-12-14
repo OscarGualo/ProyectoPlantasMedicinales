@@ -21,6 +21,9 @@ const icono = L.divIcon({
   popupAnchor: [0, -36],
 })
 
+const MSG_42 = 'Aún no hay huertos publicados para mostrar.'
+const MSG_43 = 'El mapa no está disponible. Puedes consultar los huertos en la lista.'
+
 const CENTRO_ECUADOR: [number, number] = [-1.4, -78.4]
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -100,10 +103,15 @@ export function Mapa() {
         </MapContainer>
       </div>
 
-      {falloMapa && <AvisoInfo>No se pudo cargar el mapa base. Puedes consultar los huertos en la lista.</AvisoInfo>}
+      {/* HU-010 CA-03: sin teselas, MSG-43 y la lista enlazada sigue disponible. */}
+      {falloMapa && (
+        <AvisoInfo>
+          {MSG_43} <a href="#titulo-lista">Ir a la lista</a>
+        </AvisoInfo>
+      )}
       <AvisoError>{error}</AvisoError>
 
-      <h2 id="titulo-lista">Huertos publicados</h2>
+      <h2 id="titulo-lista" tabIndex={-1}>Huertos publicados</h2>
       {huertos === null && !error && (
         <div className="lista-huertos" aria-hidden="true">
           {[0, 1, 2].map((i) => (
@@ -112,8 +120,8 @@ export function Mapa() {
         </div>
       )}
       {huertos?.length === 0 && (
-        <Vacio titulo="Todavía no hay huertos publicados">
-          Cuando los líderes publiquen sus huertos, aparecerán aquí y en el mapa.
+        <Vacio titulo={MSG_42}>
+          Un huerto aparece aquí y en el mapa cuando el MSP valida su ficha y su líder confirma la publicación.
         </Vacio>
       )}
       {huertos && huertos.length > 0 && (

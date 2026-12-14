@@ -44,10 +44,19 @@ export function useEnvio(ambito?: RefObject<HTMLElement | null>) {
     }
   }, [ambito])
 
+  /**
+   * Reemplaza el aviso de éxito por uno calculado con la respuesta. No se retira solo: puede avisar que el huerto
+   * salió del mapa público, y debe poder leerse con calma.
+   */
+  const mostrarExito = useCallback((mensaje: string) => {
+    window.clearTimeout(temporizador.current)
+    setExito(mensaje)
+  }, [])
+
   /** Error para mostrar debajo de un campo concreto. */
   const errorDe = useCallback((...nombres: string[]) => (campo && nombres.includes(campo) ? error : null), [campo, error])
   /** Error general (sin campo asociado) para el aviso superior. */
   const errorGeneral = campo ? null : error
 
-  return { enviando, error, campo, exito, enviar, errorDe, errorGeneral }
+  return { enviando, error, campo, exito, enviar, errorDe, errorGeneral, mostrarExito }
 }

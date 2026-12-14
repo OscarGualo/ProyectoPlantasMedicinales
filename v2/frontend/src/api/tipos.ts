@@ -142,8 +142,22 @@ export interface ResumenHuerto {
   cultivos: number
 }
 
+export type EstadoFicha = 'BORRADOR' | 'EN_REVISION' | 'OBSERVADO' | 'VALIDADO' | 'PUBLICADO' | 'REVOCADO'
+export type TipoHuerto = 'TIERRA' | 'VERTICAL' | 'COLGANTE' | 'RECIPIENTES'
+export type TipoCerca = 'CERCA_VIVA' | 'MALLA' | 'MADERA' | 'SIN_CERCA'
+export type TipoZona = 'CULTIVO' | 'CAMINO' | 'CERCA' | 'BODEGA'
+
+/** Revisión vigente de la ficha para su líder (GET /api/huertos/{id}); el estado se deriva en el servidor. */
 export interface HuertoGestion {
   id: number
+  revision: number
+  estado: EstadoFicha
+  publicado: boolean
+  /** La operación que devolvió la ficha retiró el huerto de las vistas públicas (RV2-03.2). */
+  publicacionRetirada: boolean
+  /** MSG-33 con el motivo, mientras la observación del MSP siga por subsanar. */
+  observacion: string | null
+  expedienteObservadoId: number | null
   nombre: string | null
   descripcion: string | null
   provincia: string | null
@@ -153,16 +167,104 @@ export interface HuertoGestion {
   longitud: number | null
   zonaHoraria: string
   superficieM2: number | null
-  diseno: string | null
-  tipoCerca: string | null
+  tipoHuerto: TipoHuerto | null
+  tipoCerca: TipoCerca | null
+  plantilla: string | null
   tipoSuelo: string | null
   fuenteAgua: string | null
   tecnicaRiego: string | null
   tipoAbono: string | null
-  publicado: boolean
   comunidadId: number
   comunidad: string
   contactoResponsable: string | null
+}
+
+/** Parte del croquis (HU-025): (x, y) es el centro en metros; ancho en x, largo en y. */
+export interface ParteCroquis {
+  codigo: string
+  nombre: string | null
+  tipo: TipoZona
+  x: number
+  y: number
+  ancho: number
+  largo: number
+  alto?: number | null
+}
+
+export type ResultadoDecision = 'VALIDADA' | 'OBSERVADA' | 'REVOCADA'
+export type EstadoExpediente = 'PENDIENTE' | ResultadoDecision
+
+export interface DecisionVista {
+  id: number
+  expedienteId: number
+  resultado: ResultadoDecision
+  actor: string | null
+  motivo: string | null
+  decididaEn: string
+  decisionPreviaId: number | null
+}
+
+export interface ExpedienteEnviado {
+  expedienteId: number
+  revision: number
+  numeroEnvio: number
+  enviadoEn: string
+  subsanaExpedienteId: number | null
+  estado: EstadoFicha
+}
+
+export interface EnvioHistorial {
+  expedienteId: number
+  revision: number
+  numeroEnvio: number
+  enviadoEn: string
+  subsanaExpedienteId: number | null
+  estado: EstadoExpediente
+  decisiones: DecisionVista[]
+}
+
+export interface ExpedienteResumen {
+  id: number
+  huertoId: number
+  huerto: string | null
+  provincia: string | null
+  parroquia: string | null
+  revision: number
+  numeroEnvio: number
+  enviadoEn: string
+  enviadoPor: string | null
+  estado: EstadoExpediente
+  revisionVigente: boolean
+  subsanaExpedienteId: number | null
+}
+
+export interface CampoFicha {
+  clave: string
+  etiqueta: string
+  valor: string | null
+}
+
+export interface FichaRevision {
+  revisionId: number
+  huertoId: number
+  numero: number
+  nombre: string | null
+  campos: CampoFicha[]
+  zonas: { codigo: string; nombre: string | null; tipo: TipoZona; geometria: string }[]
+}
+
+/** Expediente institucional para el representante del MSP (HU-026). */
+export interface ExpedienteVista {
+  resumen: ExpedienteResumen
+  ficha: FichaRevision
+  fotos: { fotoId: number; finalidad: string; url: string }[]
+  decisiones: DecisionVista[]
+  historial: EnvioHistorial[]
+  revisionValidadaAnterior: number | null
+  diferencias: { etiqueta: string; anterior: string | null; actual: string | null }[]
+  revisionVigente: number
+  validacionVigenteId: number | null
+  decidible: boolean
 }
 
 export type Clasificacion = 'CALIENTE' | 'FRIA'
@@ -241,7 +343,9 @@ export interface FichaPublica {
   longitud: number
   zonaHoraria: string
   superficieM2: number | null
-  diseno: string | null
+  /** Etiquetas legibles de la revisión publicada. */
+  tipoHuerto: string | null
+  plantilla: string | null
   tipoCerca: string | null
   tipoSuelo: string | null
   fuenteAgua: string | null

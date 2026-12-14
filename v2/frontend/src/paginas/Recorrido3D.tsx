@@ -63,6 +63,12 @@ export function Recorrido3D() {
     <>
       <header className="bolsa bolsa-compacta">
         <h1>{ficha.nombre}</h1>
+        {(ficha.tipoHuerto || ficha.tipoCerca) && (
+          <p className="tipo-escena">
+            {[ficha.tipoHuerto && `Huerto ${ficha.tipoHuerto.toLowerCase()}`, ficha.plantilla,
+              ficha.tipoCerca && `cerca: ${ficha.tipoCerca.toLowerCase()}`].filter(Boolean).join(' · ')}
+          </p>
+        )}
         <p className="bajada">
           Gira la vista con un dedo o el ratón y acércate con dos dedos o la rueda. Toca una zona para ver qué crece
           en ella.

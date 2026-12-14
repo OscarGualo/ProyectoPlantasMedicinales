@@ -68,6 +68,7 @@ export function GestionCultivos() {
               <FilaCultivo
                 key={c.id}
                 cultivo={c}
+                zonas={zonasDeCultivo}
                 alCambiar={(nuevo) =>
                   setDatos({ ...datos, cultivos: datos.cultivos.map((x) => (x.id === nuevo.id ? nuevo : x)) })
                 }
@@ -151,7 +152,7 @@ function NuevoCultivo(props: {
   )
 }
 
-function FilaCultivo({ cultivo, alCambiar }: { cultivo: Cultivo; alCambiar: (c: Cultivo) => void }) {
+function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Zona[]; alCambiar: (c: Cultivo) => void }) {
   const envio = useEnvio()
   const zonaHoraria = useZonaHorariaHuerto()
   const formatoFecha = new Intl.DateTimeFormat('es-EC', {dateStyle: 'medium', timeStyle: 'short', timeZone: zonaHoraria})
@@ -160,6 +161,15 @@ function FilaCultivo({ cultivo, alCambiar }: { cultivo: Cultivo; alCambiar: (c: 
     const r = await envio.enviar(
       () => api.patch<Cultivo>(`/api/cultivos/${cultivo.id}/estado`, { estado }),
       'Estado actualizado.',
+    )
+    if (r) alCambiar(r)
+  }
+
+  // HU-025 CA-02: para retirar una zona del croquis, sus cultivos activos se reasignan antes a otra zona cultivable.
+  async function reubicar(zonaId: number) {
+    const r = await envio.enviar(
+      () => api.patch<Cultivo>(`/api/cultivos/${cultivo.id}/zona`, { zonaId }),
+      'Zona actualizada.',
     )
     if (r) alCambiar(r)
   }
@@ -205,6 +215,28 @@ function FilaCultivo({ cultivo, alCambiar }: { cultivo: Cultivo; alCambiar: (c: 
               </span>
             )}
           </div>
+        )}
+      </Campo>
+      <Campo etiqueta="Zona" className="estado-selector">
+        {(p) => (
+          <select
+            {...p}
+            className="control"
+            value={cultivo.zonaId}
+            disabled={envio.enviando}
+            onChange={(e) => reubicar(Number(e.target.value))}
+            aria-label={`Zona de ${cultivo.planta}`}
+          >
+            {!zonas.some((z) => z.id === cultivo.zonaId) && (
+              <option value={cultivo.zonaId}>{cultivo.zona} (retirada)</option>
+            )}
+            {zonas.map((z) => (
+              <option key={z.id} value={z.id}>
+                {z.codigo}
+                {z.nombre ? ` · ${z.nombre}` : ''}
+              </option>
+            ))}
+          </select>
         )}
       </Campo>
     </li>

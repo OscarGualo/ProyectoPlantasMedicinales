@@ -30,7 +30,8 @@ public class Cultivo {
     @Column(name = "planta_id", nullable = false, updatable = false)
     private Long plantaId;
 
-    @Column(name = "zona_id", nullable = false, updatable = false)
+    /** Zona actual; se reasigna antes de retirar una zona (RV2-04, HU-025 CA-02). */
+    @Column(name = "zona_id", nullable = false)
     private Long zonaId;
 
     @Enumerated(EnumType.STRING)
@@ -54,6 +55,12 @@ public class Cultivo {
 
     void cambiarEstado(EstadoCultivo nuevo, Instant ahora) {
         this.estado = nuevo;
+        this.actualizadoEn = ahora;
+    }
+
+    /** Reubica el cultivo en otra zona cultivable del mismo huerto (HU-025 CA-02: reasignar antes de retirar). */
+    void reubicar(Long zonaId, Instant ahora) {
+        this.zonaId = zonaId;
         this.actualizadoEn = ahora;
     }
 }

@@ -30,6 +30,13 @@ class ConsultaAmbitoHuertoJpa implements ConsultaAmbitoHuerto {
                 .map(ConsultaAmbitoHuertoJpa::ubicacionDe).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<java.time.ZoneId> zonaHoraria(Long huertoId) {
+        return huertoId == null ? Optional.empty() : huertos.findById(huertoId)
+                .map(h -> java.time.ZoneId.of(h.getZonaHoraria()));
+    }
+
     private static UbicacionHuerto ubicacionDe(Huerto h) {
         return new UbicacionHuerto(h.getId(), h.getNombre(), h.getComunidadId(), h.getProvincia(), h.getParroquia());
     }

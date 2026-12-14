@@ -24,6 +24,7 @@ import ec.epn.huertos.actividades.SiembraDtos.VersionVista;
 import ec.epn.huertos.comun.ErrorNegocio;
 import ec.epn.huertos.comun.Mensaje;
 import ec.epn.huertos.comun.SolicitudInvalida;
+import ec.epn.huertos.bodega.ServicioBodega;
 import ec.epn.huertos.cultivos.CultivoVista;
 import ec.epn.huertos.cultivos.ServicioCultivos;
 import ec.epn.huertos.fotos.ImagenValidada;
@@ -45,6 +46,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -84,6 +86,7 @@ public class ServicioActividades {
     private final VinculoActividadRepositorio vinculos;
     private final FotoPublicacionRepositorio publicaciones;
     private final ClipRepositorio clips;
+    private final ServicioBodega bodega;
     private final ServicioCultivos cultivos;
     private final ServicioHuertos huertos;
     private final ServicioAsignaciones cuentas;
@@ -206,7 +209,28 @@ public class ServicioActividades {
             throw ErrorNegocio.de(Mensaje.MSG_27);
         }
         lunar.evaluarYGuardar(new ContextoEvaluacion(v.getId(), etapa, fechaHecho, zona, d.parteCosechada()));
+        if (etapa == Etapa.EMPAQUETADO) {
+            registrarLote(huertoId, cultivoId, v, antecedentes, d, fechaLocal.toLocalDate(), lider.id());
+        }
         return registro(a, v, true);
+    }
+
+    /** Versión 1 del hecho: el lote queda ligado al empaquetado con que se registró. */
+    private Long primeraVersion(Actividad a) {
+        return versiones.findByActividadIdAndNumero(a.getId(), 1).map(ActividadVersion::getId).orElse(null);
+    }
+
+    /** HU-081: el empaquetado confirmado crea su lote en la bodega, en la misma transacción. */
+    private void registrarLote(Long huertoId, Long cultivoId, ActividadVersion v, List<Antecedente> antecedentes,
+                               ValidadorEtapa.Datos d, LocalDate fecha, Long autorId) {
+        Long cosecha = antecedentes.stream().filter(x -> VinculoActividad.COSECHA_DE_ORIGEN.equals(x.tipo()))
+                .map(x -> x.version().getId()).findFirst().orElseThrow();
+        CultivoVista c = cultivos.vista(cultivoId);
+        Map<String, Object> m = d.mapa();
+        Object caducidad = m.get("caducidad");
+        bodega.registrarLote(new ServicioBodega.OrigenLote(huertoId, v.getId(), cosecha, c.plantaId(), c.planta(),
+                new BigDecimal(m.get("peso").toString()), (String) m.get("unidad"), (String) m.get("referenciaLote"),
+                fecha, caducidad == null ? null : LocalDate.parse(caducidad.toString()), autorId));
     }
 
     /** Antecedentes de la etapa, fijados a su versión vigente y comprobados en ámbito, etapa y secuencia. */
@@ -701,6 +725,7 @@ public class ServicioActividades {
                     d.getParteCosechada(), v.getFotoId(), "/api/fotos/" + v.getFotoId(), publicadas.contains(v.getId()),
                     clipPorVersion.get(v.getId()),
                     clipPorVersion.containsKey(v.getId()) ? "/api/clips/" + clipPorVersion.get(v.getId()) : null,
+                    a.etapa() == Etapa.EMPAQUETADO ? bodega.loteDeEmpaquetado(primeraVersion(a)).orElse(null) : null,
                     d.getListaVersionId(), lunarVista, condiciones, vs);
         }
     }

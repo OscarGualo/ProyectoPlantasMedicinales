@@ -3,7 +3,7 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-TRUNCATE clip, labor_planificada, evaluacion_lunar, regla_lunar_version, resultado_item, revision_checklist, foto_publicacion,
+TRUNCATE movimiento_bodega, lote, recurso_bodega, espacio_bodega_categoria, espacio_bodega, clip, labor_planificada, evaluacion_lunar, regla_lunar_version, resultado_item, revision_checklist, foto_publicacion,
     nota_actividad, atribucion_actividad, vinculo_actividad, actividad_detalle_version,
     leccion_version_fuente, leccion_version, leccion, ficha_catalogo_version, fuente,
     acceso_expediente, publicacion_huerto, decision_msp, expediente_huerto_foto, expediente_huerto,

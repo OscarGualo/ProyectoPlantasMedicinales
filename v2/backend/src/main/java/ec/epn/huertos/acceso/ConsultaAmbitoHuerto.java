@@ -18,6 +18,9 @@ public interface ConsultaAmbitoHuerto {
     /** Todos los huertos con su ubicación administrativa (para filtrar por territorio). */
     List<UbicacionHuerto> ubicaciones();
 
+    /** Zona horaria vigente del huerto, para comparar fechas locales (caducidad de un lote, RV2-14). */
+    Optional<java.time.ZoneId> zonaHoraria(Long huertoId);
+
     record UbicacionHuerto(Long huertoId, String nombre, Long comunidadId, String provincia, String parroquia) {
     }
 

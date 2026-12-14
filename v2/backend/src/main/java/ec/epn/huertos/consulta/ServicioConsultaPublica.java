@@ -23,6 +23,7 @@ public class ServicioConsultaPublica {
     private final ServicioPlantas plantas;
     private final ServicioCultivos cultivos;
     private final JdbcClient jdbc;
+    private final ec.epn.huertos.actividades.ServicioActividades actividades;
 
     /**
      * HU-010: huertos públicos según RV2-03.1 (publicación abierta de la revisión vigente con validación sin
@@ -59,5 +60,11 @@ public class ServicioConsultaPublica {
                 cultivos.deHuerto(huertoId).stream()
                         .filter(c -> ids.contains(c.plantaId()) && zonas.contains(c.zonaId())).toList(),
                 r.zonas());
+    }
+
+    /** HU-055: galería de la revisión publicada; un huerto privado responde MSG-14 (RV2-03.1). */
+    @Transactional(readOnly = true)
+    public List<ec.epn.huertos.actividades.ActividadDtos.FotoEvidencia> galeria(Long huertoId) {
+        return actividades.galeria(huertoId);
     }
 }

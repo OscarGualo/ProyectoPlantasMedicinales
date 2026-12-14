@@ -46,6 +46,18 @@ public class ServicioCultivos {
         return cultivos.vistasDeHuerto(huertoId);
     }
 
+    /** Huerto del cultivo, para que el ciclo (M7) compruebe el ámbito sin leer el repositorio de M3. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Long> huertoDe(Long cultivoId) {
+        return cultivoId == null ? java.util.Optional.empty() : cultivos.findById(cultivoId).map(Cultivo::getHuertoId);
+    }
+
+    /** Vista del cultivo (planta, zona y estado). */
+    @Transactional(readOnly = true)
+    public CultivoVista vista(Long cultivoId) {
+        return cultivos.vista(cultivoId);
+    }
+
     /** HU-008: la planta y la zona deben ser del mismo huerto; una zona ajena es MSG-09. */
     @Transactional
     public CultivoVista registrar(Long huertoId, CultivoSolicitud s) {

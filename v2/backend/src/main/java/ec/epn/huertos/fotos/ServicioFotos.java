@@ -70,13 +70,22 @@ public class ServicioFotos {
                              WHERE p.foto_id = :id AND p.ficha_version_id IS NOT NULL
                                AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
                             UNION ALL
+                            -- Siembra vigente de un huerto público: sustenta la insignia de V1 (RN-08).
                             SELECT 1 FROM actividad_version v
                               JOIN actividad a ON a.id = v.actividad_id
                               JOIN cultivo c ON c.id = a.cultivo_id
                               JOIN planta p ON p.id = c.planta_id
-                              JOIN huerto h ON h.id = c.huerto_id
-                             WHERE v.foto_id = :id AND p.ficha_version_id IS NOT NULL
-                               AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
+                             WHERE v.foto_id = :id AND a.tipo = 'SIEMBRA' AND p.ficha_version_id IS NOT NULL
+                               AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = a.huerto_id)
+                               AND v.numero = (SELECT MAX(otra.numero)
+                                                 FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id)
+                            UNION ALL
+                            -- Foto autorizada por el líder para la galería, de una versión vigente (HU-055, HU-056).
+                            SELECT 1 FROM foto_publicacion fp
+                              JOIN actividad_version v ON v.id = fp.actividad_version_id
+                              JOIN actividad a ON a.id = v.actividad_id
+                             WHERE fp.foto_id = :id AND fp.retirada_en IS NULL
+                               AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = a.huerto_id)
                                AND v.numero = (SELECT MAX(otra.numero)
                                                  FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id))
                         """)
@@ -100,8 +109,8 @@ public class ServicioFotos {
         return jdbc.sql("""
                         SELECT p.huerto_id FROM planta p WHERE p.foto_id = :id
                         UNION
-                        SELECT c.huerto_id FROM actividad_version v
-                          JOIN actividad a ON a.id = v.actividad_id JOIN cultivo c ON c.id = a.cultivo_id
+                        SELECT a.huerto_id FROM actividad_version v
+                          JOIN actividad a ON a.id = v.actividad_id
                          WHERE v.foto_id = :id
                         UNION
                         SELECT x.huerto_id FROM expediente_huerto_foto ef

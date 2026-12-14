@@ -29,7 +29,7 @@ class SiembraController {
     @PostMapping(path = "/api/cultivos/{id}/siembras", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<SiembraVista> registrar(@PathVariable Long id, @ModelAttribute SiembraSolicitud solicitud,
                                            @RequestPart(name = "foto", required = false) MultipartFile foto) {
-        Registro r = servicio.registrar(id, solicitud, foto);
+        Registro r = servicio.registrarSiembra(id, solicitud, foto);
         return ResponseEntity.status(r.creada() ? HttpStatus.CREATED : HttpStatus.OK).body(r.siembra());
     }
 
@@ -43,13 +43,13 @@ class SiembraController {
     @PostMapping(path = "/api/siembras/{id}/correcciones", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<SiembraVista> corregir(@PathVariable Long id, @ModelAttribute CorreccionSolicitud solicitud,
                                           @RequestPart(name = "foto", required = false) MultipartFile foto) {
-        Registro r = servicio.corregir(id, solicitud, foto);
+        Registro r = servicio.corregirSiembra(id, solicitud, foto);
         return ResponseEntity.status(r.creada() ? HttpStatus.CREATED : HttpStatus.OK).body(r.siembra());
     }
 
     /** HU-017: versiones de la siembra, de la más reciente a la más antigua. */
     @GetMapping("/api/siembras/{id}/historial")
     HistorialVista historial(@PathVariable Long id) {
-        return servicio.historial(id);
+        return servicio.historialSiembra(id);
     }
 }

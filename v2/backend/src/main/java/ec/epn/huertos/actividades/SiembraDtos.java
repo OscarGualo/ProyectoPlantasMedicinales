@@ -43,8 +43,12 @@ public final class SiembraDtos {
                                String descripcion, String fotoUrl, CondicionVista condicion) {
     }
 
-    /** Bitácora de un cultivo: su vista, la zona horaria del huerto y las siembras vigentes. */
-    public record BitacoraVista(CultivoVista cultivo, String zonaHoraria, List<SiembraVista> siembras) {
+    /**
+     * Bitácora de un cultivo: su vista, la zona horaria del huerto, las siembras vigentes (contrato de V1) y los
+     * hechos vigentes de todas sus etapas (V2).
+     */
+    public record BitacoraVista(CultivoVista cultivo, String zonaHoraria, List<SiembraVista> siembras,
+                                List<ActividadDtos.ActividadVista> actividades) {
     }
 
     /**

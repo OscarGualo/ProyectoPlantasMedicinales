@@ -13,8 +13,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Identidad estable de un hecho del ciclo de cultivo (RN-04). Sus datos viven en versiones de solo inserción
- * (RN-07, AD-08). En la versión 1 el único tipo es la siembra.
+ * Identidad estable de un hecho del ciclo (RN-04). Sus datos viven en versiones de solo inserción (RN-07, AD-08)
+ * y su complemento {@link DetalleEtapa}. La preparación es de zona y no tiene cultivo.
  */
 @Entity
 @Table(name = "actividad")
@@ -22,19 +22,20 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Actividad {
 
-    public static final String SIEMBRA = "SIEMBRA";
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "cultivo_id", nullable = false, updatable = false)
+    @Column(name = "huerto_id", nullable = false, updatable = false)
+    private Long huertoId;
+
+    @Column(name = "cultivo_id", updatable = false)
     private Long cultivoId;
 
     @Column(nullable = false, updatable = false)
     private String tipo;
 
-    /** Clave que la interfaz genera al abrir el formulario: un reenvío no crea otra siembra (HU-014 CA-02). */
+    /** Clave que la interfaz genera al abrir el formulario: un reenvío no crea otro hecho (HU-014 CA-02). */
     @Column(name = "clave_envio", nullable = false, updatable = false, unique = true)
     private UUID claveEnvio;
 
@@ -47,14 +48,20 @@ public class Actividad {
     @Column(name = "registrada_en", nullable = false, updatable = false)
     private Instant registradaEn;
 
-    static Actividad siembra(Long cultivoId, UUID claveEnvio, String huellaEnvio, Long autorId, Instant ahora) {
+    static Actividad nueva(Etapa etapa, Long huertoId, Long cultivoId, UUID claveEnvio, String huellaEnvio,
+                           Long autorId, Instant ahora) {
         Actividad a = new Actividad();
+        a.huertoId = huertoId;
         a.cultivoId = cultivoId;
-        a.tipo = SIEMBRA;
+        a.tipo = etapa.name();
         a.claveEnvio = claveEnvio;
         a.huellaEnvio = huellaEnvio;
         a.autorId = autorId;
         a.registradaEn = ahora;
         return a;
+    }
+
+    public Etapa etapa() {
+        return Etapa.valueOf(tipo);
     }
 }

@@ -67,4 +67,10 @@ public class ServicioVisibilidadPublica {
                 .query(Long.class)
                 .optional();
     }
+
+    /** Huertos públicos en este momento (elegibles para el ranking, RV2-17.3). */
+    @Transactional(readOnly = true)
+    public java.util.List<Long> huertosPublicos() {
+        return jdbc.sql("SELECT huerto_id FROM huerto_publico ORDER BY huerto_id").query(Long.class).list();
+    }
 }

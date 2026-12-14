@@ -39,8 +39,11 @@ public class ServicioAprender {
                                String url) {
     }
 
-    /** {@code LeccionVista}: la versión vigente con sus pasos en el texto y las fuentes que la respaldan. */
-    public record LeccionVista(String codigo, String titulo, String contenido, int version,
+    /**
+     * {@code LeccionVista}: la versión vigente con sus pasos en el texto y las fuentes que la respaldan. {@code versionId}
+     * permite reconocer la lección que referencia una misión (M10 solo guarda la versión, Figura 25).
+     */
+    public record LeccionVista(String codigo, Long versionId, String titulo, String contenido, int version,
                                List<FuenteCitada> fuentes) {
     }
 
@@ -69,7 +72,7 @@ public class ServicioAprender {
             if (cs.isEmpty()) {
                 continue; // una edición sin fuente no se publica
             }
-            lista.add(new LeccionVista(l.getCodigo(), v.getTitulo(), v.getContenido(), v.getNumero(),
+            lista.add(new LeccionVista(l.getCodigo(), v.getId(), v.getTitulo(), v.getContenido(), v.getNumero(),
                     cs.stream().map(c -> citada(porFuente.get(c.getFuenteId()), c.getLocalizador())).toList()));
         }
         return lista;

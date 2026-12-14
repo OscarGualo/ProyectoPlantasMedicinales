@@ -55,6 +55,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -74,7 +75,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
-public class ServicioActividades {
+public class ServicioActividades implements ConsultaRespaldos {
 
     private static final DateTimeFormatter FECHA_LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     private static final int MOTIVO_MAXIMO = 500;
@@ -458,6 +459,7 @@ public class ServicioActividades {
 
     /** HU-032: hechos del huerto en el período, por fecha local del hecho (máximo 366 días). */
     @Transactional(readOnly = true)
+    @Override
     public List<HechoVista> calendarioHechos(Long huertoId, LocalDate desde, LocalDate hasta) {
         acceso.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_47);
         ZoneId zona = huertos.zonaHoraria(huertoId);
@@ -556,6 +558,7 @@ public class ServicioActividades {
      * llama, con el ámbito del huerto del hecho.
      */
     @Transactional(readOnly = true)
+    @Override
     public Optional<HechoRespaldo> hechoParaRespaldo(Long actividadId) {
         Optional<Actividad> encontrada = actividades.findById(actividadId);
         if (encontrada.isEmpty()) {
@@ -593,6 +596,41 @@ public class ServicioActividades {
         return Optional.of(new HechoRespaldo(a.getId(), a.getHuertoId(), a.getCultivoId(), d.getZonaId(),
                 a.etapa().name(), v.getId(), v.getNumero(), v.getFechaHecho(), v.getFotoId(), clipId,
                 ctx.lunar().name(), controles, antecedentes, loteId, previa));
+    }
+
+    // ---------------------------------------------------------------- ConsultaRespaldos (M10)
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ActividadVersion> revisionesVigentes(Long cultivoId) {
+        return versiones.vigentesDeCultivo(cultivoId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, RevisionHecho> revisiones(Collection<Long> actividadVersionIds) {
+        if (actividadVersionIds.isEmpty()) {
+            return Map.of();
+        }
+        List<ActividadVersion> vs = versiones.findAllById(actividadVersionIds);
+        Map<Long, Actividad> porActividad = actividades.findAllById(vs.stream().map(ActividadVersion::getActividadId)
+                .collect(Collectors.toSet())).stream().collect(Collectors.toMap(Actividad::getId, a -> a));
+        return vs.stream().collect(Collectors.toMap(ActividadVersion::getId, v -> new RevisionHecho(v.getId(),
+                v.getActividadId(), porActividad.get(v.getActividadId()).etapa().name(), v.getFechaHecho(),
+                v.getNumero())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Long> revisionesDe(Long actividadId) {
+        return versiones.findByActividadIdOrderByNumeroDesc(actividadId).stream().map(ActividadVersion::getId)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, String> resultadosControl(Collection<Long> resultadoItemIds) {
+        return checklist.resultados(resultadoItemIds);
     }
 
     private ChecklistVista vistaChecklist(Actividad a, ActividadVersion v) {

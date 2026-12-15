@@ -24,6 +24,9 @@ RUN ./mvnw -q -B package -DskipTests
 
 # 3. Ejecución: solo el JRE y el archivo de la aplicación, con un usuario sin privilegios.
 FROM eclipse-temurin:21-jre
+# Versión del candidato (commit de la entrega, AD-V2-12): CI la pasa con --build-arg APP_VERSION=<sha>.
+ARG APP_VERSION=desarrollo
+ENV APP_VERSION=${APP_VERSION}
 RUN groupadd --system huertos && useradd --system --gid huertos huertos
 WORKDIR /app
 COPY --from=backend /app/backend/target/huertos-medicinales.jar app.jar

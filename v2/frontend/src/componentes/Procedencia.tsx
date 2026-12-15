@@ -5,7 +5,12 @@ export const MSG_41 = 'Dato no informado en la fuente autorizada.'
 
 /** Texto de un dato institucional o MSG-41 si falta. */
 export function dato(valor: string | null | undefined) {
-  return valor && valor.trim() !== '' ? valor : <span className="no-informado">{MSG_41}</span>
+  return valor && valor.trim() !== '' ? valor : (
+    <span className="no-informado">
+      <span aria-hidden="true">No especificado</span>
+      <span className="solo-lectores">{MSG_41}</span>
+    </span>
+  )
 }
 
 /** Título y autoría de una fuente, como se cita en el producto. */

@@ -211,7 +211,7 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
     <li className="revelar" style={{ '--orden': Math.min(orden, 8) } as CSSProperties}>
       <article className={`etiqueta planta${planta.fotoUrl || lamina ? '' : ' planta-sin-figura'}`}>
         {planta.fotoUrl ? (
-          <figure className="planta-figura">
+          <figure className="planta-figura planta-figura--propia">
             <img
               src={planta.fotoUrl}
               alt={`Fotografía de ${planta.nombreComun} en el huerto`}
@@ -228,7 +228,11 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
               {lamina.pie} (Köhler, 1887). <a href={lamina.fuente}>Fuente</a>
             </figcaption>
           </figure>
-        ) : null}
+        ) : (
+          <div className="planta-figura planta-figura--vacia" aria-label="Esta planta no tiene fotografía">
+            <span>Sin fotografía</span>
+          </div>
+        )}
 
         <div className="planta-cuerpo">
           <div className="cabeza">
@@ -269,9 +273,26 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
             )}
           </dl>
           {planta.descripcion && <p style={{ margin: 0 }}>{planta.descripcion}</p>}
-          {planta.procedencia ? (
-            <Procedencia fuente={planta.procedencia.fuente} referencia={planta.procedencia.referenciaContenido}
-              version={planta.procedencia.versionReferencia} />
+          {planta.procedencia?.fuente ? (
+            <details className="fuente procedencia-compacta">
+              <summary>
+                Fuente: {planta.procedencia.fuente.institucion?.includes('Ministerio de Salud Pública') ? 'MSP' : planta.procedencia.fuente.institucion || 'Fuente institucional'}{planta.procedencia.fuente.anio ? ` (${planta.procedencia.fuente.anio})` : ''} · Ver referencia completa
+              </summary>
+              <div className="procedencia-detalle">
+                <p>{planta.procedencia.fuente.titulo}</p>
+                {planta.procedencia.fuente.institucion && <p>Institución: {planta.procedencia.fuente.institucion}</p>}
+                {planta.procedencia.fuente.localizador && <p>Localizador: {planta.procedencia.fuente.localizador}</p>}
+                {planta.procedencia.referenciaContenido && <p>Referencia: {planta.procedencia.referenciaContenido}</p>}
+                <p>Versión: {planta.procedencia.versionReferencia}</p>
+                {planta.procedencia.fuente.url && (
+                  <a href={planta.procedencia.fuente.url} target="_blank" rel="noopener noreferrer">
+                    Consultar documento original ↗
+                  </a>
+                )}
+              </div>
+            </details>
+          ) : planta.procedencia ? (
+            <Procedencia fuente={null} />
           ) : (
             <p className="fuente">Fuente: {planta.fuente}</p>
           )}

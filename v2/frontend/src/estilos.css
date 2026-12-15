@@ -813,7 +813,7 @@ img {
   margin: 0;
   display: grid;
   gap: var(--e-5);
-  align-items: start;
+  align-items: stretch;
 }
 
 @media (min-width: 900px) {
@@ -825,24 +825,26 @@ img {
 .planta {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  align-content: start;
 }
 
-@media (min-width: 560px) {
-  .planta {
-    grid-template-columns: 42% minmax(0, 1fr);
-  }
+.planta {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .planta-figura {
   margin: 0;
+  width: 100%;
   background: var(--banda);
   display: flex;
   flex-direction: column;
 }
 
 .planta-figura img {
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center 30%;
 }
@@ -855,18 +857,18 @@ img {
   font-style: italic;
 }
 
-@media (max-width: 559px) {
-  .planta-figura img {
-    aspect-ratio: 16 / 10;
-  }
+.planta-figura--vacia {
+  align-self: stretch;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--e-3);
+  color: var(--tinta-suave);
+  font-size: var(--t-nota);
+  text-align: center;
 }
-
-@media (min-width: 560px) {
-  .planta.planta-sin-figura {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .planta-cuerpo {
   display: flex;
   flex-direction: column;
@@ -897,6 +899,43 @@ img {
   padding-top: var(--e-2);
   font-size: var(--t-nota);
   color: var(--tinta-suave);
+}
+
+
+.planta-cuerpo .procedencia-compacta {
+  margin: 0;
+  padding-top: var(--e-2);
+}
+
+.procedencia-compacta summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--enlace);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.procedencia-compacta summary:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 3px;
+}
+
+.procedencia-detalle {
+  padding: var(--e-2) 0 0 var(--e-3);
+  overflow-wrap: anywhere;
+}
+
+.procedencia-detalle p {
+  margin: 0 0 var(--e-2);
+}
+
+.procedencia-detalle a {
+  display: inline-block;
+  min-height: 44px;
+  padding-top: var(--e-2);
+  color: var(--enlace);
+  font-weight: 600;
 }
 
 /* ---------- Ficha: zonas y cultivos ---------- */

@@ -22,7 +22,10 @@ services:
   # Aplicación completa (frontend + backend en una imagen). Solo arranca con --profile app.
   app:
     profiles: ["app"]
-    build: .
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
     image: huertos-medicinales
     depends_on:
       postgres:
@@ -35,6 +38,8 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       # En local se usa http; en el hosting con https debe quedar en true (valor por defecto de la imagen).
       COOKIE_SECURE: "false"
+      # Instancia de demostración con datos ficticios: la interfaz muestra el aviso académico (RT-V2-01).
+      DEMOSTRACION: ${DEMOSTRACION:-true}
     ports:
       - "${APP_PORT:-8080}:8080"
 

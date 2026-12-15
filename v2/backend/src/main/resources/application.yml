@@ -44,6 +44,11 @@ huertos:
   clips:
     max-bytes: ${CLIP_MAX_BYTES:5242880}
     max-duracion-ms: ${CLIP_MAX_DURACION_MS:30000}
+  entorno:
+    # Instancia con datos ficticios de demostración (RT-V2-01): la interfaz muestra el aviso académico.
+    demostracion: ${DEMOSTRACION:false}
+    # Versión del candidato (commit de la entrega, AD-V2-12); la imagen la recibe al construirse.
+    version: ${APP_VERSION:desarrollo}
   reloj:
     # Instante fijo opcional (ISO-8601). Solo se usa en pruebas; vacío = reloj del sistema.
     fijo: ${RELOJ_FIJO:}

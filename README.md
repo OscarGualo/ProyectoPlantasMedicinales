@@ -67,9 +67,20 @@ docker compose --profile app up -d --build
 La primera construcción tarda unos minutos (descarga dependencias de Node y Maven). Luego abre
 **http://localhost:8080**.
 
-- Ingresa en **http://localhost:8080/ingresar** con `lider.demo1`, `lider.demo2` o `lider.demo3` y la clave que
-  pusiste en `DEMO_PASSWORD`.
-- Los datos son de demostración y ficticios (migración `V2__demo.sql`): tres huertos publicados en el mapa.
+- Ingresa en **http://localhost:8080/ingresar** con una cuenta de demostración por perfil y la clave que pusiste en
+  `DEMO_PASSWORD`:
+
+  | Cuenta | Perfil | Qué puede recorrer |
+  |---|---|---|
+  | `lider.demo1` | Líder de Sumak Kawsay | Gestión del huerto, comunidad, misiones y la revisión de un aporte pendiente del foro |
+  | `lider.demo2`, `lider.demo3` | Líderes de Hampi y Jambi Muyu | Gestión de su huerto; Jambi Muyu queda sin enviar al MSP |
+  | `participante.demo` | Integrante de Sumak Kawsay | Mis misiones, foro (un tema publicado con respuesta y uno pendiente) |
+  | `msp.demo` | Representante del MSP | Panel de expedientes y catálogo institucional |
+  | `moderador.demo` | Moderación nacional del foro | Retiro de aportes publicados con regla y motivo |
+
+- Todos los datos son ficticios (migraciones `V2__demo.sql` y `V9__verificacion_demo.sql`): dos huertos publicados
+  en el mapa con una validación ficticia del MSP. El pie de cada pantalla lo avisa cuando `DEMOSTRACION=true` y
+  muestra la versión del candidato (`APP_VERSION`).
 
 | Acción | Comando |
 |---|---|
@@ -191,7 +202,7 @@ Si la base está en la misma red privada del servicio, puede no hacer falta.
 
 ### 4. Comprobar el despliegue
 
-- `https://<tu-servicio>/` muestra el mapa con los tres huertos de demostración.
+- `https://<tu-servicio>/` muestra el mapa con los dos huertos publicados de demostración.
 - `https://<tu-servicio>/huertos/1/reto` carga el reto (las rutas de la aplicación las resuelve el backend).
 - Ingresa con `lider.demo1` y la `DEMO_PASSWORD` del servicio.
 
@@ -219,7 +230,9 @@ repositorio.
 | `DB_URL` | `jdbc:postgresql://localhost:5433/huertos` | Conexión JDBC a PostgreSQL |
 | `DB_USER` | `huertos` | Usuario de la base |
 | `DB_PASSWORD` | `huertos` | Clave de la base |
-| `DEMO_PASSWORD` | vacía | Clave de los líderes de demostración; vacía = nadie puede ingresar |
+| `DEMO_PASSWORD` | vacía | Clave de las cuentas de demostración; vacía = nadie puede ingresar |
+| `DEMOSTRACION` | `false` (`true` en `docker-compose.yml`) | Muestra en el pie el aviso de datos ficticios (RT-V2-01) |
+| `APP_VERSION` | `desarrollo` | Versión del candidato que muestra el pie; CI la fija al commit al construir la imagen |
 | `COOKIE_SECURE` | `false` (`true` en la imagen) | La cookie de sesión solo viaja por HTTPS |
 | `PORT` | `8080` | Puerto HTTP de la aplicación |
 

@@ -111,4 +111,4 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Construir la imagen
-        run: docker build -t huertos-medicinales:${{ github.sha }} .
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t huertos-medicinales:${{ github.sha }} .

@@ -172,7 +172,7 @@ Una retícula y un par de márgenes (`clamp(16px, 4vw, 40px)`, ancho máximo 118
 El campo de la bolsa sangra a todo el ancho con unidades de contenedor (`cqw`) para no contar la barra de
 desplazamiento. En el inicio, el mapa entra como ventana de la etiqueta y solapa 120 px el borde del campo verde.
 Más espacio sobre un encabezado (72 px) que debajo (16 px). Celular primero; barra inferior de navegación por debajo
-de 768 px; la barra superior solo es fija en escritorio.
+de 1024 px (celular y tableta vertical); la barra superior solo es fija desde 1024 px.
 
 ## Elevation & Depth
 
@@ -204,8 +204,12 @@ Los campos de formulario sí llevan borde (2 px, `campo-borde`): es la convenci�
 con `aria-describedby`, foco en el primer campo inválido, fondo `error-fondo`.
 
 ### Navigation
-Barra plana en el verde de la bolsa: marca, tres destinos con ícono y texto, indicador inferior de 4 px. En
-celular, barra inferior en papel con el destino activo en banda y franja superior. Cerrar sesión es un botón aparte.
+Barra plana en el verde de la bolsa: marca, destinos con ícono y texto, indicador inferior de 4 px. Por debajo de
+1024 px, barra inferior en papel con el destino activo en banda y franja superior: Mapa, Calendario, Aprender, el
+destino principal del perfil y **Más**, que agrupa foro, ranking, cuenta, destinos secundarios del perfil y fuentes
+en una lista de filas de papel separadas por bandas. Desde 1024 px, la barra superior lleva los mismos destinos más
+el foro y también termina en «Más» (1100 px útiles no admiten todos los destinos de un perfil). Por debajo de
+1280 px usa los rótulos cortos («Calendario», «Cuenta») y cerrar sesión, botón aparte, queda solo con su ícono.
 
 ### Lámina botánica
 Lámina de colección abierta que ilustra la **especie**, con pie que lo dice y enlace a la fuente; nunca se presenta

@@ -394,7 +394,9 @@ img {
   color: var(--sobre-bolsa);
 }
 
-@media (min-width: 768px) {
+/* La barra superior reemplaza a la inferior desde 1024 px: en tableta vertical la barra inferior conserva los
+   destinos con texto sin desbordar (HU-Q-19 CA-01). */
+@media (min-width: 1024px) {
   .barra {
     position: sticky;
     top: 0;
@@ -406,15 +408,6 @@ img {
 
   .nav-inferior {
     display: none;
-  }
-
-  .solo-escritorio {
-    display: inline;
-  }
-
-  .boton-salir {
-    width: auto;
-    padding: var(--e-1) var(--e-4);
   }
 
   .contenido {
@@ -3564,9 +3557,10 @@ textarea.control {
   color: var(--error);
 }
 
+/* El formulario de retiro se separa del hilo por un paso de tono (fondo de error), no por una línea lateral. */
 .retiro-foro {
-  border-left: 4px solid var(--error);
-  padding-left: var(--e-3);
+  background: var(--error-fondo);
+  padding: var(--e-3) var(--e-4);
 }
 
 .reglas-foro {
@@ -3585,14 +3579,36 @@ textarea.control {
   font-size: var(--t-nota);
 }
 
-/* El foro entra en la barra de escritorio solo cuando cabe junto a los otros seis destinos. */
-.nav-escritorio a.solo-amplio {
+/* Niveles de la barra superior (componentes/destinos.ts): el foro entra desde 1024 px; ranking, cuenta y los
+   destinos secundarios del perfil siempre van en «Más». Por debajo de 1280 px los rótulos se acortan y cerrar
+   sesión queda solo con su ícono, para que la barra quepa en 1024 px. */
+.nav-escritorio a.solo-amplio,
+.nav-escritorio .rotulo-largo {
   display: none;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .nav-escritorio a.solo-amplio {
     display: inline-flex;
+  }
+}
+
+@media (min-width: 1280px) {
+  .nav-escritorio .rotulo-largo {
+    display: inline;
+  }
+
+  .nav-escritorio .rotulo-corto {
+    display: none;
+  }
+
+  .solo-escritorio {
+    display: inline;
+  }
+
+  .boton-salir {
+    width: auto;
+    padding: var(--e-1) var(--e-4);
   }
 }
 
@@ -3643,5 +3659,96 @@ textarea.control {
 @media (max-width: 640px) {
   .respuestas {
     padding-left: var(--e-2);
+  }
+}
+
+/* ---------- Identificación del entorno (RT-V2-01, AD-V2-12) ---------- */
+/* Aviso de demostración: una banda de papel sobre la bolsa, para que no se confunda con el texto del pie. */
+.pie-demostracion {
+  margin: 0;
+  max-width: 70ch;
+  padding: var(--e-3) var(--e-4);
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.pie-version {
+  margin: 0;
+  font-size: var(--t-nota);
+  color: var(--sobre-bolsa-suave);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Más (destinos fuera de la barra) ---------- */
+.grupo-destinos {
+  margin-top: var(--e-7);
+}
+
+.grupo-destinos h2 {
+  font-size: var(--t-3);
+  margin-bottom: var(--e-3);
+}
+
+.lista-destinos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  background: var(--banda);
+  max-width: 44rem;
+}
+
+.lista-destinos a {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+  min-height: 64px;
+  padding: var(--e-3) var(--e-4);
+  background: var(--papel);
+  color: var(--tinta);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color var(--m-rapido) ease;
+}
+
+.lista-destinos a > svg:first-child {
+  flex: none;
+  color: var(--enlace);
+}
+
+.destino-texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.destino-nombre {
+  font-weight: 700;
+}
+
+.destino-detalle {
+  color: var(--tinta-suave);
+  font-size: var(--t-nota);
+  overflow-wrap: anywhere;
+}
+
+.destino-ir {
+  flex: none;
+  color: var(--tinta-suave);
+}
+
+.lista-destinos a:active {
+  background: var(--banda);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lista-destinos a:hover {
+    background: var(--banda);
+  }
+
+  .lista-destinos a:hover .destino-nombre {
+    text-decoration: underline;
   }
 }

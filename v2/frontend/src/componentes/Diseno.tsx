@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { BookOpenText, CalendarDots, ChatsCircle, Flag, IdentificationCard, Leaf, MapTrifold, Plant, SealCheck, SignIn, SignOut, Trophy } from '@phosphor-icons/react'
+import { DotsThreeCircle, Leaf, SignOut } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
-import { tieneFacultad } from '../api/tipos'
+import { CLASE_NIVEL, coincide, destinosDe } from './destinos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
+import { api } from '../api/cliente'
+
+/** Identificación del entorno (GET /api/publico/entorno; RT-V2-01 y AD-V2-12). */
+interface Entorno {
+  demostracion: boolean
+  version: string
+}
 
 /**
- * Estructura común: barra plana en el verde de la bolsa (marca, tres destinos, sesión). En celulares la
+ * Estructura común: barra plana en el verde de la bolsa (marca, destinos, sesión). Por debajo de 1024 px la
  * navegación baja a una barra inferior con ícono y texto; cerrar sesión queda separado de ella.
  */
 export function Diseno() {
@@ -17,6 +24,11 @@ export function Diseno() {
   const { pathname } = useLocation()
   const principal = useRef<HTMLElement>(null)
   const primeraCarga = useRef(true)
+  const [entorno, setEntorno] = useState<Entorno | null>(null)
+
+  useEffect(() => {
+    api.get<Entorno>('/api/publico/entorno').then(setEntorno).catch(() => setEntorno(null))
+  }, [])
 
   // Al cambiar de pantalla, el foco va al contenido para los lectores de pantalla.
   useEffect(() => {
@@ -42,29 +54,9 @@ export function Diseno() {
     }
   }
 
-  // Destinos por perfil (HU-001 CA-01): como máximo cinco, para la barra inferior en celulares.
-  // El ranking siempre está en la barra de escritorio; en la barra inferior, solo mientras quepa (cinco destinos).
-  const destinos: { a: string; texto: string; corto?: string; icono: typeof MapTrifold; fin: boolean; soloEscritorio?: boolean; soloAmplio?: boolean }[] = [
-    { a: '/', texto: 'Mapa', icono: MapTrifold, fin: true },
-    { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', icono: CalendarDots, fin: false },
-    { a: '/aprender', texto: 'Aprender', icono: BookOpenText, fin: false },
-    { a: '/ranking', texto: 'Ranking', icono: Trophy, fin: false, soloEscritorio: sesion.autenticado },
-    // El foro va en la barra de las pantallas amplias; en tabletas y celulares se llega desde el pie (la barra
-    // de escritorio ya ocupa su ancho con seis destinos y la inferior admite cinco).
-    { a: '/foro', texto: 'Foro', icono: ChatsCircle, fin: false, soloEscritorio: true, soloAmplio: true },
-  ]
-  if (!sesion.autenticado) {
-    destinos.push({ a: '/ingresar', texto: 'Ingresar', icono: SignIn, fin: false })
-  } else {
-    if (sesion.huertos.length > 0) destinos.push({ a: '/gestion', texto: 'Mi huerto', icono: Plant, fin: false })
-    else if (sesion.comunidades.length > 0) destinos.push({ a: '/progreso', texto: 'Mis misiones', corto: 'Misiones', icono: Flag, fin: false })
-    if (tieneFacultad(sesion, 'REVISION_MSP')) {
-      destinos.push({ a: '/msp', texto: 'Panel MSP', icono: SealCheck, fin: false })
-    } else if (tieneFacultad(sesion, 'CATALOGO_MSP')) {
-      destinos.push({ a: '/msp/catalogo', texto: 'Catálogo MSP', corto: 'Catálogo', icono: SealCheck, fin: false })
-    }
-    destinos.push({ a: '/cuenta', texto: 'Mi cuenta', corto: 'Cuenta', icono: IdentificationCard, fin: false })
-  }
+  const destinos = destinosDe(sesion)
+  // «Más» se marca activo cuando la pantalla abierta es uno de los destinos que agrupa.
+  const enMas = pathname === '/mas' || destinos.some((d) => d.nivel !== 'base' && coincide(pathname, d.a))
 
   return (
     <div className="pagina">
@@ -80,12 +72,21 @@ export function Diseno() {
           </Link>
 
           <nav className="nav-escritorio" aria-label="Principal">
-            {destinos.map(({ a, texto, icono: Icono, fin, soloAmplio }) => (
-              <NavLink key={a} to={a} end={fin} className={soloAmplio ? 'solo-amplio' : undefined}>
+            {destinos.filter((d) => d.nivel !== 'mas').map(({ a, texto, corto, icono: Icono, fin, nivel }) => (
+              <NavLink key={a} to={a} end={fin} className={CLASE_NIVEL[nivel]}>
                 <Icono size={20} aria-hidden="true" />
-                {texto}
+                {corto ? (
+                  <>
+                    <span className="rotulo-largo">{texto}</span>
+                    <span className="rotulo-corto">{corto}</span>
+                  </>
+                ) : texto}
               </NavLink>
             ))}
+            <Link to="/mas" className={enMas ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
+              <DotsThreeCircle size={20} aria-hidden="true" />
+              Más
+            </Link>
           </nav>
 
           {sesion.autenticado && (
@@ -113,6 +114,12 @@ export function Diseno() {
       <footer className="pie">
         <div className="pie-interior">
           <p className="pie-nombre">Huertos Medicinales Comunitarios</p>
+          {entorno?.demostracion && (
+            <p className="pie-demostracion">
+              <strong>Demostración académica (EPN).</strong> Los huertos, comunidades, personas, expedientes y aportes
+              de esta instancia son ficticios.
+            </p>
+          )}
           <p>
             Aplicación educativa de huertos medicinales con información de los lineamientos del MSP. El contenido se atribuye a su
             fuente y no reemplaza la atención de salud.
@@ -126,11 +133,12 @@ export function Diseno() {
             <Link to="/foro">Foro de las comunidades</Link> ·{' '}
             <Link to="/ranking">Ranking de huertos</Link>.
           </p>
+          {entorno && <p className="pie-version">Versión {entorno.version}</p>}
         </div>
       </footer>
 
       <nav className="nav-inferior" aria-label="Principal (móvil)">
-        {destinos.filter((d) => !d.soloEscritorio).map(({ a, texto, corto, icono: Icono, fin }) => (
+        {destinos.filter((d) => d.nivel === 'base').map(({ a, texto, corto, icono: Icono, fin }) => (
           <NavLink key={a} to={a} end={fin}>
             {({ isActive }) => (
               <>
@@ -140,6 +148,10 @@ export function Diseno() {
             )}
           </NavLink>
         ))}
+        <Link to="/mas" className={enMas ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
+          <DotsThreeCircle size={24} weight={enMas ? 'fill' : 'regular'} aria-hidden="true" />
+          Más
+        </Link>
       </nav>
     </div>
   )

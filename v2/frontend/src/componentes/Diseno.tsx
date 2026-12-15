@@ -59,7 +59,7 @@ export function Diseno() {
   const enMas = pathname === '/mas' || destinos.some((d) => d.nivel !== 'base' && coincide(pathname, d.a))
 
   return (
-    <div className="pagina">
+    <div className={`pagina${pathname === '/aprender' ? ' pagina-aprender' : ''}`}>
       <a className="salto" href="#contenido">
         Saltar al contenido
       </a>

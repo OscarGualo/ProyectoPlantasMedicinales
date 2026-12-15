@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { BookOpenText, MoonStars } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { LeccionVista } from '../../api/tipos'
@@ -30,12 +30,27 @@ function partesDe(contenido: string): Partes {
 
 /** HU-028: prácticas del ciclo del huerto con sus pasos, condición lunar y fuente, sin iniciar sesión. */
 export function Aprender() {
+  const { hash } = useLocation()
   const [lecciones, setLecciones] = useState<LeccionVista[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     api.get<LeccionVista[]>('/api/publico/lecciones').then(setLecciones).catch((e) => setError(mensajeDe(e)))
   }, [])
+
+  // Desplazarse a la leccion indicada cuando ya este cargada.
+  useEffect(() => {
+    if (!hash || !lecciones) return
+
+    let codigo: string
+    try {
+      codigo = decodeURIComponent(hash.slice(1))
+    } catch {
+      codigo = hash.slice(1)
+    }
+
+    document.getElementById(codigo)?.scrollIntoView({ behavior: 'auto', block: 'start' })
+  }, [hash, lecciones])
 
   return (
     <>

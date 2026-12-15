@@ -21,7 +21,7 @@ export function Diseno() {
   const [errorSalida, setErrorSalida] = useState<string | null>(null)
   const [saliendo, setSaliendo] = useState(false)
   const navegar = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const principal = useRef<HTMLElement>(null)
   const primeraCarga = useRef(true)
   const [entorno, setEntorno] = useState<Entorno | null>(null)
@@ -37,8 +37,8 @@ export function Diseno() {
       return
     }
     principal.current?.focus({ preventScroll: true })
-    window.scrollTo({ top: 0 })
-  }, [pathname])
+    if (!hash) window.scrollTo({ top: 0 })
+  }, [pathname, hash])
 
   async function salir() {
     if (saliendo) return

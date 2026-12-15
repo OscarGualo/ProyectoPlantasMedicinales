@@ -38,7 +38,8 @@ export function destinosDe(sesion: Sesion): Destino[] {
   } else {
     if (sesion.huertos.length > 0) {
       rol.push({ a: '/gestion', texto: 'Mi huerto', detalle: 'Plantas, cultivos, bitácora, comunidad y revisiones del huerto que lideras.', icono: Plant, fin: false })
-    } else if (sesion.comunidades.length > 0) {
+    }
+    if (sesion.comunidades.length > 0) {
       rol.push({ a: '/progreso', texto: 'Mis misiones', corto: 'Misiones', detalle: 'Tu avance en las misiones de la campaña de tu comunidad.', icono: Flag, fin: false })
     }
     if (tieneFacultad(sesion, 'REVISION_MSP')) {

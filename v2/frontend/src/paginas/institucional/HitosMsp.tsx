@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, Eye, ProhibitInset, SealCheck, Trophy } from '@phosphor-icons/react'
+import { Camera, Check, Eye, ProhibitInset, SealCheck, Trophy } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { ExpedienteHitoVista, TipoDecisionHito } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
@@ -38,7 +38,13 @@ export function BandejaHitos() {
   }, [])
   useEffect(cargar, [cargar])
 
-  const pendientes = lista?.filter((x) => x.estado === 'PENDIENTE' && x.vigente).length ?? 0
+  // Tras decidir, el expediente pasa al historial: el aviso vive en la bandeja para no perderse con la fila.
+  const [aviso, setAviso] = useState<string | null>(null)
+  const esPendiente = (x: ExpedienteHitoVista) => x.estado === 'PENDIENTE' && x.vigente
+  const porDecidir = lista?.filter(esPendiente) ?? []
+  const historial = lista?.filter((x) => !esPendiente(x)) ?? []
+  const pendientes = porDecidir.length
+  const decidido = (mensaje: string) => { setAviso(mensaje); cargar() }
   return (
     <section className="seccion" aria-labelledby="titulo-hitos-msp">
       <h2 id="titulo-hitos-msp" className="titulo-seccion">
@@ -53,29 +59,46 @@ export function BandejaHitos() {
           Cuando un líder confirme el respaldo de una misión, aparecerá aquí.
         </Vacio>
       )}
+      <AvisoExito>{aviso}</AvisoExito>
       {lista && lista.length > 0 && (
-        <ul className="lista-gestion expedientes-hito">
-          {lista.map((x) => <FilaExpediente key={x.id} e={x} alDecidir={cargar} />)}
-        </ul>
+        <>
+          <h3 className="subtitulo-bandeja">Pendientes de decisión <span className="cifra-bandeja cifra">{pendientes}</span></h3>
+          {pendientes === 0 ? (
+            <p className="bandeja-al-dia secundario"><Check size={18} aria-hidden="true" /> No hay hitos esperando tu verificación.</p>
+          ) : (
+            <ul className="lista-gestion expedientes-hito">
+              {porDecidir.map((x) => <FilaExpediente key={x.id} e={x} alDecidir={decidido} />)}
+            </ul>
+          )}
+          {historial.length > 0 && (
+            <>
+              <h3 className="subtitulo-bandeja">Historial <span className="cifra-bandeja cifra">{historial.length}</span></h3>
+              <ul className="lista-gestion expedientes-hito lista-historial">
+                {historial.map((x) => <FilaExpediente key={x.id} e={x} alDecidir={decidido} />)}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </section>
   )
 }
 
-function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: () => void }) {
+function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (mensaje: string) => void }) {
   const fila = useRef<HTMLLIElement>(null)
   const envio = useEnvio(fila)
   const [accion, setAccion] = useState<'OBSERVADA' | 'REVOCADA' | null>(null)
   const [motivo, setMotivo] = useState('')
 
   async function decidir(tipo: TipoDecisionHito) {
+    const mensaje = tipo === 'VERIFICADA' ? `${e.huerto} · ${e.mision}: respaldo verificado.`
+      : tipo === 'OBSERVADA' ? `${e.huerto} · ${e.mision}: observación registrada.` : `${e.huerto} · ${e.mision}: verificación revocada.`
     const r = await envio.enviar(() => api.post<ExpedienteHitoVista>(`/api/msp/expedientes-hito/${e.id}/decisiones`,
-      { tipo, motivo: tipo === 'VERIFICADA' ? null : motivo, decisionPreviaId: e.decisionVigenteId }),
-    tipo === 'VERIFICADA' ? 'Respaldo verificado.' : tipo === 'OBSERVADA' ? 'Observación registrada.' : 'Verificación revocada.')
+      { tipo, motivo: tipo === 'VERIFICADA' ? null : motivo, decisionPreviaId: e.decisionVigenteId }), '')
     if (r) {
       setAccion(null)
       setMotivo('')
-      alDecidir()
+      alDecidir(mensaje)
     }
   }
 

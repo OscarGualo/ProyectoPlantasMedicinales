@@ -20,6 +20,7 @@ const enrutador = createBrowserRouter([
       { path: '/huertos/:id/reto', lazy: async () => ({ Component: (await import('./paginas/Reto')).Reto }) },
       { path: '/calendario', lazy: async () => ({ Component: (await import('./paginas/Calendario')).Calendario }) },
       { path: '/aprender', lazy: async () => ({ Component: (await import('./paginas/publico/Aprender')).Aprender }) },
+      { path: '/aprender/:practica', lazy: async () => ({ Component: (await import('./paginas/publico/Aprender')).PracticaDetalle }) },
       { path: '/ranking', lazy: async () => ({ Component: (await import('./paginas/publico/Ranking')).Ranking }) },
       { path: '/foro', lazy: async () => ({ Component: (await import('./paginas/publico/Foro')).Foro }) },
       { path: '/mas', lazy: async () => ({ Component: (await import('./paginas/publico/Mas')).Mas }) },

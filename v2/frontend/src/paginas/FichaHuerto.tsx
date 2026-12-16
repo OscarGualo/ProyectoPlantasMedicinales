@@ -5,7 +5,9 @@ import { api, mensajeDe } from '../api/cliente'
 import type { Cultivo, FichaPublica, FotoEvidencia, Planta } from '../api/tipos'
 import { AvisoError, Esqueleto, Vacio } from '../componentes/Estado'
 import { SelloEstado, SenalClasificacion } from '../componentes/Senal'
-import { laminaDe } from '../datos/laminas'
+import { claveEspecie, laminaDe } from '../datos/laminas'
+import { FOTO_ESPECIE } from '../datos/medios'
+import { Foto } from '../componentes/Foto'
 import { dato, Procedencia } from '../componentes/Procedencia'
 
 /** HU-011: la ficha pública como la etiqueta del huerto, con sus plantas y cultivos, sin datos privados. */
@@ -207,9 +209,11 @@ function Galeria({ huertoId }: { huertoId: number }) {
 /** La planta como su etiqueta: fotografía propia o lámina de la especie, campos y sello de clasificación. */
 function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
   const lamina = planta.fotoUrl ? null : laminaDe(planta.nombreCientifico)
+  const clave = claveEspecie(planta.nombreCientifico)
+  const ilustrativa = planta.fotoUrl || lamina || !clave ? null : FOTO_ESPECIE[clave] ?? null
   return (
     <li className="revelar" style={{ '--orden': Math.min(orden, 8) } as CSSProperties}>
-      <article className={`etiqueta planta${planta.fotoUrl || lamina ? '' : ' planta-sin-figura'}`}>
+      <article className={`etiqueta planta${planta.fotoUrl || lamina || ilustrativa ? '' : ' planta-sin-figura'}`}>
         {planta.fotoUrl ? (
           <figure className="planta-figura">
             <img
@@ -228,6 +232,10 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
               {lamina.pie} (Köhler, 1887). <a href={lamina.fuente}>Fuente</a>
             </figcaption>
           </figure>
+        ) : ilustrativa ? (
+          <div className="planta-figura">
+            <Foto id={ilustrativa} sizes="(min-width: 720px) 280px, 100vw" conPie />
+          </div>
         ) : null}
 
         <div className="planta-cuerpo">

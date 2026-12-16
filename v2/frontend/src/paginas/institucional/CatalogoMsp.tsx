@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, BookBookmark, Plus, ProhibitInset } from '@phosphor-icons/react'
+import { ArrowLeft, BookBookmark, Leaf, MagnifyingGlass, Plus, ProhibitInset } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { FichaMsp, FuenteUso } from '../../api/tipos'
 import { tieneFacultad } from '../../api/tipos'
@@ -11,6 +11,9 @@ import { useSesion } from '../../sesion/ContextoSesion'
 import { useEnvio } from '../gestion/useEnvio'
 import { BotonEnviar } from '../gestion/BotonEnviar'
 import { fechaHora } from './etiquetas'
+import { claveEspecie, laminaDe } from '../../datos/laminas'
+import { FOTO_ESPECIE } from '../../datos/medios'
+import { Foto } from '../../componentes/Foto'
 
 type Valores = Record<string, string>
 
@@ -62,6 +65,8 @@ export function CatalogoMsp() {
   const [error, setError] = useState<string | null>(null)
   const [editando, setEditando] = useState<FichaMsp | 'nueva' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [estado, setEstado] = useState<'todas' | 'activas' | 'desactivadas'>('todas')
 
   const cargar = useCallback(() => {
     Promise.all([api.get<FichaMsp[]>('/api/msp/fichas'), api.get<FuenteUso[]>('/api/publico/fuentes')])
@@ -69,6 +74,12 @@ export function CatalogoMsp() {
       .catch((e) => setError(mensajeDe(e)))
   }, [])
   useEffect(cargar, [cargar])
+
+  const texto = busqueda.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const visibles = (fichas ?? []).filter((f) =>
+    (estado === 'todas' || (estado === 'activas') === f.activo)
+    && (!texto || `${f.nombreComun} ${f.codigo} ${f.nombreCientifico ?? ''}`.toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').includes(texto)))
 
   const terminar = (mensaje: string | null) => {
     setEditando(null)
@@ -86,6 +97,7 @@ export function CatalogoMsp() {
         )}
         <div className="fila">
           <div>
+            <p className="cabeza-contexto">Representación del MSP</p>
             <h1>Catálogo de plantas</h1>
             <p>Fichas institucionales que los líderes pueden vincular a sus huertos, cada una con su fuente y versión.</p>
           </div>
@@ -113,8 +125,33 @@ export function CatalogoMsp() {
         {fichas === null && !error && <Cargando lineas={3} />}
         {fichas?.length === 0 && <Vacio titulo="El catálogo no tiene fichas" />}
         {fichas && fichas.length > 0 && (
-          <ul className="lista-gestion">
-            {fichas.map((f) => (
+          <div className="filtros-catalogo" role="search" aria-label="Filtrar el catálogo">
+            <label className="campo-busqueda">
+              <span>Buscar por nombre o código</span>
+              <span className="control-con-icono">
+                <MagnifyingGlass size={18} aria-hidden="true" />
+                <input className="control" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+              </span>
+            </label>
+            <label>
+              <span>Estado</span>
+              <select className="control" value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
+                <option value="todas">Todas</option>
+                <option value="activas">Activas</option>
+                <option value="desactivadas">Desactivadas</option>
+              </select>
+            </label>
+            <p className="secundario" role="status">
+              {visibles.length === fichas.length ? `${fichas.length} fichas` : `${visibles.length} de ${fichas.length} fichas`}
+            </p>
+          </div>
+        )}
+        {fichas && fichas.length > 0 && visibles.length === 0 && (
+          <Vacio titulo="Ninguna ficha coincide">Cambia la búsqueda o el estado elegido.</Vacio>
+        )}
+        {fichas && visibles.length > 0 && (
+          <ul className="lista-gestion lista-catalogo">
+            {visibles.map((f) => (
               <FilaFicha key={f.codigo} ficha={f}
                 alVersionar={() => { setAviso(null); setEditando(f) }} alDesactivar={terminar} />
             ))}
@@ -141,6 +178,7 @@ function FilaFicha({ ficha: f, alVersionar, alDesactivar }: {
 
   return (
     <li ref={fila}>
+      <MiniaturaEspecie ficha={f} />
       <div className="principal">
         <strong>{f.nombreComun} <span className="secundario">· {f.codigo}</span></strong>
         <span className="secundario">
@@ -175,6 +213,22 @@ function FilaFicha({ ficha: f, alVersionar, alDesactivar }: {
       )}
     </li>
   )
+}
+
+/** Imagen de la especie (foto ilustrativa o lámina botánica) solo como apoyo visual; el nombre ya la identifica. */
+function MiniaturaEspecie({ ficha: f }: { ficha: FichaMsp }) {
+  const clave = claveEspecie(f.nombreCientifico)
+  const foto = clave ? FOTO_ESPECIE[clave] : undefined
+  const lamina = foto ? null : laminaDe(f.nombreCientifico)
+  if (foto) return <span className="miniatura miniatura-especie"><Foto id={foto} sizes="72px" decorativa /></span>
+  if (lamina) {
+    return (
+      <span className="miniatura miniatura-especie">
+        <img src={lamina.src} alt="" width={72} height={72} loading="lazy" decoding="async" />
+      </span>
+    )
+  }
+  return <span className="miniatura miniatura-vacia" aria-hidden="true"><Leaf size={24} weight="duotone" /></span>
 }
 
 function FormularioFicha({ ficha, fuentes, alTerminar }: {

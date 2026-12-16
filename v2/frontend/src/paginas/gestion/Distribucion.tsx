@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { FloppyDisk, Plus, Trash, TreeStructure } from '@phosphor-icons/react'
+import { Check, FloppyDisk, PencilSimple, Plus, Trash, TreeStructure } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { HuertoGestion, ParteCroquis, TipoCerca, TipoHuerto, TipoZona, Zona } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando } from '../../componentes/Estado'
@@ -85,6 +85,8 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
   const [tipoCerca, setTipoCerca] = useState<TipoCerca | ''>(huerto.tipoCerca ?? '')
   const [plantilla, setPlantilla] = useState(huerto.plantilla ?? '')
   const [partes, setPartes] = useState<ParteEditable[]>(() => zonas.map(desdeZona))
+  // Parte en edición: se resalta en el plano y en la lista (REDISENO §5: plano, lista e inspector sincronizados).
+  const [activa, setActiva] = useState<string | null>(null)
   const contador = useRef(0)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
@@ -93,15 +95,25 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
     setPartes((lista) => lista.map((p) => (p.clave === clave ? { ...p, [campo]: valor } : p)))
   }
 
+  /** Abre una parte en el inspector y lleva el foco a su primer campo editable. */
+  function editar(clave: string) {
+    setActiva(clave)
+    requestAnimationFrame(() => {
+      document.getElementById(`parte-${clave}`)?.querySelector<HTMLElement>('input:not([readonly]), select')?.focus()
+    })
+  }
+
   function agregar() {
     const usados = new Set(partes.map((p) => p.codigo))
     let n = partes.filter((p) => p.tipo === 'CULTIVO').length + 1
     while (usados.has(`Z${n}`)) n += 1
     contador.current += 1
+    const clave = `nueva-${contador.current}`
     setPartes([...partes, {
-      clave: `nueva-${contador.current}`, existente: false, codigo: `Z${n}`, nombre: '', tipo: 'CULTIVO',
+      clave, existente: false, codigo: `Z${n}`, nombre: '', tipo: 'CULTIVO',
       x: '0', y: '0', ancho: '2', largo: '1',
     }])
+    editar(clave)
   }
 
   async function guardar(e: FormEvent) {
@@ -177,7 +189,8 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
         </Campo>
       </div>
 
-      <VistaCroquis partes={partes} />
+      <div className="distribucion-cuerpo">
+      <VistaCroquis partes={partes} activa={activa} alElegir={editar} />
 
       <fieldset className="partes-croquis" data-campo="partes" tabIndex={-1}>
         <legend>Partes del croquis ({partes.length})</legend>
@@ -185,7 +198,25 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
           {conCultivos && <> Cámbialos de zona en la pestaña <Link to="/gestion/cultivos">Cultivos</Link>.</>}</p>}
         <ol className="lista-partes">
           {partes.map((p) => (
-            <li key={p.clave} className={`parte parte-${p.tipo.toLowerCase()}`}>
+            <li key={p.clave} id={`parte-${p.clave}`} className={`parte parte-${p.tipo.toLowerCase()}${activa === p.clave ? ' activa' : ''}`}>
+              {activa !== p.clave ? (
+                <div className="parte-resumen">
+                  <span className="parte-codigo">{p.codigo || 'Sin código'}</span>
+                  <span className="parte-detalle">
+                    <strong>{p.nombre || TIPOS_ZONA.find((t) => t.valor === p.tipo)?.etiqueta}</strong>
+                    <span className="secundario cifra">
+                      {TIPOS_ZONA.find((t) => t.valor === p.tipo)?.etiqueta} · {p.ancho} × {p.largo} m · centro ({p.x}, {p.y})
+                    </span>
+                  </span>
+                  <button type="button" className="boton boton-secundario boton-pequeno" aria-expanded={false}
+                    aria-controls={`parte-${p.clave}`} onClick={() => editar(p.clave)}
+                    aria-label={`Editar la parte ${p.codigo || 'sin código'}`}>
+                    <PencilSimple size={18} aria-hidden="true" />
+                    Editar
+                  </button>
+                </div>
+              ) : (
+              <>
               <div className="parte-campos">
                 <label>
                   <span>Código</span>
@@ -218,8 +249,14 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
                   </label>
                 ))}
               </div>
+              <button type="button" className="boton boton-pequeno" onClick={() => setActiva(null)}>
+                <Check size={18} aria-hidden="true" />
+                Listo
+              </button>
+              </>
+              )}
               <button type="button" className="boton boton-secundario boton-pequeno"
-                onClick={() => setPartes(partes.filter((x) => x.clave !== p.clave))}
+                onClick={() => { setPartes(partes.filter((x) => x.clave !== p.clave)); if (activa === p.clave) setActiva(null) }}
                 aria-label={`Retirar la parte ${p.codigo || 'sin código'}`}>
                 <Trash size={18} aria-hidden="true" />
                 Retirar
@@ -232,6 +269,7 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
           Agregar parte
         </button>
       </fieldset>
+      </div>
 
       <div>
         <BotonEnviar enviando={envio.enviando} icono={<FloppyDisk size={20} aria-hidden="true" />}>
@@ -243,7 +281,11 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
 }
 
 /** Plano del croquis visto desde arriba; la lista de partes es su alternativa textual. */
-function VistaCroquis({ partes }: { partes: ParteEditable[] }) {
+function VistaCroquis({ partes, activa, alElegir }: {
+  partes: ParteEditable[]
+  activa: string | null
+  alElegir: (clave: string) => void
+}) {
   const validas = useMemo(() => partes
     .map((p) => ({ ...p, nx: num(p.x), ny: num(p.y), na: num(p.ancho), nl: num(p.largo) }))
     .filter((p) => [p.nx, p.ny, p.na, p.nl].every(Number.isFinite) && p.na > 0 && p.nl > 0), [partes])
@@ -265,7 +307,9 @@ function VistaCroquis({ partes }: { partes: ParteEditable[] }) {
         aria-label={`Croquis con ${validas.length} ${validas.length === 1 ? 'parte' : 'partes'}, visto desde arriba`}>
         <rect x={minX} y={minY} width={ancho} height={alto} className="croquis-terreno" />
         {validas.map((p) => (
-          <g key={p.clave} className={`croquis-${p.tipo.toLowerCase()}`}>
+          // El plano es apoyo visual: con teclado se edita en la lista, que es su alternativa completa.
+          <g key={p.clave} data-clave={p.clave} className={`croquis-${p.tipo.toLowerCase()}${activa === p.clave ? ' activa' : ''}`}
+            onClick={() => alElegir(p.clave)}>
             <rect x={p.nx - p.na / 2} y={p.ny - p.nl / 2} width={p.na} height={p.nl} />
             {/* Las partes delgadas (cercas) no llevan rótulo: no cabe y la lista las nombra. */}
             {Math.min(p.na, p.nl) >= letra * 1.4 && (

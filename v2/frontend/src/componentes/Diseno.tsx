@@ -4,6 +4,7 @@ import { DotsThreeCircle, Leaf, SignOut } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
 import { CLASE_NIVEL, coincide, destinosDe } from './destinos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
+import { CREDITO_MEDIOS } from '../datos/medios'
 import { api } from '../api/cliente'
 
 /** Identificación del entorno (GET /api/publico/entorno; RT-V2-01 y AD-V2-12). */
@@ -55,11 +56,15 @@ export function Diseno() {
   }
 
   const destinos = destinosDe(sesion)
-  // «Más» se marca activo cuando la pantalla abierta es uno de los destinos que agrupa.
+  // «Más» se marca activo solo cuando la pantalla abierta no tiene destino propio en esa barra: un destino vigente
+  // por nivel (REDISENO §3). Arriba el foro tiene su enlace; abajo vive en «Más».
+  const enMasArriba = pathname === '/mas' || destinos.some((d) => d.nivel === 'mas' && coincide(pathname, d.a))
   const enMas = pathname === '/mas' || destinos.some((d) => d.nivel !== 'base' && coincide(pathname, d.a))
+  // Tres estructuras con un solo sistema: pública editorial, trabajo del líder e institucional (REDISENO §7).
+  const variante = coincide(pathname, '/gestion') ? 'trabajo' : coincide(pathname, '/msp') ? 'institucional' : 'publica'
 
   return (
-    <div className="pagina">
+    <div className="pagina" data-variante={variante}>
       <a className="salto" href="#contenido">
         Saltar al contenido
       </a>
@@ -67,8 +72,10 @@ export function Diseno() {
       <header className="barra">
         <div className="barra-interior">
           <Link to="/" className="marca">
-            <Leaf size={22} weight="fill" aria-hidden="true" />
-            Huertos Medicinales
+            <Leaf size={24} weight="fill" aria-hidden="true" />
+            <span className="marca-texto">
+              Huertos Medicinales <span className="marca-linea">Comunitarios</span>
+            </span>
           </Link>
 
           <nav className="nav-escritorio" aria-label="Principal">
@@ -83,7 +90,7 @@ export function Diseno() {
                 ) : texto}
               </NavLink>
             ))}
-            <Link to="/mas" className={enMas ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
+            <Link to="/mas" className={enMasArriba ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
               <DotsThreeCircle size={20} aria-hidden="true" />
               Más
             </Link>
@@ -113,27 +120,37 @@ export function Diseno() {
 
       <footer className="pie">
         <div className="pie-interior">
-          <p className="pie-nombre">Huertos Medicinales Comunitarios</p>
-          {entorno?.demostracion && (
-            <p className="pie-demostracion">
-              <strong>Demostración académica (EPN).</strong> Los huertos, comunidades, personas, expedientes y aportes
-              de esta instancia son ficticios.
+          <div className="pie-identidad">
+            <p className="pie-nombre">
+              <Leaf size={22} weight="fill" aria-hidden="true" />
+              Huertos Medicinales Comunitarios
             </p>
-          )}
-          <p>
-            Aplicación educativa de huertos medicinales con información de los lineamientos del MSP. El contenido se atribuye a su
-            fuente y no reemplaza la atención de salud.
-          </p>
-          <p>
+            <p>
+              Aplicación educativa de huertos medicinales con información de los lineamientos del MSP. El contenido se
+              atribuye a su fuente y no reemplaza la atención de salud.
+            </p>
+            {entorno?.demostracion && (
+              <p className="pie-demostracion">
+                <strong>Demostración académica (EPN).</strong> Los huertos, comunidades, personas, expedientes y
+                aportes de esta instancia son ficticios.
+              </p>
+            )}
+          </div>
+          <nav className="pie-enlaces" aria-label="Pie de página">
+            <Link to="/fuentes">Fuentes del producto</Link>
+            <Link to="/foro">Foro de las comunidades</Link>
+            <Link to="/ranking">Ranking de huertos</Link>
+            <Link to="/mas">Más destinos y ayuda</Link>
+          </nav>
+          <p className="pie-creditos">
+            Fotografías y videos ilustrativos: {CREDITO_MEDIOS} (detalle en <Link to="/fuentes">Fuentes</Link>).
             Láminas botánicas: {CREDITO_LAMINAS}, vía{' '}
             <a href="https://commons.wikimedia.org/wiki/Category:K%C3%B6hler%27s_Medizinal-Pflanzen">
               Wikimedia Commons
             </a>
-            . Mapa: © colaboradores de OpenStreetMap. <Link to="/fuentes">Fuentes del producto</Link> ·{' '}
-            <Link to="/foro">Foro de las comunidades</Link> ·{' '}
-            <Link to="/ranking">Ranking de huertos</Link>.
+            . Mapa: © colaboradores de OpenStreetMap.
+            {entorno && <> <span className="pie-version">Versión {entorno.version}</span></>}
           </p>
-          {entorno && <p className="pie-version">Versión {entorno.version}</p>}
         </div>
       </footer>
 

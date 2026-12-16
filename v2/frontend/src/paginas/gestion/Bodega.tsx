@@ -11,6 +11,7 @@ import type {
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useDatosHuertoGestionado } from './Gestion'
+import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
 
@@ -82,8 +83,24 @@ export function Bodega() {
   if (!espacios) return <Cargando texto="Cargando la bodega…" />
   const inventario = recursos.filter((r) => r.categoria !== 'LOTE_EMPACADO')
 
+  const sinExistencias = inventario.filter((r) => r.existencias <= 0).length
   return (
     <>
+      <section className="cabecera-modulo" aria-labelledby="titulo-bodega">
+        <h2 id="titulo-bodega" className="titulo-seccion"><Warehouse size={24} aria-hidden="true" /> Bodega comunal</h2>
+        <dl className="cifras-modulo">
+          <div><dt>Recursos</dt><dd className="cifra">{inventario.length}</dd></div>
+          <div><dt>Sin existencias</dt><dd className="cifra">{sinExistencias}</dd></div>
+          <div><dt>Lotes</dt><dd className="cifra">{lotes.length}</dd></div>
+          <div><dt>Espacios</dt><dd className="cifra">{espacios.length}</dd></div>
+        </dl>
+        <EnEstaPagina apartados={[
+          { id: 'titulo-existencias', texto: 'Existencias', cifra: inventario.length },
+          { id: 'titulo-lotes', texto: 'Lotes', cifra: lotes.length },
+          { id: 'titulo-espacios', texto: 'Espacios', cifra: espacios.length },
+        ]} />
+      </section>
+
       <section className="seccion" aria-labelledby="titulo-existencias">
         <h2 id="titulo-existencias" className="titulo-seccion"><Cube size={24} aria-hidden="true" /> Recursos y existencias</h2>
         <p className="secundario">Las existencias son las entradas menos las salidas confirmadas, en la unidad de cada recurso.</p>
@@ -228,11 +245,28 @@ function Movimiento({ huertoId, recurso: r, alGuardar }: { huertoId: number; rec
             onChange={(e) => setMotivo(e.target.value)} />}
         </Campo>
       </div>
+      <SaldoResultante recurso={r} tipo={tipo} cantidad={cantidad} unidad={unidad} />
       <div className="acciones-fila">
         <BotonEnviar enviando={envio.enviando} textoEnviando="Confirmando…">Confirmar movimiento</BotonEnviar>
         <AvisoExito>{envio.exito}</AvisoExito>
       </div>
     </form>
+  )
+}
+
+/** Saldo que quedaría al confirmar: se anuncia sin mover el foco y no sustituye la validación del servicio. */
+function SaldoResultante({ recurso: r, tipo, cantidad, unidad }: {
+  recurso: RecursoBodega; tipo: 'ENTRADA' | 'SALIDA'; cantidad: string; unidad: string
+}) {
+  const n = Number(cantidad)
+  const calculable = cantidad.trim() !== '' && Number.isFinite(n) && n > 0 && unidad === r.unidad
+  const saldo = calculable ? r.existencias + (tipo === 'ENTRADA' ? n : -n) : null
+  return (
+    <p className="saldo-resultante secundario" role="status" data-negativo={saldo != null && saldo < 0}>
+      {saldo == null ? `Existencias actuales: ${numero(r.existencias)} ${r.unidad}.`
+        : saldo < 0 ? `No alcanza: faltarían ${numero(-saldo)} ${r.unidad}.`
+          : `Al confirmar quedarán ${numero(saldo)} ${r.unidad}.`}
+    </p>
   )
 }
 

@@ -211,7 +211,7 @@ function Rotulo({ texto, activo, colores, y }: { texto: string; activo: boolean;
       ctx.fillStyle = activo ? colores.accion : colores.papel
       ctx.fillRect(0, 0, lienzo.width, lienzo.height)
       ctx.fillStyle = activo ? colores.sobreAccion : colores.etiqueta
-      ctx.font = '800 46px "Archivo Variable", "Archivo", system-ui, sans-serif'
+      ctx.font = '700 46px "Inter Variable", "Inter", system-ui, sans-serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText(texto, lienzo.width / 2, lienzo.height / 2 + 2)

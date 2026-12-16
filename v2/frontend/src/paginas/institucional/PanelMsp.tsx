@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, ClipboardText, ProhibitInset, SealCheck, UserCheck } from '@phosphor-icons/react'
+import { ArrowRight, Check, ClipboardText, ProhibitInset, SealCheck, UserCheck } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { api, mensajeDe } from '../../api/cliente'
 import type { AsignacionVista, ExpedienteResumen, HuertoTerritorio, PanelLiderazgos } from '../../api/tipos'
@@ -10,6 +10,7 @@ import { BandejaHitos } from './HitosMsp'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useEnvio } from '../gestion/useEnvio'
+import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 import { BotonEnviar } from '../gestion/BotonEnviar'
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -38,6 +39,7 @@ export function PanelMsp() {
       <header className="cabeza-gestion">
         <div className="fila">
           <div>
+            <p className="cabeza-contexto">Representación del MSP</p>
             <h1>Panel MSP</h1>
             <p>Revisa las fichas y los hitos de los huertos de tu territorio y registra la autorización de sus líderes.</p>
           </div>
@@ -47,11 +49,16 @@ export function PanelMsp() {
         </div>
       </header>
 
+      <EnEstaPagina apartados={[
+        { id: 'titulo-bandeja', texto: 'Fichas' },
+        { id: 'titulo-hitos-msp', texto: 'Hitos' },
+        { id: 'titulo-liderazgos', texto: 'Liderazgos', cifra: panel.liderazgos.filter((a) => a.vigente).length },
+        { id: 'titulo-autorizar', texto: 'Autorizar un líder' },
+      ]} />
+
       <BandejaFichas />
 
       <BandejaHitos />
-
-      <Autorizar huertos={panel.huertos} alAutorizar={cargar} />
 
       <section className="seccion" aria-labelledby="titulo-liderazgos">
         <h2 id="titulo-liderazgos" className="titulo-seccion">
@@ -68,6 +75,8 @@ export function PanelMsp() {
           </ul>
         )}
       </section>
+
+      <Autorizar huertos={panel.huertos} alAutorizar={cargar} />
     </>
   )
 }
@@ -191,7 +200,10 @@ function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
   )
 }
 
-/** HU-026: bandeja de expedientes de ficha del territorio; primero los que esperan decisión. */
+/** Pendiente de decisión: mismo filtro para el contador y para la lista (REDISENO §5, institucional). */
+const esPendiente = (x: ExpedienteResumen) => x.estado === 'PENDIENTE' && x.revisionVigente
+
+/** HU-026: bandeja de expedientes de ficha del territorio; lo que espera decisión, separado del historial. */
 function BandejaFichas() {
   const [lista, setLista] = useState<ExpedienteResumen[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -199,14 +211,15 @@ function BandejaFichas() {
     api.get<ExpedienteResumen[]>('/api/msp/expedientes').then(setLista).catch((e) => setError(mensajeDe(e)))
   }, [])
 
-  const pendientes = lista?.filter((x) => x.estado === 'PENDIENTE' && x.revisionVigente).length ?? 0
+  const pendientes = lista?.filter(esPendiente) ?? []
+  const historial = lista?.filter((x) => !esPendiente(x)) ?? []
 
   return (
     <section className="seccion" aria-labelledby="titulo-bandeja">
       <h2 id="titulo-bandeja" className="titulo-seccion">
         <ClipboardText size={24} aria-hidden="true" />
         Fichas por revisar
-        {lista && <span className="secundario">· {pendientes} {pendientes === 1 ? 'pendiente' : 'pendientes'}</span>}
+        {lista && <span className="secundario">· {pendientes.length} {pendientes.length === 1 ? 'pendiente' : 'pendientes'}</span>}
       </h2>
       <AvisoError>{error}</AvisoError>
       {lista === null && !error && <Cargando lineas={2} />}
@@ -216,27 +229,47 @@ function BandejaFichas() {
         </Vacio>
       )}
       {lista && lista.length > 0 && (
-        <ul className="lista-gestion">
-          {lista.map((x) => (
-            <li key={x.id}>
-              <div className="principal">
-                <strong>{x.huerto ?? `Huerto ${x.huertoId}`}</strong>
-                <span className="secundario">
-                  {[x.parroquia, x.provincia].filter(Boolean).join(', ')} · revisión {x.revision}, envío {x.numeroEnvio} ·{' '}
-                  {fecha(x.enviadoEn)}{x.enviadoPor ? ` · ${x.enviadoPor}` : ''}
-                </span>
-                <span className={`sello sello-expediente-${x.estado.toLowerCase()}`}>
-                  {x.estado === 'PENDIENTE' && !x.revisionVigente ? 'Superada por otra revisión' : ETIQUETA_EXPEDIENTE[x.estado]}
-                </span>
-              </div>
-              <Link className="boton boton-secundario boton-pequeno" to={`/msp/expedientes/${x.id}`}>
-                Abrir expediente
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h3 className="subtitulo-bandeja">Pendientes de decisión <span className="cifra-bandeja cifra">{pendientes.length}</span></h3>
+          {pendientes.length === 0 ? (
+            <p className="bandeja-al-dia secundario"><Check size={18} aria-hidden="true" /> No hay fichas esperando tu decisión.</p>
+          ) : (
+            <ul className="lista-gestion">
+              {pendientes.map((x) => <FilaFicha key={x.id} x={x} />)}
+            </ul>
+          )}
+          {historial.length > 0 && (
+            <>
+              <h3 className="subtitulo-bandeja">Historial <span className="cifra-bandeja cifra">{historial.length}</span></h3>
+              <ul className="lista-gestion lista-historial">
+                {historial.map((x) => <FilaFicha key={x.id} x={x} />)}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </section>
+  )
+}
+
+function FilaFicha({ x }: { x: ExpedienteResumen }) {
+  const pendiente = esPendiente(x)
+  return (
+    <li>
+      <div className="principal">
+        <strong>{x.huerto ?? `Huerto ${x.huertoId}`}</strong>
+        <span className="secundario">
+          {[x.parroquia, x.provincia].filter(Boolean).join(', ')} · revisión {x.revision}, envío {x.numeroEnvio} ·{' '}
+          {fecha(x.enviadoEn)}{x.enviadoPor ? ` · ${x.enviadoPor}` : ''}
+        </span>
+        <span className={`sello sello-expediente-${x.estado.toLowerCase()}`}>
+          {x.estado === 'PENDIENTE' && !x.revisionVigente ? 'Superada por otra revisión' : ETIQUETA_EXPEDIENTE[x.estado]}
+        </span>
+      </div>
+      <Link className={`boton boton-pequeno ${pendiente ? '' : 'boton-secundario'}`} to={`/msp/expedientes/${x.id}`}>
+        {pendiente ? 'Abrir expediente' : x.estado === 'VALIDADA' ? 'Ver expediente validado' : 'Ver expediente'}
+        <ArrowRight size={18} aria-hidden="true" />
+      </Link>
+    </li>
   )
 }

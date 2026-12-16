@@ -8,6 +8,7 @@ import { etiquetaCausa, useLeccionesPorVersion } from '../../api/juego'
 import type { AjusteVista, MisionProgreso, ProgresoVista, Retroalimentacion } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando, Vacio } from '../../componentes/Estado'
 import { useEnvio } from '../gestion/useEnvio'
+import { practicaDe } from '../../datos/practicas'
 import { BotonEnviar } from '../gestion/BotonEnviar'
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -194,7 +195,7 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
       {m.iniciada && !m.actividadCompletada && (
         <>
           {leccion && (
-            <Link className="boton boton-secundario boton-pequeno" to={`/aprender#${leccion.codigo.toLowerCase()}`}>
+            <Link className="boton boton-secundario boton-pequeno" to={`/aprender/${practicaDe(leccion.codigo).slug}`}>
               <BookOpenText size={18} aria-hidden="true" /> Leer la lección: {leccion.titulo}
             </Link>
           )}

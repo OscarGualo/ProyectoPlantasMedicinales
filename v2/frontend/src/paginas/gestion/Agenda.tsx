@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { BellRinging, CalendarPlus, CalendarDots, Notebook, PencilSimple } from '@phosphor-icons/react'
+import { BellRinging, CalendarPlus, CalendarDots, Clock, Notebook, PencilSimple, WarningCircle } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { AvisoLabor, LaborPlanificada } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
@@ -8,10 +8,29 @@ import { Campo } from '../../componentes/Campo'
 import { useDatosHuertoGestionado } from './Gestion'
 import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
+import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 
 const fechaLarga = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })
 const inicial = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+/** Días desde hoy (zona del huerto) hasta la fecha prevista: negativo si ya pasó. */
+function diasHasta(iso: string, zona: string): number {
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: zona }).format(new Date())
+  return Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86_400_000)
+}
+
+/** Cuándo toca la labor, en texto y con icono: el color no es la única señal. */
+function Cuando({ dias }: { dias: number }) {
+  const [clase, texto] = dias < 0 ? ['vencida', dias === -1 ? 'Venció ayer' : `Venció hace ${-dias} días`]
+    : dias === 0 ? ['hoy', 'Hoy'] : dias === 1 ? ['manana', 'Mañana'] : ['futura', `En ${dias} días`]
+  return (
+    <span className="cuando-labor" data-cuando={clase}>
+      {clase === 'vencida' ? <WarningCircle size={16} weight="fill" aria-hidden="true" /> : <Clock size={16} aria-hidden="true" />}
+      {texto}
+    </span>
+  )
+}
 
 /** Día siguiente al de hoy en la zona del huerto, como mínimo del selector de fecha. */
 function manana(zona: string): string {
@@ -53,7 +72,10 @@ export function Agenda() {
   return (
     <>
       <Avisos avisos={avisos} />
-      <Planificar huertoId={huertoId} minimo={manana(zonaHoraria)} alGuardar={cargar} />
+      <EnEstaPagina apartados={[
+        { id: 'titulo-agenda', texto: 'Labores planificadas', cifra: labores?.length ?? null },
+        { id: 'titulo-planificar', texto: 'Planificar una labor' },
+      ]} />
       <section className="seccion" aria-labelledby="titulo-agenda">
         <h2 id="titulo-agenda" className="titulo-seccion"><CalendarDots size={24} aria-hidden="true" /> Labores planificadas</h2>
         <p className="secundario">
@@ -69,12 +91,14 @@ export function Agenda() {
         ) : null}
         {labores && labores.length > 0 ? (
           <ul className="lista-gestion agenda">
-            {labores.map((l) => (
-              <FilaLabor key={l.id} labor={l} minimo={manana(zonaHoraria)} alGuardar={cargar} />
+            {labores.slice().sort((a, b) => a.fechaPrevista.localeCompare(b.fechaPrevista)).map((l) => (
+              <FilaLabor key={l.id} labor={l} minimo={manana(zonaHoraria)} dias={diasHasta(l.fechaPrevista, zonaHoraria)}
+                alGuardar={cargar} />
             ))}
           </ul>
         ) : null}
       </section>
+      <Planificar huertoId={huertoId} minimo={manana(zonaHoraria)} alGuardar={cargar} />
     </>
   )
 }
@@ -137,7 +161,9 @@ function Planificar({ huertoId, minimo, alGuardar }: { huertoId: number; minimo:
   )
 }
 
-function FilaLabor({ labor: l, minimo, alGuardar }: { labor: LaborPlanificada; minimo: string; alGuardar: () => void }) {
+function FilaLabor({ labor: l, minimo, dias, alGuardar }: {
+  labor: LaborPlanificada; minimo: string; dias: number; alGuardar: () => void
+}) {
   const [editando, setEditando] = useState(false)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
@@ -158,6 +184,7 @@ function FilaLabor({ labor: l, minimo, alGuardar }: { labor: LaborPlanificada; m
     <li className="fila-labor">
       <div className="fila-labor-cabecera">
         <span className="fecha-labor">{inicial(fechaLarga(l.fechaPrevista))}</span>
+        <Cuando dias={dias} />
         <span className="sello sello-planificada">Planificada</span>
       </div>
       <strong>{l.labor}</strong>

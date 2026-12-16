@@ -1,202 +1,232 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-03T01:30:18-05:00",
+  "generatedAt": "2026-12-16T19:00:00-05:00",
   "title": "Design System: Huertos Medicinales Comunitarios",
   "extensions": {
     "colorMeta": {
-      "bolsa": {
+      "bosque": {
         "role": "primary",
-        "displayName": "Verde bolsa",
-        "canonical": "#14532d",
+        "displayName": "Bosque",
+        "canonical": "#183d2b",
         "tonalRamp": [
-          "#163623",
-          "#225e3a",
-          "#2a8850",
-          "#31c46b",
-          "#60d28d",
-          "#95dbb0",
-          "#c5e8d3",
-          "#eef7f1"
+          "#163727",
+          "#245c40",
+          "#32805a",
+          "#41a574",
+          "#65c395",
+          "#91d4b3",
+          "#bde5d2",
+          "#e9f6f0"
         ]
       },
-      "bolsa-profunda": {
-        "role": "primary",
-        "displayName": "Verde bolsa profundo",
-        "canonical": "#0e3f22",
-        "tonalRamp": [
-          "#163723",
-          "#205f3a",
-          "#288a50",
-          "#2ec76c",
-          "#5ed48e",
-          "#93dcb1",
-          "#c4e8d3",
-          "#edf7f1"
-        ]
-      },
-      "sobre-bolsa": {
-        "role": "neutral",
-        "displayName": "Papel sobre la bolsa",
-        "canonical": "#f4f8f3",
-        "tonalRamp": [
-          "#222d1f",
-          "#384d33",
-          "#4d6e45",
-          "#679a5b",
-          "#8ab181",
-          "#afc7a9",
-          "#d2decf",
-          "#f1f4f0"
-        ]
-      },
-      "sobre-bolsa-suave": {
-        "role": "neutral",
-        "displayName": "Verde pálido sobre la bolsa",
-        "canonical": "#c9dccd",
-        "tonalRamp": [
-          "#212c23",
-          "#354a3a",
-          "#496a50",
-          "#61946c",
-          "#85ad8e",
-          "#abc4b1",
-          "#d0dcd3",
-          "#f1f4f1"
-        ]
-      },
-      "papel": {
-        "role": "neutral",
-        "displayName": "Papel de etiqueta",
-        "canonical": "#f4f8f3",
-        "tonalRamp": [
-          "#222d1f",
-          "#384d33",
-          "#4d6e45",
-          "#679a5b",
-          "#8ab181",
-          "#afc7a9",
-          "#d2decf",
-          "#f1f4f0"
-        ]
-      },
-      "fondo": {
-        "role": "neutral",
-        "displayName": "Mesa",
-        "canonical": "#e7efe8",
-        "tonalRamp": [
-          "#212b22",
-          "#364a38",
-          "#4a694e",
-          "#629268",
-          "#86ac8b",
-          "#acc3af",
-          "#d1dcd2",
-          "#f1f4f1"
-        ]
-      },
-      "banda": {
-        "role": "neutral",
-        "displayName": "Banda de campo",
-        "canonical": "#dde8de",
-        "tonalRamp": [
-          "#212b22",
-          "#364938",
-          "#4a684d",
-          "#639267",
-          "#87ab8a",
-          "#adc3af",
-          "#d1dcd2",
-          "#f1f4f1"
-        ]
-      },
-      "banda-fuerte": {
-        "role": "neutral",
-        "displayName": "Banda fuerte",
-        "canonical": "#cbdccd",
-        "tonalRamp": [
-          "#212b22",
-          "#364938",
-          "#4a684e",
-          "#639268",
-          "#87ab8b",
-          "#acc3af",
-          "#d1dcd2",
-          "#f1f4f1"
-        ]
-      },
-      "tinta": {
-        "role": "neutral",
-        "displayName": "Tinta verde negra",
-        "canonical": "#0f2417",
-        "tonalRamp": [
-          "#1b3124",
-          "#2b543b",
-          "#397952",
-          "#49ac6f",
-          "#73bf90",
-          "#a0cfb2",
-          "#cbe2d3",
-          "#eff5f2"
-        ]
-      },
-      "tinta-suave": {
-        "role": "neutral",
-        "displayName": "Tinta de nombre de campo",
-        "canonical": "#2c4334",
-        "tonalRamp": [
-          "#212c25",
-          "#364a3d",
-          "#496954",
-          "#619373",
-          "#86ac93",
-          "#acc3b4",
-          "#d0dcd4",
-          "#f1f4f2"
-        ]
-      },
-      "accion": {
+      "verde": {
         "role": "primary",
         "displayName": "Verde acción",
-        "canonical": "#15803d",
+        "canonical": "#38734d",
         "tonalRamp": [
-          "#133922",
-          "#1c6337",
-          "#22914b",
-          "#24d165",
-          "#56dc88",
-          "#8ee1ad",
-          "#c2ebd1",
-          "#edf8f1"
-        ]
-      },
-      "accion-hover": {
-        "role": "primary",
-        "displayName": "Verde acción presionado",
-        "canonical": "#116c33",
-        "tonalRamp": [
-          "#133921",
-          "#1c6437",
-          "#21914b",
-          "#23d264",
-          "#55dd88",
-          "#8ee1ad",
-          "#c2ebd1",
-          "#edf8f1"
+          "#193322",
+          "#2a5639",
+          "#3a7850",
+          "#4b9a67",
+          "#6fb989",
+          "#98cdab",
+          "#c1e1cd",
+          "#eaf5ee"
         ]
       },
       "enlace": {
         "role": "primary",
         "displayName": "Verde enlace",
-        "canonical": "#0f5c2d",
+        "canonical": "#2e5f40",
         "tonalRamp": [
-          "#133922",
-          "#1c6338",
-          "#22914d",
-          "#24d167",
-          "#56dc8a",
-          "#8ee1af",
-          "#c2ebd2",
-          "#edf8f1"
+          "#193423",
+          "#2a563a",
+          "#3a7851",
+          "#4b9b68",
+          "#6fb98a",
+          "#98cdab",
+          "#c1e1cd",
+          "#eaf5ee"
+        ]
+      },
+      "tierra": {
+        "role": "secondary",
+        "displayName": "Tierra",
+        "canonical": "#b76e42",
+        "tonalRamp": [
+          "#382214",
+          "#5e3822",
+          "#834f2f",
+          "#a9653d",
+          "#c68762",
+          "#d6aa8f",
+          "#e7ccbc",
+          "#f7eee9"
+        ]
+      },
+      "tierra-texto": {
+        "role": "secondary",
+        "displayName": "Tierra para texto",
+        "canonical": "#8e4f2a",
+        "tonalRamp": [
+          "#3b2111",
+          "#62371d",
+          "#8a4d29",
+          "#b16334",
+          "#ce855a",
+          "#dca889",
+          "#eacbb8",
+          "#f8eee7"
+        ]
+      },
+      "oro": {
+        "role": "tertiary",
+        "displayName": "Oro",
+        "canonical": "#d9ab49",
+        "tonalRamp": [
+          "#3d2f0f",
+          "#664e19",
+          "#8f6d24",
+          "#b88c2e",
+          "#d4ab54",
+          "#e0c385",
+          "#eddbb6",
+          "#f9f3e7"
+        ]
+      },
+      "navy": {
+        "role": "tertiary",
+        "displayName": "Navy institucional",
+        "canonical": "#173650",
+        "tonalRamp": [
+          "#11283b",
+          "#1c4363",
+          "#285e8b",
+          "#3378b2",
+          "#5999cf",
+          "#88b6dd",
+          "#b8d3eb",
+          "#e7f0f8"
+        ]
+      },
+      "marfil": {
+        "role": "neutral",
+        "displayName": "Marfil",
+        "canonical": "#f7f5ed",
+        "tonalRamp": [
+          "#352f18",
+          "#584e27",
+          "#7c6e37",
+          "#9f8d47",
+          "#bdad6b",
+          "#d0c495",
+          "#e3dcbf",
+          "#f6f3ea"
+        ]
+      },
+      "blanco-calido": {
+        "role": "neutral",
+        "displayName": "Blanco cálido",
+        "canonical": "#fffdf8",
+        "tonalRamp": [
+          "#3d300f",
+          "#665019",
+          "#8f7024",
+          "#b8902e",
+          "#d4af54",
+          "#e0c685",
+          "#edddb6",
+          "#f9f4e7"
+        ]
+      },
+      "banda": {
+        "role": "neutral",
+        "displayName": "Banda",
+        "canonical": "#eef1e7",
+        "tonalRamp": [
+          "#2a301c",
+          "#46512f",
+          "#637142",
+          "#7f9155",
+          "#9fb078",
+          "#bbc79e",
+          "#d6ddc5",
+          "#f1f4ec"
+        ]
+      },
+      "salvia": {
+        "role": "neutral",
+        "displayName": "Salvia",
+        "canonical": "#dce8d5",
+        "tonalRamp": [
+          "#23311b",
+          "#3b522d",
+          "#52733f",
+          "#6a9451",
+          "#8cb375",
+          "#adc99c",
+          "#cedfc4",
+          "#eff4eb"
+        ]
+      },
+      "borde": {
+        "role": "neutral",
+        "displayName": "Borde",
+        "canonical": "#e2e3d6",
+        "tonalRamp": [
+          "#2c2d1f",
+          "#4a4c34",
+          "#676a48",
+          "#85885d",
+          "#a5a880",
+          "#bfc1a4",
+          "#d8dac8",
+          "#f2f3ed"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#202c25",
+        "tonalRamp": [
+          "#202c25",
+          "#364a3e",
+          "#4b6757",
+          "#618570",
+          "#83a591",
+          "#a6bfb0",
+          "#cad8d0",
+          "#edf2ef"
+        ]
+      },
+      "tinta-suave": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "#45524a",
+        "tonalRamp": [
+          "#232a25",
+          "#3a453e",
+          "#526157",
+          "#697d70",
+          "#8b9d92",
+          "#acb9b1",
+          "#cdd5d0",
+          "#eef1ef"
+        ]
+      },
+      "campo-borde": {
+        "role": "neutral",
+        "displayName": "Borde de campo",
+        "canonical": "#7d8c80",
+        "tonalRamp": [
+          "#242925",
+          "#3c443d",
+          "#545f56",
+          "#6c7a6f",
+          "#8d9a90",
+          "#aeb7b0",
+          "#ced4cf",
+          "#eff1ef"
         ]
       },
       "sello-caliente": {
@@ -204,14 +234,14 @@
         "displayName": "Sello caliente",
         "canonical": "#b4320f",
         "tonalRamp": [
-          "#3c1910",
-          "#6a2816",
-          "#9b3418",
-          "#e04015",
-          "#e86c4a",
-          "#e89c87",
-          "#eec8be",
-          "#f9efec"
+          "#3d190f",
+          "#662a19",
+          "#8f3a24",
+          "#b84b2e",
+          "#d46f54",
+          "#e09885",
+          "#edc1b6",
+          "#f9eae7"
         ]
       },
       "sello-fria": {
@@ -219,44 +249,44 @@
         "displayName": "Sello fría",
         "canonical": "#046c4e",
         "tonalRamp": [
-          "#0e3f31",
-          "#126e53",
-          "#12a178",
-          "#0beaaa",
-          "#43efbd",
-          "#82edce",
-          "#bcf0e1",
-          "#ebf9f5"
+          "#0f3d30",
+          "#196650",
+          "#248f70",
+          "#2eb890",
+          "#54d4af",
+          "#85e0c6",
+          "#b6eddd",
+          "#e7f9f4"
         ]
       },
       "sello-neutro": {
         "role": "semantic",
-        "displayName": "Sello sin clasificar",
+        "displayName": "Sello neutro",
         "canonical": "#56605a",
         "tonalRamp": [
-          "#252826",
-          "#3d423f",
-          "#555d58",
-          "#748179",
-          "#949e98",
-          "#b4bbb7",
-          "#d5d8d6",
-          "#f2f3f2"
+          "#242826",
+          "#3c433f",
+          "#545e58",
+          "#6c7971",
+          "#8e9a93",
+          "#aeb7b2",
+          "#cfd4d1",
+          "#eff1f0"
         ]
       },
       "sello-ambar": {
         "role": "semantic",
-        "displayName": "Sello ámbar de cosecha",
+        "displayName": "Sello ámbar",
         "canonical": "#8a4b06",
         "tonalRamp": [
-          "#3e270e",
-          "#6d4212",
-          "#a05c12",
-          "#e97f0c",
-          "#ee9d44",
-          "#ecba83",
-          "#f0d7bc",
-          "#f9f3eb"
+          "#3d270f",
+          "#664119",
+          "#8f5c24",
+          "#b8762e",
+          "#d49754",
+          "#e0b585",
+          "#edd2b6",
+          "#f9f0e7"
         ]
       },
       "error": {
@@ -264,165 +294,119 @@
         "displayName": "Error",
         "canonical": "#a3200f",
         "tonalRamp": [
-          "#3c1510",
-          "#692017",
-          "#992819",
-          "#de2d16",
-          "#e65e4c",
-          "#e79388",
-          "#eec4bf",
-          "#f9edec"
-        ]
-      },
-      "error-fondo": {
-        "role": "semantic",
-        "displayName": "Fondo de error",
-        "canonical": "#fbe9e5",
-        "tonalRamp": [
-          "#391a13",
-          "#64291c",
-          "#923521",
-          "#d34222",
-          "#dd6e55",
-          "#e29d8e",
-          "#ebc9c1",
-          "#f8efed"
+          "#3d150f",
+          "#662219",
+          "#8f3024",
+          "#b83e2e",
+          "#d46254",
+          "#e08f85",
+          "#edbcb6",
+          "#f9e9e7"
         ]
       },
       "exito": {
         "role": "semantic",
         "displayName": "Éxito",
-        "canonical": "#0f5c2d",
+        "canonical": "#2e5f40",
         "tonalRamp": [
-          "#133922",
-          "#1c6338",
-          "#22914d",
-          "#24d167",
-          "#56dc8a",
-          "#8ee1af",
-          "#c2ebd2",
-          "#edf8f1"
-        ]
-      },
-      "exito-fondo": {
-        "role": "semantic",
-        "displayName": "Fondo de éxito",
-        "canonical": "#dcefe0",
-        "tonalRamp": [
-          "#1c3021",
-          "#2d5235",
-          "#3c7649",
-          "#4ea760",
-          "#76bc85",
-          "#a2cdab",
-          "#cce1d0",
-          "#eff5f1"
+          "#193423",
+          "#2a563a",
+          "#3a7851",
+          "#4b9b68",
+          "#6fb98a",
+          "#98cdab",
+          "#c1e1cd",
+          "#eaf5ee"
         ]
       },
       "info": {
         "role": "semantic",
         "displayName": "Información",
-        "canonical": "#1d3d5c",
+        "canonical": "#173650",
         "tonalRamp": [
-          "#192634",
-          "#264059",
-          "#315a81",
-          "#3c7bb9",
-          "#699ac9",
-          "#9ab8d5",
-          "#c7d6e5",
-          "#eef2f6"
-        ]
-      },
-      "info-fondo": {
-        "role": "semantic",
-        "displayName": "Fondo de información",
-        "canonical": "#e2ecf5",
-        "tonalRamp": [
-          "#192733",
-          "#284158",
-          "#345b7f",
-          "#407db5",
-          "#6c9bc6",
-          "#9cb9d3",
-          "#c8d7e4",
-          "#eff2f6"
-        ]
-      },
-      "campo-borde": {
-        "role": "neutral",
-        "displayName": "Borde de campo",
-        "canonical": "#8fa996",
-        "tonalRamp": [
-          "#232a25",
-          "#39463d",
-          "#4f6355",
-          "#6b8a73",
-          "#8da593",
-          "#b0bfb4",
-          "#d2dad4",
-          "#f1f3f2"
+          "#11283b",
+          "#1c4363",
+          "#285e8b",
+          "#3378b2",
+          "#5999cf",
+          "#88b6dd",
+          "#b8d3eb",
+          "#e7f0f8"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display condensado",
-        "purpose": "Título del campo de la bolsa y nombre del pie."
+        "displayName": "Titular editorial",
+        "purpose": "Titular de la portada pública (Lora 600, 36–64 px)."
       },
       "headline": {
-        "displayName": "Encabezado",
-        "purpose": "Encabezados de sección y cifras de conteo."
+        "displayName": "Título de sección",
+        "purpose": "Título de pantalla de trabajo y de sección (Lora 600)."
       },
       "title": {
-        "displayName": "Nombre de etiqueta",
-        "purpose": "Nombre de un huerto o planta en su etiqueta."
+        "displayName": "Nombre de tarjeta",
+        "purpose": "Práctica, huerto o valor de resumen (Lora 600, 20 px)."
       },
       "lead": {
         "displayName": "Entrada",
-        "purpose": "Bajada bajo el título; marca de la barra."
+        "purpose": "Bajada bajo el titular (Inter 18 px)."
       },
       "body": {
         "displayName": "Cuerpo",
-        "purpose": "Texto y valores de campo, con cifras tabulares."
+        "purpose": "Texto y valores con cifras tabulares (Inter 16 px)."
       },
       "label": {
-        "displayName": "Nombre de campo",
-        "purpose": "Nombres de campo, notas y pies de lámina."
+        "displayName": "Etiqueta",
+        "purpose": "Nombres de campo y botones (Inter 700)."
+      },
+      "overline": {
+        "displayName": "Rótulo de contexto",
+        "purpose": "Versalitas en tierra sobre títulos y bandejas."
       }
     },
     "shadows": [
       {
-        "name": "globo-mapa",
-        "value": "0 10px 28px rgb(14 63 34 / 0.28)",
-        "purpose": "Solo el globo del mapa, que flota; nada en reposo lleva sombra."
+        "name": "sombra-1",
+        "value": "0 1px 2px rgb(24 61 43 / 0.06), 0 4px 14px rgb(24 61 43 / 0.06)",
+        "purpose": "Tarjetas en reposo."
+      },
+      {
+        "name": "sombra-2",
+        "value": "0 2px 6px rgb(24 61 43 / 0.08), 0 14px 32px rgb(24 61 43 / 0.12)",
+        "purpose": "Lo que flota: globo del mapa, menú «Más»."
       }
     ],
     "motion": [
       {
         "name": "curva-salida",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Entradas y respuesta a la presión (emil-design-eng)."
+        "purpose": "Entradas y presión (emil-design-eng)."
       },
       {
         "name": "presion",
-        "value": "transform 160ms; :active scale(0.97)",
-        "purpose": "Respuesta de botones y etiquetas enlazadas."
+        "value": "120ms; :active scale(0.97)",
+        "purpose": "Respuesta de botones y tarjetas enlazadas."
       },
       {
-        "name": "entrada-etiqueta",
-        "value": "280ms, translateY(12px) + opacidad, escalón 50 ms",
-        "purpose": "Entrada única de etiquetas; con movimiento reducido, solo fundido de 160 ms."
+        "name": "estado",
+        "value": "140ms",
+        "purpose": "Color y fondo al cambiar de estado."
       },
       {
-        "name": "sello",
-        "value": "220ms, scale 1.12 a 1 + opacidad",
-        "purpose": "Firma: el sello cae una vez cuando entra su etiqueta."
+        "name": "entrada",
+        "value": "180ms, escalón 40 ms",
+        "purpose": "Entrada de listas; con movimiento reducido, sin desplazamiento."
+      },
+      {
+        "name": "vuelo-mapa",
+        "value": "flyTo 0.6s",
+        "purpose": "Selección de un huerto en el mapa; setView con movimiento reducido."
       }
     ],
     "breakpoints": [
       {
-        "name": "plantas-horizontal",
+        "name": "compacto",
         "value": "560px"
       },
       {
@@ -434,12 +418,20 @@
         "value": "720px"
       },
       {
-        "name": "escritorio",
+        "name": "tablet",
         "value": "768px"
       },
       {
-        "name": "bolsa-dos-columnas",
+        "name": "dos-columnas",
         "value": "900px"
+      },
+      {
+        "name": "lateral-y-barra-superior",
+        "value": "1024px"
+      },
+      {
+        "name": "ancho-maximo",
+        "value": "1280px"
       }
     ]
   },
@@ -448,87 +440,106 @@
       "name": "Botón primario",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Acción principal de un formulario o pantalla.",
-      "html": "<button class=\"ds-boton\">Guardar ficha</button>",
-      "css": ".ds-boton{display:inline-flex;align-items:center;min-height:48px;padding:8px 24px;border:2px solid #15803d;border-radius:2px;background:#15803d;color:#fff;font-family:'Archivo Variable',system-ui,sans-serif;font-weight:700;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease}.ds-boton:hover{background:#116c33;border-color:#116c33}.ds-boton:active{transform:scale(0.97)}.ds-boton:focus-visible{outline:3px solid #0f5c2d;outline-offset:3px}"
+      "description": "Única acción principal de un bloque.",
+      "html": "<button class=\"ds-boton\">Registrar actividad</button>",
+      "css": ".ds-boton{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 24px;border:2px solid #38734d;border-radius:8px;background:#38734d;color:#fff;font-family:'Inter Variable',Inter,system-ui,sans-serif;font-weight:700;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1),background-color 140ms ease}.ds-boton:hover{background:#2e5f40;border-color:#2e5f40}.ds-boton:active{transform:scale(0.97)}.ds-boton:focus-visible{outline:3px solid #2e5f40;outline-offset:3px}"
     },
     {
-      "name": "Botón sobre la bolsa",
+      "name": "Botón secundario",
       "kind": "button",
-      "refersTo": "button-on-bolsa",
-      "description": "Acción principal dentro del campo verde.",
-      "html": "<div class=\"ds-bolsa\"><button class=\"ds-boton-bolsa\">Recorrer en 3D</button></div>",
-      "css": ".ds-bolsa{background:#14532d;padding:24px}.ds-boton-bolsa{min-height:48px;padding:8px 24px;border:2px solid #f4f8f3;border-radius:2px;background:#f4f8f3;color:#14532d;font-family:'Archivo Variable',system-ui,sans-serif;font-weight:700;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}.ds-boton-bolsa:hover{background:#fff}.ds-boton-bolsa:active{transform:scale(0.97)}.ds-boton-bolsa:focus-visible{outline:3px solid #f4f8f3;outline-offset:3px}"
+      "refersTo": "button-secondary",
+      "description": "Acción alternativa junto a la primaria.",
+      "html": "<button class=\"ds-boton-sec\">Planificar labor</button>",
+      "css": ".ds-boton-sec{display:inline-flex;align-items:center;min-height:48px;padding:8px 24px;border:2px solid #38734d;border-radius:8px;background:transparent;color:#2e5f40;font-family:'Inter Variable',Inter,system-ui,sans-serif;font-weight:700;cursor:pointer}.ds-boton-sec:focus-visible{outline:3px solid #2e5f40;outline-offset:3px}"
     },
     {
-      "name": "Campo de texto",
+      "name": "Campo",
       "kind": "input",
       "refersTo": "input",
-      "description": "Control de formulario; el error va debajo del campo.",
-      "html": "<label class=\"ds-campo\"><span>Nombre común</span><input class=\"ds-control\" value=\"Toronjil\"></label>",
-      "css": ".ds-campo{display:flex;flex-direction:column;gap:4px;font-family:'Archivo Variable',system-ui,sans-serif;font-weight:700;font-size:15px;color:#0f2417}.ds-control{min-height:48px;padding:8px 12px;border:2px solid #8fa996;border-radius:2px;background:#f4f8f3;color:#0f2417;font:inherit;font-weight:400;font-size:16px}.ds-control:focus{outline:3px solid #0f5c2d;outline-offset:1px;border-color:#15803d}"
+      "description": "Control con etiqueta visible encima.",
+      "html": "<label class=\"ds-etq\">Nombre del huerto<input class=\"ds-campo\" value=\"Huerto San Isidro\"></label>",
+      "css": ".ds-etq{display:grid;gap:4px;font-family:'Inter Variable',Inter,system-ui,sans-serif;font-weight:700;font-size:15px;color:#202c25}.ds-campo{min-height:48px;padding:8px 12px;border:2px solid #7d8c80;border-radius:8px;background:#fffdf8;color:#202c25;font:inherit;font-weight:400;font-size:16px}.ds-campo:focus-visible{outline:3px solid #2e5f40;outline-offset:3px}"
     },
     {
-      "name": "Navegación",
-      "kind": "nav",
-      "description": "Barra plana en el verde de la bolsa con indicador inferior.",
-      "html": "<nav class=\"ds-barra\"><a class=\"ds-activo\">Mapa</a><a>Calendario lunar</a><a>Ingresar</a></nav>",
-      "css": ".ds-barra{display:flex;gap:4px;background:#14532d;padding:0 16px;font-family:'Archivo Variable',system-ui,sans-serif}.ds-barra a{position:relative;padding:18px 16px;color:#c9dccd;font-weight:600;text-decoration:none}.ds-barra a:hover{color:#f4f8f3}.ds-barra .ds-activo{color:#f4f8f3}.ds-barra .ds-activo::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:4px;background:#f4f8f3}"
+      "name": "Sello de estado",
+      "kind": "badge",
+      "refersTo": "seal",
+      "description": "El estado dicho con texto; el color lo refuerza.",
+      "html": "<span class=\"ds-sello\">Verificado por el MSP</span>",
+      "css": ".ds-sello{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1.5px solid currentColor;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent);color:#046c4e;font-family:'Inter Variable',Inter,system-ui,sans-serif;font-weight:600;font-size:15px}"
     },
     {
-      "name": "Sello de clasificación",
-      "kind": "chip",
-      "description": "Estado como marca de tinta con texto.",
-      "html": "<span class=\"ds-sello ds-caliente\">Caliente</span> <span class=\"ds-sello ds-fria\">Fría</span>",
-      "css": ".ds-sello{display:inline-flex;padding:3px 8px;border:2px solid currentColor;border-radius:4px;font-family:'Archivo Variable',system-ui,sans-serif;font-stretch:75%;font-weight:800;font-size:15px;transform:rotate(-2deg)}.ds-caliente{color:#b4320f}.ds-fria{color:#046c4e}"
-    },
-    {
-      "name": "Etiqueta de huerto",
+      "name": "Tarjeta de resumen",
       "kind": "card",
-      "refersTo": "etiqueta",
-      "description": "Firma del sistema: papel troquelado con campos en bandas de tono.",
-      "html": "<article class=\"ds-etiqueta\"><h3>Huerto demostrativo Sumak Kawsay</h3><dl><div><dt>Provincia</dt><dd>Pichincha</dd></div><div><dt>Plantas</dt><dd>4</dd></div></dl></article>",
-      "css": ".ds-etiqueta{background:#f4f8f3;color:#0f2417;font-family:'Archivo Variable',system-ui,sans-serif;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}.ds-etiqueta h3{margin:0;padding:24px 24px 16px;font-stretch:62%;font-weight:800;font-size:28px;line-height:1.02}.ds-etiqueta dl{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0}.ds-etiqueta dl div{background:#dde8de;padding:12px 16px}.ds-etiqueta dt{font-size:15px;font-weight:600;color:#2c4334}.ds-etiqueta dd{margin:0;font-weight:600}"
+      "refersTo": "card",
+      "description": "Rótulo en versalitas, valor en Lora y acción al pie.",
+      "html": "<article class=\"ds-tarjeta\"><p class=\"ds-rotulo\">Próxima labor</p><p class=\"ds-valor\">Deshierbe · zona A</p><a class=\"ds-enlace\" href=\"#\">Ver agenda</a></article>",
+      "css": ".ds-tarjeta{display:grid;gap:8px;padding:24px;background:#fffdf8;border:1px solid #e2e3d6;border-radius:14px;box-shadow:0 1px 2px rgb(24 61 43/.06),0 4px 14px rgb(24 61 43/.06);font-family:'Inter Variable',Inter,system-ui,sans-serif;color:#202c25}.ds-rotulo{margin:0;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8e4f2a}.ds-valor{margin:0;font-family:'Lora Variable',Lora,Georgia,serif;font-weight:600;font-size:20px;color:#183d2b}.ds-enlace{color:#2e5f40;font-weight:700}"
+    },
+    {
+      "name": "Índice «En esta página»",
+      "kind": "navigation",
+      "refersTo": "chip-index",
+      "description": "Anclas a los apartados de una pantalla larga, con su cifra.",
+      "html": "<nav class=\"ds-indice\" aria-label=\"En esta página\"><a href=\"#\">Existencias <span>4</span></a><a href=\"#\">Movimientos <span>12</span></a></nav>",
+      "css": ".ds-indice{display:flex;flex-wrap:wrap;gap:8px;font-family:'Inter Variable',Inter,system-ui,sans-serif}.ds-indice a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 16px;border:1px solid #e2e3d6;border-radius:999px;background:#fffdf8;color:#202c25;text-decoration:none;font-weight:600}.ds-indice span{padding:0 8px;border-radius:999px;background:#dce8d5;font-size:13px}"
     }
   ],
   "narrative": {
-    "northStar": "La etiqueta de la planta seca",
-    "overview": "Cada huerto y cada planta se presentan como la etiqueta oficial de empaque de los lineamientos del MSP: datos verificables primero, en campos apretados sobre papel claro, dentro del campo verde de la bolsa. Rechaza la app de mapas genérica de tarjetas con sombra, íconos teñidos y degradados.",
+    "northStar": "Raíces vivas",
+    "overview": "Un cuaderno de campo de una comunidad andina: fotografía real con crédito, titulares en Lora, datos en Inter y la luna como hilo del calendario. Las pantallas públicas son editoriales; las de trabajo, sobrias y densas. Cada práctica cita su fuente y nada lleva logotipos oficiales.",
     "keyCharacteristics": [
-      "Campo verde de la bolsa en el primer tercio de cada pantalla pública",
-      "Archivo condensado al 62 % para títulos y cifras",
-      "Etiquetas troqueladas con campos en bandas de tono",
-      "Sellos de tinta con texto para cada estado",
-      "Láminas botánicas de dominio público con crédito"
+      "Fotografía real rotulada «Imagen ilustrativa» con autor y licencia",
+      "Lora en titulares, Inter en datos y controles",
+      "Marfil y blanco cálido como superficie; bosque para marca y pie; verde como única acción",
+      "Tres estructuras: pública editorial, trabajo con lateral agrupado e institucional con acento navy",
+      "Video bajo demanda, sin sonido, con subtítulos y transcripción"
     ],
     "rules": [
       {
         "name": "La regla del sello",
-        "body": "Todo estado es una marca con texto, nunca solo color.",
+        "body": "Todo estado se dice con texto; el color solo lo refuerza.",
         "section": "colors"
       },
       {
         "name": "La regla de la tinta llena",
-        "body": "El texto corrido nunca va en gris.",
+        "body": "El texto corrido va en tinta o tinta suave; tierra y oro no llevan texto.",
         "section": "colors"
       },
       {
-        "name": "Plano por tono",
-        "body": "Las superficies se separan por pasos de tono; solo lo que flota lleva sombra.",
-        "section": "elevation"
+        "name": "La regla de la foto honesta",
+        "body": "Toda foto ajena al huerto lleva pie «Imagen ilustrativa · autor · licencia».",
+        "section": "colors"
+      },
+      {
+        "name": "La regla del espacio de Lora",
+        "body": "El texto en Lora declara font-variant-numeric: normal.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de nada escondido",
+        "body": "Ningún formulario detrás de pestañas: índice «En esta página» y primero lo que hay.",
+        "section": "layout"
+      },
+      {
+        "name": "La regla de la especie informada",
+        "body": "Lámina o foto de especie solo con nombre científico informado; nunca deducida del nombre común (MSG-41).",
+        "section": "components"
       }
     ],
     "dos": [
-      "Componer cada registro como su etiqueta",
-      "Marcar estados con sellos de texto",
-      "Acreditar cada lámina"
+      "Mostrar fotografía real con su crédito",
+      "Citar organismo, año, documento y localizador junto a cada práctica",
+      "Decir cada estado con texto e ícono",
+      "Poner primero lo que hay y después el formulario",
+      "Diseñar claro y oscuro a la vez y medir cada par"
     ],
     "donts": [
-      "Antetítulos",
-      "Sombras en reposo, degradados o vidrio",
-      "Líneas finas para separar",
-      "Íconos en cuadros teñidos",
-      "Texto corrido en gris"
+      "Logotipos o sellos oficiales del MSP o del Ministerio de Educación",
+      "Paralaje, contadores animados, carruseles automáticos o video automático",
+      "Formularios en pestañas o acciones que dependan del hover",
+      "Tierra u oro para texto",
+      "Lora con cifras tabulares"
     ]
   }
 }

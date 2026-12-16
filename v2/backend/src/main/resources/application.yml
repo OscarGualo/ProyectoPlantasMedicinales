@@ -27,6 +27,12 @@ spring:
 server:
   # Los servicios de hosting suelen asignar el puerto en la variable PORT.
   port: ${PORT:8080}
+  # RC-I2-05: JS, CSS, JSON y subtítulos viajan comprimidos (JS+CSS ≤ 250 KiB transferidos por ruta). Imágenes y
+  # video ya llegan comprimidos en su formato y no se recomprimen.
+  compression:
+    enabled: true
+    min-response-size: 1KB
+    mime-types: text/html,text/css,text/plain,text/vtt,application/javascript,text/javascript,application/json,image/svg+xml
   error:
     include-message: never
     include-stacktrace: never

@@ -39,6 +39,10 @@ export function ForoPendientes() {
   return (
     <section className="seccion" aria-labelledby="titulo-bandeja-foro">
       <h2 id="titulo-bandeja-foro" className="titulo-seccion"><Tray size={24} aria-hidden="true" /> Aportes por revisar</h2>
+      <p className="tipo-moderacion">
+        <strong>Revisión previa</strong> · nada se publica sin tu aprobación.
+        {pendientes && <> <span className="cifra">{pendientes.length}</span> {pendientes.length === 1 ? 'aporte espera' : 'aportes esperan'} tu decisión.</>}
+      </p>
       <p className="secundario">
         Revisas lo que escriben las personas de tu comunidad, también cuando responden temas de otras comunidades.
         Una indicación medicinal sin fuente institucional autorizada no se publica. Ver el{' '}

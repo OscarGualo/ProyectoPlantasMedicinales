@@ -81,6 +81,8 @@ export function Misiones() {
       </section>
       <AvisoError>{error}</AvisoError>
 
+      <ListaTareas misiones={tablero.misiones} />
+
       <ol className="misiones-tablero">
         {tablero.misiones.map((m) => (
           <TarjetaHito key={m.mision.id} m={m} huertoId={huertoId} alCambiar={setTablero} />
@@ -89,6 +91,36 @@ export function Misiones() {
 
       {tablero.historial.length > 0 && <HistorialPuntos historial={tablero.historial} titulo="Historial de ajustes" />}
     </>
+  )
+}
+
+/**
+ * Lista de tareas de la campaña (patrón GOV.UK «Task list»): cada misión con su situación en texto y un enlace a su
+ * tarjeta. El avance cuenta los hitos verificados por el MSP, que son los que suman en el ranking.
+ */
+function ListaTareas({ misiones }: { misiones: MisionTablero[] }) {
+  const verificadas = misiones.filter((m) => m.situacion === 'VERIFICADO').length
+  return (
+    <section className="seccion" aria-labelledby="titulo-tareas">
+      <h2 id="titulo-tareas" className="titulo-seccion">Avance de la campaña</h2>
+      <p className="progreso-misiones">
+        <strong>{verificadas} de {misiones.length}</strong> {misiones.length === 1 ? 'hito verificado' : 'hitos verificados'} por el MSP
+        <span className="progreso-misiones-barra" aria-hidden="true">
+          <span style={{ width: `${misiones.length ? (verificadas / misiones.length) * 100 : 0}%` }} />
+        </span>
+      </p>
+      <ol className="lista-tareas" role="list">
+        {misiones.map((m) => (
+          <li key={m.mision.id}>
+            <a href={`#tarjeta-hito-${m.mision.id}`}>
+              <span className="lista-tareas-nombre">{m.mision.orden}. {m.mision.nombre}</span>
+              <span className={`sello ${SELLO_SITUACION[m.situacion]}`} aria-hidden="true">{m.situacionEtiqueta}</span>
+              <span className="solo-lectores">: {m.situacionEtiqueta.toLowerCase()}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -115,7 +147,7 @@ function TarjetaHito({ m, huertoId, alCambiar }: { m: MisionTablero; huertoId: n
   }
 
   return (
-    <li ref={caja} className="tarjeta-mision" aria-labelledby={`hito-${m.mision.id}`}>
+    <li ref={caja} id={`tarjeta-hito-${m.mision.id}`} className="tarjeta-mision" aria-labelledby={`hito-${m.mision.id}`}>
       <div className="tarjeta-mision-cabeza">
         <div>
           <h3 id={`hito-${m.mision.id}`}>{m.mision.orden}. {m.mision.nombre}</h3>

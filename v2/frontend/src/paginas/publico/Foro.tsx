@@ -93,6 +93,18 @@ export function Foro() {
         </p>
       </header>
 
+      {moderador && (
+        <aside className="aviso-moderacion" aria-label="Moderación posterior">
+          <ShieldWarning size={24} aria-hidden="true" />
+          <div>
+            <p><strong>Moderas el foro público.</strong> Cada aporte ya pasó por la revisión previa del líder de su comunidad.</p>
+            <p className="secundario">
+              Si uno incumple una regla, usa «Retirar» junto a él: indica la regla aplicada y el motivo, que verá su autor.
+            </p>
+          </div>
+        </aside>
+      )}
+
       <Reglas reglas={mios?.reglas ?? reglas} aceptadas={mios?.reglasAceptadas ?? null} alAceptar={recargarMios} />
 
       {sesion.autenticado && mios && (
@@ -107,7 +119,7 @@ export function Foro() {
       )}
       {!sesion.autenticado && (
         <p className="secundario">
-          <Link to="/ingresar">Ingresa</Link> para proponer un tema o responder.
+          <Link to="/ingresar" state={{ desde: '/foro' }}>Ingresa para participar</Link>: podrás proponer un tema o responder y volverás a esta página.
         </p>
       )}
 

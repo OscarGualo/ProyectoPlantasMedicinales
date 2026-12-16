@@ -47,6 +47,7 @@ export function ExpedienteMsp() {
         <Volver enBolsa />
         <div className="fila">
           <div>
+            <p className="cabeza-contexto">Expediente de la ficha del huerto</p>
             <h1>{resumen.huerto ?? `Huerto ${resumen.huertoId}`}</h1>
             <p>
               Revisión {resumen.revision} · envío {resumen.numeroEnvio} · {fechaHora(resumen.enviadoEn)}
@@ -54,9 +55,12 @@ export function ExpedienteMsp() {
               {resumen.subsanaExpedienteId ? ' · subsana una observación anterior' : ''}
             </p>
           </div>
-          <span className={`sello sello-expediente-${resumen.estado.toLowerCase()}`}>
-            {superada ? 'Superada por otra revisión' : ETIQUETA_EXPEDIENTE[resumen.estado]}
-          </span>
+          <div className="cabeza-expediente-estado">
+            <span className={`sello sello-expediente-${resumen.estado.toLowerCase()}`}>
+              {superada ? 'Superada por otra revisión' : ETIQUETA_EXPEDIENTE[resumen.estado]}
+            </span>
+            {vista.decidible && <a className="enlace-accion ir-decision" href="#titulo-decidir">Ir a la decisión</a>}
+          </div>
         </div>
       </header>
 
@@ -69,8 +73,8 @@ export function ExpedienteMsp() {
         </AvisoInfo>
       )}
 
-      {vista.decidible && <Decidir vista={vista} alDecidir={registrado} />}
-
+      <div className="expediente-cuerpo">
+      <div className="expediente-principal">
       <section className="seccion" aria-labelledby="titulo-ficha-enviada">
         <h2 id="titulo-ficha-enviada" className="titulo-seccion">Ficha enviada</h2>
         <dl className="campos campos-expediente">
@@ -136,12 +140,21 @@ export function ExpedienteMsp() {
                 <a href={f.url} target="_blank" rel="noreferrer">
                   <img src={f.url} alt={`Respaldo: ${f.finalidad}`} loading="lazy" width={240} height={180} />
                 </a>
-                <span>{f.finalidad}</span>
+                <span>{legible(f.finalidad)}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      </div>
+
+      <aside className="expediente-lateral" aria-label="Decisión e historial del expediente">
+      {vista.decidible ? <Decidir vista={vista} alDecidir={registrado} /> : <DecisionRegistrada vista={vista} />}
+
+      {vista.validacionVigenteId != null && (
+        <Revocar huertoId={resumen.huertoId} validacionId={vista.validacionVigenteId} alRevocar={registrado} />
+      )}
 
       <section className="seccion" aria-labelledby="titulo-historial-expediente">
         <h2 id="titulo-historial-expediente" className="titulo-seccion">Historial del huerto</h2>
@@ -158,11 +171,31 @@ export function ExpedienteMsp() {
           ))}
         </ol>
       </section>
-
-      {vista.validacionVigenteId != null && (
-        <Revocar huertoId={resumen.huertoId} validacionId={vista.validacionVigenteId} alRevocar={registrado} />
-      )}
+      </aside>
+      </div>
     </>
+  )
+}
+
+/** Una finalidad guardada como código (UBICACION) se muestra con solo la inicial en mayúscula. */
+const legible = (t: string) => (t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase().replaceAll('_', ' ') : t)
+
+/** Expediente ya decidido: se abre en lectura con la decisión vigente a la vista (REDISENO §5, institucional). */
+function DecisionRegistrada({ vista }: { vista: ExpedienteVista }) {
+  const { resumen } = vista
+  const propio = vista.historial.find((e) => e.expedienteId === resumen.id)
+  const ultima = propio?.decisiones[propio.decisiones.length - 1]
+  return (
+    <section className="seccion decision-registrada" aria-labelledby="titulo-decision-registrada">
+      <h2 id="titulo-decision-registrada" className="titulo-seccion">Decisión registrada</h2>
+      <p>
+        <span className={`sello sello-expediente-${resumen.estado.toLowerCase()}`}>{ETIQUETA_EXPEDIENTE[resumen.estado]}</span>
+      </p>
+      {ultima ? <Decision decision={ultima} /> : (
+        <p className="secundario">Este envío no admite una decisión nueva.</p>
+      )}
+      <p className="secundario">Expediente en lectura: los datos enviados no cambian.</p>
+    </section>
   )
 }
 

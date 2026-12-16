@@ -95,56 +95,66 @@ export function Foro() {
 
       <Reglas reglas={mios?.reglas ?? reglas} aceptadas={mios?.reglasAceptadas ?? null} alAceptar={recargarMios} />
 
-      {sesion.autenticado && mios && (
-        mios.comunidades.length === 0 ? (
-          <AvisoInfo>
-            Para escribir en el foro necesitas pertenecer a una comunidad. Solicítalo desde{' '}
-            <Link to="/cuenta">tu cuenta</Link>.
-          </AvisoInfo>
-        ) : habilitado ? (
-          <NuevoTema comunidades={mios.comunidades} alEnviar={recargarMios} />
-        ) : null
-      )}
-      {!sesion.autenticado && (
-        <p className="secundario">
-          <Link to="/ingresar">Ingresa</Link> para proponer un tema o responder.
-        </p>
-      )}
+      <div className="foro-layout">
+        <aside className="foro-participacion" aria-label="Participación en el foro">
+          {sesion.autenticado && mios && (
+            mios.comunidades.length === 0 ? (
+              <AvisoInfo>
+                Para escribir en el foro necesitas pertenecer a una comunidad. Solicítalo desde{' '}
+                <Link to="/cuenta">tu cuenta</Link>.
+              </AvisoInfo>
+            ) : habilitado ? (
+              <NuevoTema comunidades={mios.comunidades} alEnviar={recargarMios} />
+            ) : null
+          )}
 
-      <section className="seccion" aria-labelledby="titulo-hilos">
-        <h2 id="titulo-hilos" className="titulo-seccion"><ChatsCircle size={24} aria-hidden="true" /> Temas publicados</h2>
-        <AvisoError>{error}</AvisoError>
-        {!hilos && !error && (
-          <div className="hilos" aria-hidden="true">
-            {[0, 1, 2].map((i) => <Esqueleto key={i} alto={96} />)}
-          </div>
-        )}
-        {hilos && hilos.length === 0 && (
-          <Vacio titulo="Aún no hay temas publicados" icono={<ChatsCircle size={28} aria-hidden="true" />}>
-            Cuando el líder de una comunidad apruebe el primer tema, aparecerá aquí.
-          </Vacio>
-        )}
-        {hilos && hilos.length > 0 && (
-          <ol className="hilos">
-            {hilos.map((h) => (
-              <HiloForo key={h.tema.id} hilo={h} comunidades={habilitado ? mios!.comunidades : []}
-                moderador={moderador} alResponder={recargarMios} alRetirar={recargarPublico} />
-            ))}
-          </ol>
-        )}
-        {hayMas && (
-          <button type="button" className="boton boton-secundario" onClick={verAnteriores} disabled={cargandoMas}
-            aria-busy={cargandoMas}>
-            <ClockCounterClockwise size={18} aria-hidden="true" />
-            {cargandoMas ? 'Cargando…' : 'Ver temas anteriores'}
-          </button>
-        )}
-      </section>
+          {!sesion.autenticado && (
+            <p className="secundario">
+              <Link to="/ingresar">Ingresa</Link> para proponer un tema o responder.
+            </p>
+          )}
+        </aside>
 
-      {sesion.autenticado && mios && (mios.aportes.length > 0 || habilitado) && (
-        <MisAportesSeccion aportes={mios.aportes} habilitado={habilitado}
-          alEditar={async () => { await recargarMios(); await recargarPublico() }} />
-      )}
+        <section className="foro-temas" aria-label="Temas del foro">
+          <section className="seccion" aria-labelledby="titulo-hilos">
+            <h2 id="titulo-hilos" className="titulo-seccion"><ChatsCircle size={24} aria-hidden="true" /> Temas publicados</h2>
+            <AvisoError>{error}</AvisoError>
+            {!hilos && !error && (
+              <div className="hilos" aria-hidden="true">
+                {[0, 1, 2].map((i) => <Esqueleto key={i} alto={96} />)}
+              </div>
+            )}
+            {hilos && hilos.length === 0 && (
+              <Vacio titulo="Aún no hay temas publicados" icono={<ChatsCircle size={28} aria-hidden="true" />}>
+                Cuando el líder de una comunidad apruebe el primer tema, aparecerá aquí.
+              </Vacio>
+            )}
+            {hilos && hilos.length > 0 && (
+              <ol className="hilos">
+                {hilos.map((h) => (
+                  <HiloForo key={h.tema.id} hilo={h} comunidades={habilitado ? mios!.comunidades : []}
+                    moderador={moderador} alResponder={recargarMios} alRetirar={recargarPublico} />
+                ))}
+              </ol>
+            )}
+            {hayMas && (
+              <button type="button" className="boton boton-secundario" onClick={verAnteriores} disabled={cargandoMas}
+                aria-busy={cargandoMas}>
+                <ClockCounterClockwise size={18} aria-hidden="true" />
+                {cargandoMas ? 'Cargando…' : 'Ver temas anteriores'}
+              </button>
+            )}
+          </section>
+        </section>
+
+        <aside className="foro-lateral" aria-label="Información y seguimiento">
+          {sesion.autenticado && mios && (mios.aportes.length > 0 || habilitado) && (
+            <MisAportesSeccion aportes={mios.aportes} habilitado={habilitado}
+              alEditar={async () => { await recargarMios(); await recargarPublico() }} />
+          )}
+
+        </aside>
+      </div>
     </>
   )
 }
@@ -217,6 +227,7 @@ function SelectorComunidad({ comunidades, valor, alCambiar, error }: {
 function NuevoTema({ comunidades, alEnviar }: { comunidades: { id: number; nombre: string | null }[]; alEnviar: () => Promise<void> }) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
+  const [abierto, setAbierto] = useState(false)
   const [comunidad, setComunidad] = useState(String(comunidades[0].id))
   const [titulo, setTitulo] = useState('')
   const [contenido, setContenido] = useState('')
@@ -234,31 +245,60 @@ function NuevoTema({ comunidades, alEnviar }: { comunidades: { id: number; nombr
   }
 
   return (
-    <section className="seccion" aria-labelledby="titulo-nuevo-tema">
-      <h2 id="titulo-nuevo-tema" className="titulo-seccion"><NotePencil size={24} aria-hidden="true" /> Proponer un tema</h2>
-      <form ref={formulario} className="formulario" onSubmit={enviar} noValidate>
-        <AvisoError>{envio.errorGeneral}</AvisoError>
-        <SelectorComunidad comunidades={comunidades} valor={comunidad} alCambiar={setComunidad} error={envio.errorDe('comunidadId')} />
-        <Campo etiqueta="Título" obligatorio error={envio.errorDe('titulo')}>
-          {(p) => <input {...p} data-campo="titulo" className="control" maxLength={TITULO_MAXIMO} value={titulo}
-            onChange={(e) => setTitulo(e.target.value)} />}
-        </Campo>
-        <Campo etiqueta="Tu experiencia" obligatorio error={envio.errorDe('contenido')}
-          ayuda="Cuenta lo que hicieron y cómo resultó. Una indicación medicinal necesita una fuente institucional autorizada.">
-          {(p) => <textarea {...p} data-campo="contenido" className="control" rows={5} maxLength={CONTENIDO_MAXIMO}
-            value={contenido} onChange={(e) => setContenido(e.target.value)} />}
-        </Campo>
-        <div className="acciones-fila">
-          <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…" icono={<NotePencil size={18} aria-hidden="true" />}>
-            Enviar a revisión
-          </BotonEnviar>
-          <AvisoExito>{envio.exito}</AvisoExito>
+    <section className={`seccion foro-nuevo-tema ${abierto ? "abierto" : "colapsado"}`} aria-label="Proponer un tema">
+      {!abierto ? (
+        <div className="foro-abrir-tema-fila">
+          <button
+            type="button"
+            className="boton foro-abrir-tema"
+            aria-expanded={false}
+            onClick={() => setAbierto(true)}
+          >
+            <NotePencil size={20} aria-hidden="true" />
+            Proponer un tema
+          </button>
+          <p>¿Tienes una experiencia de cultivo? Compártela con la comunidad.</p>
         </div>
-      </form>
+      ) : (
+        <>
+          <h2 id="titulo-nuevo-tema" className="titulo-seccion">
+            <NotePencil size={24} aria-hidden="true" /> Proponer un tema
+          </h2>
+          <form ref={formulario} className="formulario" onSubmit={enviar} noValidate>
+            <AvisoError>{envio.errorGeneral}</AvisoError>
+            <SelectorComunidad comunidades={comunidades} valor={comunidad} alCambiar={setComunidad} error={envio.errorDe('comunidadId')} />
+            <Campo etiqueta="Título" obligatorio error={envio.errorDe('titulo')}>
+              {(p) => <input {...p} data-campo="titulo" className="control" maxLength={TITULO_MAXIMO} value={titulo}
+                onChange={(e) => setTitulo(e.target.value)} />}
+            </Campo>
+            <Campo etiqueta="Tu experiencia" obligatorio error={envio.errorDe('contenido')}
+              ayuda="Cuenta lo que hicieron y cómo resultó. Una indicación medicinal necesita una fuente institucional autorizada.">
+              {(p) => <textarea {...p} data-campo="contenido" className="control" rows={5} maxLength={CONTENIDO_MAXIMO}
+                value={contenido} onChange={(e) => setContenido(e.target.value)} />}
+            </Campo>
+            <div className="acciones-fila">
+              <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…" icono={<NotePencil size={18} aria-hidden="true" />}>
+                Enviar a revisión
+              </BotonEnviar>
+              <button
+                type="button"
+                className="boton boton-secundario"
+                onClick={() => {
+                  setTitulo('')
+                  setContenido('')
+                  setAbierto(false)
+                }}
+              >
+                Cancelar
+              </button>
+              <AvisoExito>{envio.exito}</AvisoExito>
+            </div>
+          </form>
+        </>
+      )}
     </section>
   )
 }
-
 function Autoria({ aporte }: { aporte: AportePublico }) {
   return (
     <p className="autoria-aporte">
@@ -275,6 +315,7 @@ function HiloForo({ hilo, comunidades, moderador, alResponder, alRetirar }: {
   alRetirar: () => Promise<void>
 }) {
   const { tema, respuestas } = hilo
+  const [respuestasAbiertas, setRespuestasAbiertas] = useState(false)
   return (
     <li className="hilo">
       <article aria-labelledby={`tema-${tema.id}`}>
@@ -284,18 +325,33 @@ function HiloForo({ hilo, comunidades, moderador, alResponder, alRetirar }: {
         {moderador && <Retiro aporteId={tema.id} esTema alRetirar={alRetirar} />}
       </article>
       {respuestas.length > 0 && (
-        <ol className="respuestas" aria-label={`Respuestas a «${tema.tema}»`}>
-          {respuestas.map((r) => (
-            <li key={r.id} className="respuesta">
-              <ArrowBendDownRight size={18} aria-hidden="true" className="respuesta-marca" />
-              <div>
-                <Autoria aporte={r} />
-                <p className="texto-aporte">{r.texto}</p>
-                {moderador && <Retiro aporteId={r.id} esTema={false} alRetirar={alRetirar} />}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <>
+          <button
+            type="button"
+            className="boton boton-secundario boton-pequeno boton-ver-respuestas"
+            aria-expanded={respuestasAbiertas}
+            aria-controls={`respuestas-${tema.id}`}
+            onClick={() => setRespuestasAbiertas((abiertas) => !abiertas)}
+          >
+            {respuestasAbiertas
+              ? 'Ocultar respuestas'
+              : `Ver ${respuestas.length} ${respuestas.length === 1 ? 'respuesta' : 'respuestas'}`}
+          </button>
+          {respuestasAbiertas && (
+            <ol id={`respuestas-${tema.id}`} className="respuestas" aria-label={`Respuestas a «${tema.tema}»`}>
+              {respuestas.map((r) => (
+                <li key={r.id} className="respuesta">
+                  <ArrowBendDownRight size={18} aria-hidden="true" className="respuesta-marca" />
+                  <div>
+                    <Autoria aporte={r} />
+                    <p className="texto-aporte">{r.texto}</p>
+                    {moderador && <Retiro aporteId={r.id} esTema={false} alRetirar={alRetirar} />}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
       {comunidades.length > 0 && <Responder temaId={tema.id} comunidades={comunidades} alEnviar={alResponder} />}
     </li>
@@ -346,7 +402,7 @@ function Responder({ temaId, comunidades, alEnviar }: {
       </Campo>
       <div className="acciones-fila">
         <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…">Enviar a revisión</BotonEnviar>
-        <button type="button" className="boton boton-tenue" onClick={() => setAbierto(false)}>Cancelar</button>
+        <button type="button" className="boton boton-secundario" onClick={() => setAbierto(false)}>Cancelar</button>
       </div>
     </form>
   )
@@ -394,7 +450,7 @@ function Retiro({ aporteId, esTema, alRetirar }: { aporteId: number; esTema: boo
         <button type="submit" className="boton boton-peligro" disabled={envio.enviando} aria-busy={envio.enviando}>
           <Gavel size={18} aria-hidden="true" /> {envio.enviando ? 'Retirando…' : 'Confirmar retiro'}
         </button>
-        <button type="button" className="boton boton-tenue" onClick={() => setAbierto(false)}>Cancelar</button>
+        <button type="button" className="boton boton-secundario" onClick={() => setAbierto(false)}>Cancelar</button>
       </div>
     </form>
   )
@@ -492,7 +548,7 @@ function MiAporte({ aporte: a, habilitado, alEditar }: { aporte: AporteVista; ha
           </Campo>
           <div className="acciones-fila">
             <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…">Enviar edición a revisión</BotonEnviar>
-            <button type="button" className="boton boton-tenue" onClick={() => setEditando(false)}>Cancelar</button>
+            <button type="button" className="boton boton-secundario" onClick={() => setEditando(false)}>Cancelar</button>
           </div>
         </form>
       ) : (

@@ -57,6 +57,7 @@ export function Diseno() {
   const destinos = destinosDe(sesion)
   // «Más» se marca activo cuando la pantalla abierta es uno de los destinos que agrupa.
   const enMas = pathname === '/mas' || destinos.some((d) => d.nivel !== 'base' && coincide(pathname, d.a))
+  const enMasEscritorio = pathname === '/mas'
 
   return (
     <div className={`pagina${pathname === '/aprender' ? ' pagina-aprender' : ''}`}>
@@ -83,7 +84,7 @@ export function Diseno() {
                 ) : texto}
               </NavLink>
             ))}
-            <Link to="/mas" className={enMas ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
+            <Link to="/mas" className={enMasEscritorio ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
               <DotsThreeCircle size={20} aria-hidden="true" />
               Más
             </Link>

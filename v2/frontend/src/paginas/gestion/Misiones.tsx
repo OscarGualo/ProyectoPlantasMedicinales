@@ -169,7 +169,7 @@ function TarjetaHito({ m, huertoId, alCambiar }: { m: MisionTablero; huertoId: n
       )}
 
       {disponibles.length > 0 && (
-        <div className="acciones-fila">
+        <div className="acciones-fila acciones-fila-respaldo">
           <Campo etiqueta={m.respaldos.length === 0 ? 'Hecho que respalda el hito' : 'Agregar otro respaldo'}
             error={envio.errorDe('actividadId')} ayuda={`Hechos de ${m.mision.etapa.toLowerCase()} registrados en la campaña.`}>
             {(p) => (

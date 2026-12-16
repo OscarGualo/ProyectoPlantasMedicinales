@@ -1518,6 +1518,21 @@ textarea.control {
   color: var(--accion);
 }
 
+.miniatura-cultivo--caliente {
+  color: var(--sello-caliente);
+  background: color-mix(in srgb, var(--sello-caliente) 14%, var(--papel));
+}
+
+.miniatura-cultivo--fria {
+  color: var(--sello-fria);
+  background: color-mix(in srgb, var(--sello-fria) 14%, var(--papel));
+}
+
+.miniatura-cultivo--neutro {
+  color: var(--sello-neutro);
+  background: color-mix(in srgb, var(--sello-neutro) 10%, var(--papel));
+}
+
 .estado-selector .control {
   min-width: 170px;
 }
@@ -1876,7 +1891,7 @@ textarea.control {
 .controles-calendario {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--e-4);
 }
 
@@ -2232,9 +2247,17 @@ textarea.control {
 }
 
 .documento .version {
+  display: inline-block;
+  width: auto;
+  min-width: max-content;
+  grid-template-columns: none;
+  padding: 0;
+  background: transparent;
   font-weight: 400;
   color: var(--tinta-suave);
   font-size: var(--t-nota);
+  white-space: nowrap;
+  margin-left: auto;
 }
 
 .documento-texto {
@@ -2281,6 +2304,10 @@ textarea.control {
 .acciones-fila .campo {
   flex: 1 1 240px;
   margin: 0;
+}
+
+.acciones-fila-respaldo {
+  align-items: center;
 }
 
 .lista-gestion li > .aviso,

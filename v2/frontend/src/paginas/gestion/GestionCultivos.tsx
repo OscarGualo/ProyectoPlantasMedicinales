@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CircleNotch, Plant, Plus } from '@phosphor-icons/react'
+import { ArrowRight, CircleNotch, Plant, Plus, Snowflake, Sun } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { ESTADOS_CULTIVO, type Cultivo, type EstadoCultivo, type Planta, type Zona } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
@@ -162,6 +162,16 @@ function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Z
   const envio = useEnvio()
   const zonaHoraria = useZonaHorariaHuerto()
   const formatoFecha = new Intl.DateTimeFormat('es-EC', {dateStyle: 'medium', timeStyle: 'short', timeZone: zonaHoraria})
+  const IconoClasificacion = cultivo.clasificacion === 'CALIENTE'
+    ? Sun
+    : cultivo.clasificacion === 'FRIA'
+      ? Snowflake
+      : Plant
+  const claseMiniatura = cultivo.clasificacion === 'CALIENTE'
+    ? 'miniatura-cultivo--caliente'
+    : cultivo.clasificacion === 'FRIA'
+      ? 'miniatura-cultivo--fria'
+      : 'miniatura-cultivo--neutro'
 
   async function cambiar(estado: EstadoCultivo) {
     const r = await envio.enviar(
@@ -182,8 +192,8 @@ function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Z
 
   return (
     <li>
-      <span className="miniatura miniatura-vacia" aria-hidden="true">
-        <Plant size={24} weight="duotone" />
+      <span className={`miniatura miniatura-vacia miniatura-cultivo ${claseMiniatura}`} aria-hidden="true">
+        <IconoClasificacion size={26} weight="duotone" />
       </span>
       <div className="principal">
         <strong>{cultivo.planta}</strong>

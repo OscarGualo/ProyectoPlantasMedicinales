@@ -61,8 +61,10 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
     }
 
     private long preparacion(MockHttpSession s, long huerto, long zona, String fecha) throws Exception {
-        return id(registrar(s, huerto, Map.of("etapa", "PREPARACION", "zonaId", String.valueOf(zona),
+        long actividad = id(registrar(s, huerto, Map.of("etapa", "PREPARACION", "zonaId", String.valueOf(zona),
                 "fechaHecho", fecha, "datos", DATOS_PREPARACION)).andExpect(status().isCreated()));
+        revisarPendientes(s, actividad);
+        return actividad;
     }
 
     private long siembra(MockHttpSession s, long huerto, long cultivo, long prep, String fecha) throws Exception {
@@ -216,6 +218,164 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
     }
 
     // ================================================================ transiciones principales
+
+    @Test
+    @DisplayName("P-V2-10-03501 / OBS-02 / OBS-05 · Señalética obligatoria y renovación del antecedente")
+    void senaleticaYAntecedente() throws Exception {
+        Base b = base();
+        long siembra = id(registrar(b.l1(), 1, Map.of("etapa", "SIEMBRA", "cultivoId", "1",
+                "fechaHecho", "2026-10-18T08:00", "preparacionId", String.valueOf(b.prepH1()),
+                "datos", DATOS_SIEMBRA.replace("true", "false"))).andExpect(status().isCreated()));
+        revisarPendientes(b.l1(), siembra);
+        Hito h = respaldo(b.l1(), 1, "SEMBRAR", siembra);
+        confirmar(b.l1(), h).andExpect(status().is(422));
+        verificarPuntos(b.l1(), 10, 10, 2);
+        mvc.perform(multipart("/api/actividades/" + siembra + "/correcciones")
+                .param("versionBase", "1").param("motivo", "Señalética confirmada")
+                .param("datos", DATOS_SIEMBRA).param("claveEnvio", UUID.randomUUID().toString())
+                .session(b.l1()).with(csrf())).andExpect(status().isCreated());
+        revisarPendientes(b.l1(), siembra);
+        confirmar(b.l1(), h).andExpect(status().isCreated());
+        decidir(b.msp1(), expediente(b.msp1(), h.hitoId(), "PENDIENTE"), "VERIFICADA", null)
+                .andExpect(status().isCreated());
+        corregir(b.l1(), b.prepH1(), 1, null, otraImagen()).andExpect(status().isCreated());
+        estado(b.l1(), 1, "SEMBRAR", "PENDIENTE_REVISION");
+        assertThat(publico(1)).isZero();
+        revisarPendientes(b.l1(), b.prepH1());
+        mvc.perform(multipart("/api/actividades/" + siembra + "/correcciones")
+                .param("versionBase", "2").param("motivo", "Vinculo a preparación corregida")
+                .param("preparacionId", String.valueOf(b.prepH1())).param("claveEnvio", UUID.randomUUID().toString())
+                .session(b.l1()).with(csrf())).andExpect(status().isCreated());
+        revisarPendientes(b.l1(), siembra);
+        confirmar(b.l1(), h).andExpect(status().isCreated());
+        assertThat(privado(b.l1(), 1)).isEqualTo(20);
+        assertThat(publico(1)).isZero();
+    }
+
+    @Test
+    @DisplayName("OBS-01 / OBS-04 · Hecho heredado y controles inaplicables no acreditan un hito")
+    void legadoSinLista() throws Exception {
+        MockHttpSession l1 = iniciarSesion("l1");
+        long prep = preparacion(l1, 1, 1, "2026-09-11T08:00");
+        long s = siembra(l1, 1, 1, prep, "2026-10-18T08:00");
+        // Forma que conserva una siembra migrada de V1, sin una lista asociada.
+        jdbc.sql("UPDATE actividad_detalle_version SET lista_version_id = NULL WHERE actividad_version_id = "
+                + "(SELECT id FROM actividad_version WHERE actividad_id = :id)").param("id", s).update();
+        Hito h = respaldo(l1, 1, "SEMBRAR", s);
+        confirmar(l1, h).andExpect(status().is(422));
+        assertThat(privado(l1, 1)).isZero();
+        corregir(l1, s, 1, null, null).andExpect(status().isCreated());
+        revisarPendientes(l1, s);
+        mvc.perform(put("/api/actividades/" + s + "/checklist").session(l1).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"versionEsperada\":2,\"resultados\":[{\"codigo\":\"DATOS_SENALETICA\",\"resultado\":\"NO_APLICA\",\"motivo\":\"Sin señal\"}]}"))
+                .andExpect(status().isOk());
+        confirmar(l1, h).andExpect(status().is(422));
+        assertThat(privado(l1, 1)).isZero();
+    }
+
+    @Test
+    @DisplayName("OBS-03 / RF-100 · Comparación con la revisión anterior que vio el líder")
+    void compararAvanceYRevisarNuevaEvidencia() throws Exception {
+        MockHttpSession l1 = iniciarSesion("l1");
+        long anterior = etapa(l1, "CUIDADO", "2026-10-01T08:00", "{\"tipo\":\"DESHIERBE\"}", null);
+        long actual = etapa(l1, "CUIDADO", "2026-10-20T08:00", "{\"tipo\":\"DESHIERBE\"}", null);
+        long version = anteriorVersion(l1, actual);
+        revisarAvance(l1, actual, version).andExpect(status().isOk());
+        Hito h = respaldo(l1, 1, "CUIDAR", actual);
+        confirmar(l1, h).andExpect(status().isCreated());
+        assertThat(privado(l1, 1)).isEqualTo(20);
+        corregir(l1, anterior, 1, null, otraImagen()).andExpect(status().isCreated());
+        assertThat(privado(l1, 1)).isZero();
+        revisarAvance(l1, actual, version).andExpect(status().isConflict());
+        revisarAvance(l1, actual, anteriorVersion(l1, actual)).andExpect(status().isOk());
+        confirmar(l1, h).andExpect(status().isCreated());
+        assertThat(privado(l1, 1)).isEqualTo(20);
+    }
+
+    private long anteriorVersion(MockHttpSession s, long actividad) throws Exception {
+        String comparacion = mvc.perform(get("/api/actividades/" + actividad + "/comparacion").session(s))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(comparacion, "$.versionId")).longValue();
+    }
+
+    private ResultActions revisarAvance(MockHttpSession s, long actividad, long previa) throws Exception {
+        return mvc.perform(put("/api/actividades/" + actividad + "/checklist").session(s).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"versionEsperada":1,"evidenciaPreviaVersionId":%d,"resultados":[
+                          {"codigo":"FOTO_MUESTRA_LABOR","resultado":"CUMPLE"},
+                          {"codigo":"DATOS_TIPO","resultado":"CUMPLE"},
+                          {"codigo":"FOTO_COMPARA_AVANCE","resultado":"CUMPLE"}]}
+                        """.formatted(previa)));
+    }
+
+    @Test
+    @DisplayName("P-V2-10-03501 / OBS-01 / OBS-03 · Secuencia, archivos institucionales y rectificación")
+    void cosechaCompletaYPrivada() throws Exception {
+        MockHttpSession l1 = iniciarSesion("l1");
+        MockHttpSession msp1 = iniciarSesion("msp1");
+        MockHttpSession msp2 = iniciarSesion("msp2");
+        long cuidado = etapa(l1, "CUIDADO", "2026-10-01T08:00",
+                "{\"tipo\":\"DESHIERBE\"}", null);
+        long cosecha = id(registrar(l1, 1, Map.of("etapa", "COSECHA", "cultivoId", "1",
+                "fechaHecho", "2026-10-18T08:00", "parteCosechada", "HOJAS",
+                "datos", "{\"sinHumedad\":true,\"ritualGratitud\":\"Gratitud\"}"))
+                .andExpect(status().isCreated()));
+        long empaquetado = etapa(l1, "EMPAQUETADO", "2026-10-30T15:00",
+                "{\"peso\":50,\"unidad\":\"g\",\"referenciaLote\":\"L-OBS1\"}", cosecha);
+        revisarPendientes(l1, cosecha);
+        revisarPendientes(l1, empaquetado);
+        Hito h = respaldo(l1, 1, "COSECHAR", empaquetado);
+        confirmar(l1, h).andExpect(status().is(422));
+        assertThat(privado(l1, 1)).isZero();
+
+        // El cuidado es evidencia previa del cultivo; la comparación de avance pertenece a otra misión.
+        mvc.perform(put("/api/actividades/" + cuidado + "/checklist").session(l1).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"versionEsperada\":1,\"resultados\":[{\"codigo\":\"FOTO_MUESTRA_LABOR\",\"resultado\":\"CUMPLE\"},{\"codigo\":\"DATOS_TIPO\",\"resultado\":\"CUMPLE\"}]}"))
+                .andExpect(status().isOk());
+        long limpieza = etapa(l1, "LIMPIEZA", "2026-10-18T09:00",
+                "{\"procedimiento\":\"A mano\",\"lugar\":\"Bodega\"}", cosecha);
+        long secado = etapa(l1, "SECADO", "2026-10-18T10:00",
+                "{\"inicio\":\"2026-10-18\",\"fin\":\"2026-10-29\",\"sombra\":true,\"techo\":true,\"ventilacion\":\"Natural\"}", cosecha);
+        revisarPendientes(l1, limpieza);
+        confirmar(l1, h).andExpect(status().is(422));
+        revisarPendientes(l1, secado);
+        confirmar(l1, h).andExpect(status().isCreated());
+        assertThat(privado(l1, 1)).isEqualTo(30);
+        long expediente = expediente(msp1, h.hitoId(), "PENDIENTE");
+        String bandeja = mvc.perform(get("/api/msp/hitos").session(msp1)).andReturn().getResponse().getContentAsString();
+        List<String> urls = JsonPath.read(bandeja, "$[*].respaldos[*].referencias[?(@.conFoto == true)].fotoUrl");
+        assertThat(urls).hasSize(5);
+        for (String url : urls) {
+            mvc.perform(get(url)).andExpect(status().isNotFound());
+            mvc.perform(get(url).session(msp2)).andExpect(status().isOk()); // Ámbito nacional.
+            mvc.perform(get(url).session(iniciarSesion("p1"))).andExpect(status().isNotFound());
+            mvc.perform(get(url).session(msp1)).andExpect(status().isOk());
+        }
+        decidir(msp1, expediente, "VERIFICADA", null).andExpect(status().isCreated());
+        assertThat(publico(1)).isEqualTo(30);
+        jdbc.sql("UPDATE usuario SET activo = false WHERE usuario = 'msp1'").update();
+        mvc.perform(get("/api/sesion").session(msp1)).andExpect(jsonPath("$.autenticado").value(false));
+        for (String url : urls) {
+            mvc.perform(get(url).session(msp1)).andExpect(status().isNotFound());
+        }
+        jdbc.sql("UPDATE usuario SET activo = true WHERE usuario = 'msp1'").update();
+        corregir(l1, limpieza, 1, null, otraImagen()).andExpect(status().isCreated());
+        assertThat(privado(l1, 1)).isZero();
+        assertThat(publico(1)).isZero();
+        revisarPendientes(l1, limpieza);
+        confirmar(l1, h).andExpect(status().isCreated());
+        assertThat(privado(l1, 1)).isEqualTo(30);
+        assertThat(publico(1)).isZero();
+    }
+
+    private long etapa(MockHttpSession s, String etapa, String fecha, String datos, Long cosecha) throws Exception {
+        Map<String, String> campos = new java.util.HashMap<>(Map.of("etapa", etapa, "cultivoId", "1",
+                "fechaHecho", fecha, "datos", datos));
+        if (cosecha != null) campos.put("cosechaId", cosecha.toString());
+        return id(registrar(s, 1, campos).andExpect(status().isCreated()));
+    }
 
     @Test
     @DisplayName("P-V2-10-03503 / 03502 / 05202 / 06601 / 08801 / 05203 / 06603 · P-V2-02-05204 Transiciones del Anexo C §2.1")
@@ -617,6 +777,10 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         MockHttpSession msp1 = iniciarSesion("msp1");
         mvc.perform(get("/api/msp/hitos").session(msp1)).andExpect(jsonPath("$", hasSize(0)));
         decidir(msp1, exp, "VERIFICADA", null).andExpect(status().isForbidden());
+        long fotoId = jdbc.sql("SELECT foto_id FROM actividad_version WHERE actividad_id = :id")
+                .param("id", s).query(Long.class).single();
+        mvc.perform(get("/api/fotos/" + fotoId).session(msp1)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/fotos/" + fotoId).session(msp2)).andExpect(status().isOk());
         mvc.perform(get("/api/huertos/2/tablero").session(iniciarSesion("p1"))).andExpect(status().isForbidden());
     }
 }

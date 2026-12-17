@@ -79,7 +79,8 @@ class PlantaPruebaIntegracion extends PruebaIntegracion {
   mvc.perform(get("/api/publico/catalogo-plantas")).andExpect(status().isOk());
   long antes=jdbc.sql("SELECT count(*) FROM catalogo_planta_msp").query(Long.class).single();
   mvc.perform(post("/api/publico/catalogo-plantas").session(iniciarSesion("l1")).with(csrf())
-   .contentType("application/json").content("{}"));
+   .contentType("application/json").content("{}"))
+   .andExpect(status().isMethodNotAllowed()).andExpect(jsonPath("$.codigo").value("METODO_NO_ADMITIDO"));
   assertThat(jdbc.sql("SELECT count(*) FROM catalogo_planta_msp").query(Long.class).single()).isEqualTo(antes);
  }
 }

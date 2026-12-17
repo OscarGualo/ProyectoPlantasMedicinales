@@ -291,7 +291,7 @@ El documento identifica los activos de V1 que sostienen la V2, la responsabilida
 | --- | --- |
 | Commit de V1 `8108ab28e3901e4f6394a157f24a17481d718e60` | Identifica el código integrado, las migraciones de datos y las herramientas que se usan como punto de partida de la V2. |
 | Documento 06 de V1 | Identifica las vistas arquitectónicas, las entidades y los mecanismos de persistencia, acceso, tiempo y consulta que se reutilizan. |
-| ERS V2, edición 2.2 | Define los requisitos funcionales, restricciones, reglas de negocio, estados y condiciones de alcance de la versión objetivo. |
+| ERS V2, edición 2.3.1 | Define los requisitos funcionales, restricciones, reglas de negocio, estados y condiciones de alcance de la versión objetivo. |
 | Anexo A de V2 | Define historias, criterios de aceptación y casos previstos. Los criterios aportan condiciones de entrada, resultados esperados y situaciones de rechazo. |
 | Anexo B de V2 | Establece la selección de calidad según ISO/IEC 25010:2023, los umbrales, los perfiles de evaluación y la continuidad de los requisitos no funcionales de V1. |
 | Anexo C de V2 | Mantiene la cobertura de los compromisos de la V2, la historia por requisito, la equivalencia de criterios y el inventario de regresión V1. |
@@ -425,7 +425,7 @@ El soporte de cada una de las 40 subcaracterísticas en la arquitectura se detal
 | Construcción | Maven Wrapper para el servidor, npm y lockfile para la interfaz, Node 22 y Java 21 en la construcción. Imagen Docker con la interfaz y el servidor integrados. | Una persona distinta a quien preparó el entorno puede reconstruirlo desde el repositorio con parámetros propios y reproducir la evidencia. |
 | Verificación | CI con pruebas Java, compilación de frontend, recorridos Playwright y construcción de imagen. Testcontainers usa PostgreSQL en pruebas de integración. | Volver a ejecutar regresión de V1 y agregar las pruebas de V2. Asociar reportes de cobertura, navegador y construcción al commit del candidato. |
 
-[Backend](../../backend/pom.xml) · [Frontend](../../frontend/package.json) · [Docker](../../Dockerfile) · [Compose](../../docker-compose.yml) · [CI](../../.github/workflows/ci.yml)
+[Backend](../../v2/backend/pom.xml) · [Frontend](../../v2/frontend/package.json) · [Docker](../../Dockerfile) · [Compose](../../docker-compose.yml) · [CI](../../.github/workflows/ci.yml)
 
 #### 2.2 Módulos de V1 y punto de extensión
 
@@ -2031,7 +2031,7 @@ La interfaz reutiliza el enrutamiento React, las consultas de la API y la carga 
 
 **Revisión.** Desde un teléfono, abrir una ficha sin cargar un video; después navegar al detalle autorizado, reproducir el clip y volver a la misma actividad en la bitácora. Comprobar indicadores de foco y una acción equivalente con teclado para cada recorrido crítico.
 
-[Rutas React](../../frontend/src/App.tsx) · [Cliente HTTP](../../frontend/src/api/cliente.ts) · [Sesión del cliente](../../frontend/src/sesion/ContextoSesion.tsx)
+[Rutas React](../../v2/frontend/src/App.tsx) · [Cliente HTTP](../../v2/frontend/src/api/cliente.ts) · [Sesión del cliente](../../v2/frontend/src/sesion/ContextoSesion.tsx)
 
 #### 4.2. Identidad, sesión y autorización
 
@@ -2420,7 +2420,7 @@ Cuando una persona cambia de función, las próximas solicitudes se evalúan con
 - Limitar el tamaño de los adjuntos en el alojamiento y en la aplicación. Validar, en el servidor, el contenido antes de guardarlo y resolver el ámbito antes de entregarlo.
 - Para archivos privados, usar encabezados acordes a la visibilidad y evitar reutilización de respuestas en cachés compartidas. La interfaz vuelve a consultar el permiso cuando se abre el recurso.
 
-[Configuración inicial de seguridad](../../backend/src/main/java/ec/epn/huertos/acceso/SeguridadConfig.java) · [Parámetros del servidor](../../backend/src/main/resources/application.yml)
+[Configuración inicial de seguridad](../../v2/backend/src/main/java/ec/epn/huertos/acceso/SeguridadConfig.java) · [Parámetros del servidor](../../v2/backend/src/main/resources/application.yml)
 
 #### 6.3. Autoría y diagnóstico
 
@@ -2670,7 +2670,7 @@ Las subsecciones siguientes detallan el soporte y la verificación de cada RC.
 7. Publicar en el entorno HTTPS acordado, comprobar el dominio, las cuentas de demostración y las políticas de sesión y carga.
 8. Guardar la evidencia de construcción y los resultados de las verificaciones de esa imagen.
 
-[Dockerfile](../../Dockerfile) · [Compose](../../docker-compose.yml) · [CI](../../.github/workflows/ci.yml) · [Pruebas de navegador](../../frontend/e2e)
+[Dockerfile](../../Dockerfile) · [Compose](../../docker-compose.yml) · [CI](../../.github/workflows/ci.yml) · [Pruebas de navegador](../../v2/frontend/e2e)
 
 #### 8.2. Ambientes y aislamiento
 
@@ -2736,7 +2736,7 @@ Para comprobar recuperación, restaurar una copia en un entorno independiente, a
 
 Las versiones exactas se toman del POM, del archivo de dependencias fijadas de la interfaz y de la imagen que construye el candidato. Los resultados de carga y disponibilidad deben indicar las versiones de sus herramientas y las condiciones del entorno. Una herramienta propuesta en el plan se registra como utilizada cuando aporta evidencia de una ejecución.
 
-[POM y configuración de pruebas](../../backend/pom.xml) · [Dependencias de la interfaz](../../frontend/package.json) · [Flujo de CI](../../.github/workflows/ci.yml)
+[POM y configuración de pruebas](../../v2/backend/pom.xml) · [Dependencias de la interfaz](../../v2/frontend/package.json) · [Flujo de CI](../../.github/workflows/ci.yml)
 
 #### 8.8. Presupuesto de almacenamiento para clips
 
@@ -4867,7 +4867,7 @@ El candidato medirá estas consultas sobre el perfil Q2 del Anexo B. Los índice
 
 #### 6.2. Secuencia de cambios Flyway
 
-Los números V5 a V9 ilustran el orden de implementación respecto a las migraciones existentes. El equipo confirmará los nombres de archivo al integrar el código con la numeración efectiva del repositorio.
+La migración de V1 a V2 se ejecuta hasta V11. Los cortes V5 a V9 incorporaron los módulos de V2; V10 versiona las listas y referencias de evidencia y V11 incorpora la referencia educativa del catálogo.
 
 | Corte | Cambios | Datos y restricciones a verificar antes del siguiente corte |
 | --- | --- | --- |
@@ -4876,6 +4876,8 @@ Los números V5 a V9 ilustran el orden de implementación respecto a las migraci
 | V7 · Hechos, evidencias y agenda | Añadir `actividad.huerto_id`, incorporar detalle de alcance de versiones, checklist, evaluaciones, clips, relaciones de evidencia y agenda. Ampliar etapas de actividad y validar la técnica por etapa. | Las versiones existentes mantienen sus IDs y el disparador de solo inserción. Los detalles complementarios apuntan a la actividad y al huerto recuperables de V1. |
 | V8 · Bodega, juego y foro | Agregar espacios, inventario, lote, movimientos, campañas, respaldos, contribuciones, expedientes de hito y aportes del foro. | UQ y FK cruzadas por huerto y versión. La insignia heredada conserva su regla. Las campañas y ajustes parten de sus propios datos. |
 | V9 · Verificación del esquema y datos de demostración | Validar nuevas restricciones sobre los datos consolidados, ajustar índices y cargar datos ficticios identificados mediante la preparación del entorno de evaluación. | Verificar arranque, datos de control, perfiles temporales y consultas de publicación. Se registra la referencia del candidato y del conjunto de evaluación. |
+| V10 · Revisión de evidencias | Checklist de siembra y cuidado, referencia de comparación, historial de recálculo e índices de evidencias. | Verificar revalidación conservando datos previos y acceso al expediente. |
+| V11 · Referencia educativa | Nueva ficha documental de Cymbopogon citratus. | Preservar las versiones de fichas y lotes anteriores; verificar el localizador MSP. |
 
 #### 6.3. Reglas para transformar datos existentes
 
@@ -4985,7 +4987,7 @@ flowchart TB
         m11["M11 foro"]
         m12["M12 comun"]
     end
-    db[("PostgreSQL 17<br/>Flyway V1 a V9")]
+    db[("PostgreSQL 17<br/>Flyway V1 a V11")]
 
     wpub --> wapi
     wges --> wapi
@@ -5237,11 +5239,11 @@ flowchart LR
 
 | Capa | Herramienta y versión de la línea base | Uso en V2 |
 | --- | --- | --- |
-| Interfaz | React 19, TypeScript 5.9, Vite 8, React Router 8 | Interfaz de una sola página con carga por ruta (AD-V2-10). |
+| Interfaz | Node 22, React 19, TypeScript 5.9, Vite 8, React Router 8 | Interfaz de una sola página con carga por ruta (AD-V2-10). |
 | Interfaz | Leaflet 1.9 con React Leaflet 5, Three 0.187 con React Three Fiber 9 | Mapa del Ecuador y escena 3D esquemática con lista alternativa. |
-| Servidor | Java 21, Spring Boot 4.1 (Web MVC, Security, Data JPA, Validation), Lombok | API REST, sesión, autorización y persistencia. |
+| Servidor | Java 21, Maven Wrapper 3.10.0, Spring Boot 4.1.2 (Web MVC, Security, Data JPA, Validation), Lombok | API REST, sesión, autorización y persistencia. |
 | Servidor | commons-suncalc | Cálculo astronómico de la fase lunar detrás de `CalculadoraFase`. |
-| Datos | PostgreSQL 17, Flyway | Esquema versionado: V1 a V4 heredadas y V5 a V9 nuevas (ver [modelo, sección 6](#6-migración-desde-la-v1)). |
+| Datos | PostgreSQL 17, Flyway | Esquema versionado: V1 a V4 heredadas y V5 a V11 nuevas (ver [modelo, sección 6](#6-migración-desde-la-v1)). |
 | Pruebas | JUnit con Spring Boot Test, Testcontainers PostgreSQL, JaCoCo | Pruebas unitarias y de integración sobre PostgreSQL real, con medición de cobertura. |
 | Pruebas | Playwright | Recorridos de extremo a extremo por perfil. |
 | Entrega | Docker (imagen única), Docker Compose, GitHub Actions | Construcción del candidato, base local y CI: `mvn verify`, compilación web y recorridos (AD-V2-12). |
@@ -5829,7 +5831,7 @@ classDiagram
     Huerto ..> EstadoFicha : deriva
 ```
 
-**Figura 11.** `EstadoFicha` no se guarda: se deriva de la revisión vigente, de su último expediente y decisión, y de la publicación abierta (ERS, sección 4.1). Si `difiereEnDatosRevisados` es verdadero, `guardarCambio` crea una revisión nueva y cierra la publicación (RV2-03.2). Los tipos `TipoHuerto` y `TipoCerca` siguen la Definición del proyecto: el huerto puede ser en tierra, vertical, colgante o en recipientes, y la cerca viva, natural, reciclada, metálica o convencional (RV2-04).
+**Figura 11.** `EstadoFicha` no se guarda: se deriva de la revisión vigente, de su último expediente y decisión, y de la publicación abierta (ERS, sección 4.1). Si `difiereEnDatosRevisados` es verdadero, `guardarCambio` crea una revisión nueva y cierra la publicación (RV2-03.2). Los tipos `TipoHuerto` y `TipoCerca` corresponden a la configuración implementada: el huerto puede ser en tierra, vertical, colgante o en recipientes, y la cerca viva, malla, madera o sin cerca (RV2-04); su correspondencia con los materiales de la definición inicial se ratifica en la aceptación.
 
 **Regla de derivación de `EstadoFicha`.**
 
@@ -7564,7 +7566,7 @@ classDiagram
     class MigracionesFlyway {
         <<recurso>>
         V1 a V4 existentes
-        V5 a V9 de la V2
+        V5 a V11 de la V2
     }
     RuntimeException <|-- ErrorNegocio
     RuntimeException <|-- SolicitudInvalida
@@ -7923,7 +7925,7 @@ sequenceDiagram
 | M10 | `GET /api/publico/ranking` · `GET /api/publico/huertos/{id}/reto` (V1) | Visitante | RF-066 a RF-068, RF-073, RF-074, RF-112 a RF-114, RF-128, RF-137, RF-154 |
 | M11 | `GET /api/publico/foro` · `POST /api/foro/temas` · `POST /api/foro/temas/{id}/respuestas` · `PUT /api/foro/aportes/{id}` · `GET /api/foro/pendientes` · `POST /api/foro/aportes/{id}/decision` · `POST /api/foro/aportes/{id}/retiro` | Visitante; participante; `LIDERAZGO`; `MODERACION` | RF-076 a RF-082, RF-115, RF-139, RF-152, RF-158 |
 
-Las rutas `PaginaMapa` y `Recorrido3D` de la interfaz cubren RF-002, RF-005, RF-006, RF-008 y RF-010 sin rutas propias en el servidor. RF-116 corresponde al nombre del producto en la interfaz, y RF-126 a las migraciones Flyway V5 a V9.
+Las rutas `PaginaMapa` y `Recorrido3D` de la interfaz cubren RF-002, RF-005, RF-006, RF-008 y RF-010 sin rutas propias en el servidor. RF-116 corresponde al nombre del producto en la interfaz, y RF-126 a las migraciones Flyway V5 a V11.
 
 #### 6.3. Cuerpos y respuestas del flujo de ficha
 

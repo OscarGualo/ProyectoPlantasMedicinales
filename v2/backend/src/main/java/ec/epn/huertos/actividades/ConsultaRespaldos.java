@@ -35,6 +35,7 @@ public interface ConsultaRespaldos {
     /** Hechos vigentes del huerto en el período (candidatos para completar un hito). */
     List<HechoVista> calendarioHechos(Long huertoId, LocalDate desde, LocalDate hasta);
 
-    record RevisionHecho(Long versionId, Long actividadId, String etapa, Instant fechaHecho, int numero) {
+    record RevisionHecho(Long versionId, Long actividadId, String etapa, Instant fechaHecho, int numero,
+                         Long cultivoId, String planta, String zona) {
     }
 }

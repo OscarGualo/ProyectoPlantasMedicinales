@@ -498,7 +498,7 @@ export interface SustentoInsignia {
   planta: string
   zona: string
   fechaHechoLocal: string
-  fotoUrl: string
+  fotoUrl: string | null
   fase: string | null
   condicion: string
 }
@@ -604,7 +604,7 @@ export interface Actividad {
   listaVersionId: number | null
   condicionLunar: CondicionHecho
   condiciones: CondicionHecho[]
-  vinculos: { actividadId: number; etapa: Etapa; etapaEtiqueta: string; fechaHechoLocal: string; tipo: string }[]
+  vinculos: { actividadId: number; etapa: Etapa; etapaEtiqueta: string; fechaHechoLocal: string; tipo: string; version: number; vigente: boolean }[]
 }
 
 export interface RevisionActividad {
@@ -1012,6 +1012,14 @@ export interface ReferenciaRevisable {
   actividadVersionId: number
   conFoto: boolean
   resultado: string | null
+  fotoUrl: string | null
+  clipUrl: string | null
+  etapa: string
+  fechaHecho: string
+  versionHecho: number
+  cultivoId: number | null
+  planta: string | null
+  zona: string | null
 }
 
 export interface RespaldoRevisable {

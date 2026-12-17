@@ -92,4 +92,8 @@ saberes del ciclo lunar que el propio MSP señala en decadencia.
 
 ## Procedencia de las fichas
 
-La información educativa se selecciona desde el catálogo MSP de lectura. El líder gestiona la fotografía, los cultivos y las evidencias de su huerto, sin editar nombres, clasificación, usos, dosis ni contraindicaciones. El contrato vigente se encuentra en [la documentación 2.2](docs/v2_2/README.md).
+La información educativa se selecciona desde el catálogo MSP de lectura. El líder gestiona la fotografía, los cultivos y las evidencias de su huerto, sin editar nombres, clasificación, usos, dosis ni contraindicaciones. El contrato vigente se encuentra en [la documentación del producto V2](docs/v2/README.md).
+
+## Documentación vigente de V2
+
+El código V2 se encuentra en v2/backend y v2/frontend. [Índice V2](docs/v2/README.md) · [Correcciones y criterios de aceptación](docs/v2/Correcciones_V2_techmOS.md). Los registros de V1 se conservan en los directorios de la primera iteración.

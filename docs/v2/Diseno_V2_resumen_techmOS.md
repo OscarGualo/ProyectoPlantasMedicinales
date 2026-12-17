@@ -352,7 +352,7 @@ flowchart LR
 
 | Contenedor | Responsabilidad en V2 | Punto de partida en el repositorio |
 | --- | --- | --- |
-| Interfaz web | Mantener mapa, ficha, 3D, calendario y gestión. Incorporar registro, aprendizaje, expediente, foro, tablero, bodega, agenda y avisos. Cargar las rutas y la escena bajo demanda. Solicitar el clip al abrir el reproductor. | [Rutas React](../../frontend/src/App.tsx) · [Cliente HTTP](../../frontend/src/api/cliente.ts) · [Alternativa del 3D](../../frontend/src/paginas/Recorrido3D.tsx) |
+| Interfaz web | Mantener mapa, ficha, 3D, calendario y gestión. Incorporar registro, aprendizaje, expediente, foro, tablero, bodega, agenda y avisos. Cargar las rutas y la escena bajo demanda. Solicitar el clip al abrir el reproductor. | [Rutas React](../../v2/frontend/src/App.tsx) · [Cliente HTTP](../../v2/frontend/src/api/cliente.ts) · [Alternativa del 3D](../../v2/frontend/src/paginas/Recorrido3D.tsx) |
 | Servidor | Resolver sesión, permisos, validación y reglas de negocio antes de escribir o devolver datos. Exponer respuestas públicas con los campos autorizados y entregar archivos con el permiso correspondiente. | [Paquetes Java](../../backend/src/main/java/ec/epn/huertos) · [Configuración de seguridad](../../backend/src/main/java/ec/epn/huertos/acceso/SeguridadConfig.java) · [Configuración de aplicación](../../backend/src/main/resources/application.yml) |
 | PostgreSQL | Conservar registros y relaciones de V1, ampliar el esquema con migraciones Flyway y persistir el historial de las nuevas funciones. Los archivos se guardan junto a sus metadatos en la misma base transaccional. | [Migraciones V1–V4](../../backend/src/main/resources/db/migration) · [Compose](../../docker-compose.yml) |
 
@@ -510,7 +510,7 @@ La tabla siguiente agrupa el soporte y la comprobación por aspecto.
 | Interacción y compatibilidad | Presentar la misma aplicación en los dispositivos previstos. Combinar iconos con textos, mantener el foco y el contexto de navegación, y ofrecer mensajes y acciones para recuperar un envío. | Revisar teclado, contraste, ampliación y tacto en los recorridos del Anexo B. Comprobar la consulta en teléfono y tableta, incluido el reproductor cuando el usuario esté autorizado. RC-I2-06 a RC-I2-09 y RC-I2-21. |
 | Mantenibilidad y procedencia | Mantener responsabilidades por módulo, compartir el reloj de prueba y registrar resultados técnicos sin incluir datos personales ni contenido privado. Versionar reglas, fichas y decisiones que inciden en el historial. | Inspeccionar dependencias, reproducir un diagnóstico y un cambio de recompensa, y revisar que el contenido educativo conserve su fuente y alcance. RC-I2-17 a RC-I2-20 y RC-I2-24. |
 
-El entorno local conserva Docker Compose para la base y la opción de ejecutar la aplicación integrada. El candidato de evaluación se construye desde el commit de entrega y usa una base separada con datos ficticios y cuentas de evaluación. Se mantienen Maven y las pruebas Java, Playwright para recorridos de navegador y la compilación en CI como base de verificación. Las pruebas de carga, disponibilidad y restauración se registrarán contra el candidato y su configuración. [Configuración local](../../docker-compose.yml) · [Flujo de CI](../../.github/workflows/ci.yml) · [Pruebas de navegador](../../frontend/e2e)
+El entorno local conserva Docker Compose para la base y la opción de ejecutar la aplicación integrada. El candidato de evaluación se construye desde el commit de entrega y usa una base separada con datos ficticios y cuentas de evaluación. Se mantienen Maven y las pruebas Java, Playwright para recorridos de navegador y la compilación en CI como base de verificación. Las pruebas de carga, disponibilidad y restauración se registrarán contra el candidato y su configuración. [Configuración local](../../docker-compose.yml) · [Flujo de CI](../../.github/workflows/ci.yml) · [Pruebas de navegador](../../v2/frontend/e2e)
 
 
 
@@ -1555,7 +1555,7 @@ flowchart TB
         m11["M11 foro"]
         m12["M12 comun"]
     end
-    db[("PostgreSQL 17<br/>Flyway V1 a V9")]
+    db[("PostgreSQL 17<br/>Flyway V1 a V11")]
 
     wpub --> wapi
     wges --> wapi
@@ -2036,7 +2036,7 @@ classDiagram
     Huerto ..> EstadoFicha : deriva
 ```
 
-**Figura 6.** `EstadoFicha` no se guarda: se deriva de la revisión vigente, de su último expediente y decisión, y de la publicación abierta (ERS, sección 4.1). Si `difiereEnDatosRevisados` es verdadero, `guardarCambio` crea una revisión nueva y cierra la publicación (RV2-03.2). Los tipos `TipoHuerto` y `TipoCerca` siguen la Definición del proyecto: el huerto puede ser en tierra, vertical, colgante o en recipientes, y la cerca viva, natural, reciclada, metálica o convencional (RV2-04).
+**Figura 6.** `EstadoFicha` no se guarda: se deriva de la revisión vigente, de su último expediente y decisión, y de la publicación abierta (ERS, sección 4.1). Si `difiereEnDatosRevisados` es verdadero, `guardarCambio` crea una revisión nueva y cierra la publicación (RV2-03.2). Los tipos `TipoHuerto` y `TipoCerca` corresponden a la configuración implementada: el huerto puede ser en tierra, vertical, colgante o en recipientes, y la cerca viva, malla, madera o sin cerca (RV2-04); su correspondencia con los materiales de la definición inicial se ratifica en la aceptación.
 
 <a name="resumen-piv-fig7"></a>
 ```mermaid
@@ -3951,7 +3951,7 @@ classDiagram
     class MigracionesFlyway {
         <<recurso>>
         V1 a V4 existentes
-        V5 a V9 de la V2
+        V5 a V11 de la V2
     }
     RuntimeException <|-- ErrorNegocio
     RuntimeException <|-- SolicitudInvalida

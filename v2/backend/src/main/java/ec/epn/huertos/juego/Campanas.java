@@ -62,8 +62,18 @@ class Campanas {
 
     MisionVista vista(MisionCampana m) {
         Criterios cr = criterios(m);
+        List<String> requisitos = switch (m.getCodigo()) {
+            case "SEMBRAR" -> List.of("Siembra con foto y preparación conforme de la zona", "Fase lunar conforme y al menos 15 días de espera",
+                    "Señalética colocada y todos los controles obligatorios revisados");
+            case "CUIDAR" -> List.of("Cuidado registrado con foto", "Otra evidencia anterior del mismo cultivo",
+                    "Comparación de avance y checklist revisados por el líder");
+            case "COSECHAR" -> List.of("Cuidado anterior, cosecha conforme y baño revisado si está vinculado",
+                    "Limpieza y secado terminado de la misma cosecha, con evidencia y controles revisados",
+                    "Empaquetado conforme con lote en bodega");
+            default -> cr.requisitos();
+        };
         return new MisionVista(m.getId(), m.getCodigo(), m.getNombre(), cr.orden(), cr.etapa(), cr.proposito(),
-                cr.requisitos(), m.getLeccionVersionId(), m.getPuntosHuerto(), m.getPuntosPersonales(),
+                requisitos, m.getLeccionVersionId(), m.getPuntosHuerto(), m.getPuntosPersonales(),
                 cr.talento().nombre(), new PreguntaVista(cr.pregunta().enunciado(), cr.pregunta().opciones()));
     }
 

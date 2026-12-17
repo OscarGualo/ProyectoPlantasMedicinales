@@ -25,7 +25,7 @@ interface CreditoVideo {
   license: string
   licenseUrl: string
   cambios: string
-  clips: { ref: string; title: string; page: string }[]
+  clips: { ref: string; title: string; page: string; creator: string | null }[]
 }
 
 interface Creditos {
@@ -75,7 +75,7 @@ function MediosIlustrativos() {
               </p>
               <p className="secundario">
                 Clips: {v.clips.map((c, i) => (
-                  <span key={c.ref}>{i > 0 && ', '}<a href={c.page}>{c.title}</a></span>
+                  <span key={c.ref}>{i > 0 && ', '}<a href={c.page}>{c.title}</a>{c.creator && ` — ${c.creator}`}</span>
                 ))} · <a href={v.licenseUrl}>{v.license}</a>
               </p>
               <p className="secundario">Uso: {v.uso}. Cambios: {v.cambios}.</p>

@@ -8,14 +8,15 @@ Mauricio López · Dhalin Avila · Oscar Gualotuña · Christian Yanchatipan · 
 
 | Campo | Valor |
 | --- | --- |
-| Edición | 2.2 para revisión cruzada y validación con el cliente |
-| Fecha | 9 de diciembre de 2026 |
+| Edición | 2.3.1 · Alineada con diseño y correcciones de integración |
+| Fecha | 15 de diciembre de 2026 |
 | Autoría | Equipo techmOS |
-| Revisión y validación | Segunda revisión documental incorporada. La inspección cruzada del equipo y la validación con la profesora figuran en Anexo C §3.3 y §10.1 de esta ERS. |
+| Revisión y validación | Incorpora las decisiones de diseño y la evidencia disponible para el candidato. El Anexo C registra la inspección y el §10.1 identifica las decisiones y verificaciones pendientes de cierre. |
 | Línea base técnica V1 | `develop` en `8108ab28e3901e4f6394a157f24a17481d718e60` |
-| Plan de referencia | Plan de la iteración 2, edición 2.1 del 8 de diciembre de 2026 |
+| Candidato técnico V2 | `develop` en [`cc6b8df`](https://github.com/OscarGualo/ProyectoPlantasMedicinales/commit/cc6b8df4bd6be89f4d4ebc1911fbee5ad5d8cf5a) · [GitHub Actions](https://github.com/OscarGualo/ProyectoPlantasMedicinales/actions/runs/49429985578) |
+| Plan de referencia | [Plan de la iteración 2, edición 2.2](Plan_de_iteracion_2_techmOS.md), actualización del plan 2.1 del 8 de diciembre de 2026. |
 
-La revisión de V1 registra 94 pruebas Java y 21 recorridos en la CI del commit identificado. Los 82 protocolos del informe de V1 son un inventario adicional para regresión. Los requisitos de este documento describen el producto objetivo. La comprobación de su implementación se registrará contra el candidato de V2. [Commit de V1](https://github.com/OscarGualo/ProyectoPlantasMedicinales/commit/8108ab28e3901e4f6394a157f24a17481d718e60) · [CI de V1](https://github.com/OscarGualo/ProyectoPlantasMedicinales/actions/runs/43440381941).
+La revisión de V1 registra 94 pruebas Java y 21 recorridos en la CI del commit identificado. Los 82 protocolos del informe de V1 son un inventario adicional para regresión. Los requisitos de este documento describen el producto objetivo. La comprobación del candidato de V2 y sus brechas de aceptación constan en la [Auditoría del candidato](Auditoria_V2_techmOS.md). [Commit de V1](https://github.com/OscarGualo/ProyectoPlantasMedicinales/commit/8108ab28e3901e4f6394a157f24a17481d718e60) · [CI de V1](https://github.com/OscarGualo/ProyectoPlantasMedicinales/actions/runs/43440381941).
 
 | Edición | Cambio |
 | --- | --- |
@@ -23,6 +24,7 @@ La revisión de V1 registra 94 pruebas Java y 21 recorridos en la CI del commit 
 | V2, edición documental 2.0 | Consolida el alcance V2. Separa obligaciones, reglas, datos y diseño. Incorpora revisión institucional, checklist, juego, foro, catálogo y criterios de calidad verificables. |
 | V2, edición documental 2.1 | Precisa el recálculo de puntos y las reglas lunares, divide historias por objetivo y actor y registra la inspección de requisitos. |
 | V2, edición documental 2.2 | Alinea el flujo de campaña con las reglas vigentes, renumera los criterios por historia, recupera la concordancia del historial de RF y detalla las tareas para estimar por historia. |
+| V2, edición documental 2.3 | Incorpora clips, agenda y avisos al alcance. Precisa reglas y permisos del diseño, contrasta el candidato y registra brechas de conformidad y evidencias de entrega. |
 
 **Contenido.** [Introducción](#1-introducción) · [Descripción general](#2-descripción-general) · [Requisitos funcionales](#3-requisitos-funcionales) · [Reglas de negocio](#4-reglas-de-negocio) · [Datos](#5-requisitos-de-datos) · [Interfaces y mensajes](#6-interfaces-externas-y-mensajes) · [Calidad](#7-requisitos-de-calidad) · [Restricciones](#8-restricciones-y-obligaciones-transversales) · [Verificación](#9-verificación-y-trazabilidad) · [Decisiones y glosario](#10-decisiones-glosario-y-cambios).
 
@@ -36,13 +38,13 @@ Especificar los comportamientos y condiciones de aceptación de la aplicación w
 
 La V2 conserva consulta en el mapa del Ecuador, ficha y recorrido 3D, plantas atribuidas a su fuente, calendario lunar, gestión autorizada, registro de siembras y correcciones con historial. Amplía estos recorridos con gestión de comunidades y participantes, aceptaciones al registrarse, validación institucional, catálogo general, Aprender y Fuentes, configuración del huerto, ciclo completo con evidencias, bodega, misiones, puntos, niveles, talentos, ranking y foro moderado.
 
-El producto funciona en la web y en español. La representación 3D será esquemática y configurable mediante plantillas. El juego usa una campaña y las misiones del plan. El foro admite temas y un nivel de respuestas. La bodega registra espacios, lotes y movimientos. Los clips, la agenda y los avisos internos son opciones sujetas a una decisión de alcance. Aplicaciones móviles nativas, edición libre de geometría, mensajería privada y avisos externos quedan fuera de esta entrega.
+El producto funciona en la web y en español. La representación 3D será esquemática y configurable mediante plantillas. El juego usa una campaña y las misiones del plan. El foro admite temas y un nivel de respuestas. La bodega registra espacios, lotes y movimientos. La V2 incluye la agenda, los avisos internos y la opción de adjuntar un clip a la evidencia de un hecho. Cada hecho confirmado conserva su foto obligatoria. Aplicaciones móviles nativas, edición libre de geometría, mensajería privada y avisos externos quedan fuera de esta entrega.
 
 ### 1.3 Convenciones
 
 - Un **RF** expresa una obligación funcional observable. La ficha incluye identificador, título, enunciado, prioridad, alcance, estabilidad, fuente, estado, revisión y forma de verificación. El título usa un verbo en infinitivo.
-- **Prioridad alta** ordena primero dependencias, recorridos indispensables y riesgos de pérdida de datos, permisos o puntajes. **Media** ordena resultados de apoyo, refinamientos y capacidades que pueden integrarse después de sus dependencias. **Baja** se reserva para las opciones del plan. El campo **Alcance** identifica las obligaciones incluidas y las tres opciones condicionadas a D-02. La implementación de los talentos puede simplificarse dentro del mínimo del plan, que exige reconocimiento interno con criterio y evidencia.
-- **Estabilidad** indica si una decisión D condiciona el detalle de una obligación. **Estado** indica si el comportamiento está especificado, tiene condiciones por ratificar o es una opción. La ejecución y el resultado de verificación se registran por separado.
+- **Prioridad alta** ordena primero dependencias, recorridos indispensables y riesgos de pérdida de datos, permisos o puntajes. **Media** ordena resultados de apoyo, refinamientos y capacidades que pueden integrarse después de sus dependencias. El campo **Alcance** identifica las obligaciones incluidas. La prioridad de una capacidad ordena su trabajo y la obligatoriedad de un dato se indica en su regla. La implementación de los talentos puede simplificarse dentro del mínimo del plan, que exige reconocimiento interno con criterio y evidencia.
+- **Estabilidad** indica si el comportamiento está definido. **Estado** describe la madurez del requisito. Las decisiones de diseño citadas en la fuente precisan el comportamiento. La evidencia y el resultado de ejecución se registran por separado.
 - **Revisión** identifica el cambio en la obligación. V1 señala continuidad sin cambio material. V2 señala una obligación nueva, modificada o precisada. Se conservan los IDs de V1 y los nuevos se asignan desde RF-087.
 - Una **RN** expresa una política o una derivación de negocio. Los RF consumen esas reglas. Una **HU** expresa la meta de un perfil y sus **CA** describen resultados comprobables. **P-V2** identifica una familia de pruebas prevista.
 - Los identificadores **OB**, **RP** y **CG** proceden del plan. La matriz de obligaciones y sus trazas se puede consultar por [fuente o por requisito](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md).
@@ -56,7 +58,8 @@ El producto funciona en la web y en español. La representación 3D será esquem
 | OB | EPN, *Retroalimentación general versión 1*, p. 1. Enumera 15 obligaciones funcionales y 15 subcaracterísticas de calidad explícitas. |
 | RP | Recomendaciones de la profesora comunicadas por el equipo tras la demostración de V1. |
 | CG | Consigna *Producto Completo Versión 2* del aula virtual, puntos 1–7. |
-| PLAN | Plan de la iteración 2 de techmOS, edición 2.1. Las referencias §2 a §10 identifican sus secciones. |
+| PLAN | [Plan de la iteración 2 de techmOS](Plan_de_iteracion_2_techmOS.md), edición 2.2. Las referencias §2 a §10 identifican sus secciones. |
+| DIS | Gabriel Vinueza, *Ajustes a la ERS para alinearla con el diseño de la V2*, y [diseño detallado](https://github.com/OscarGualo/ProyectoPlantasMedicinales/blob/cc6b8df4bd6be89f4d4ebc1911fbee5ad5d8cf5a/docs/v2/Diseno_V2_detalle_techmOS.md), revisión fijada al candidato. |
 | MSP | Ministerio de Salud Pública del Ecuador, [Lineamientos de huertos medicinales](https://www.salud.gob.ec/wp-content/uploads/2022/09/MSP-Lineamientos-implementaci%D0%B2n-huertos-medicinales-PNA-2017-2.pdf), 2017. Bodega y secado, pp. impresas 24–25. Poscosecha, pp. 50–52. Anexos para plantas y saberes. |
 | LEY | Ecuador, Ley Orgánica de Protección de Datos Personales, [Registro Oficial 459](https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-459/). |
 | CAL | [ISO/IEC/IEEE 29148:2018](https://www.iso.org/standard/72089.html), [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html), [ISO/IEC 25030:2019](https://www.iso.org/standard/72116.html) e [ISO/IEC 25019:2023](https://www.iso.org/standard/78177.html). Orientan la redacción, selección, medición y validación. |
@@ -118,7 +121,7 @@ El entorno de evaluación es una aplicación web publicada por HTTPS con datos d
 
 ## 3. Requisitos funcionales
 
-Cada ficha describe una obligación. Los vínculos de historia, criterio y caso abren el escenario que la concreta. «Prueba» indica una ejecución prevista, «Inspección» una revisión de artefactos y «Demostración» un recorrido observable. Las opciones conservan una prueba prevista si se confirma su alcance.
+Cada ficha describe una obligación. Los vínculos de historia, criterio y caso abren el escenario que la concreta. «Prueba» indica una ejecución prevista, «Inspección» una revisión de artefactos y «Demostración» un recorrido observable. La ejecución se registra por caso y versión del producto.
 
 <!-- INICIO-REQUISITOS -->
 
@@ -279,8 +282,8 @@ Cuando el líder retire una zona con cultivos que quedarían sin ubicación, el 
 
 Cuando un dato de ficha incumpla la regla de dominio correspondiente en §5, el sistema debe conservar los datos previos y señalar el campo con MSG-04, MSG-05 o MSG-06 según la causa.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-09.  
-**Fuente.** DEF, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, V1, DIS (D-09). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-004/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-02), [HU-003/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-003-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-12-00402](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-12-00402).
 
@@ -359,8 +362,8 @@ Cuando se seleccione una zona de bodega, camino o cerca para un cultivo, el sist
 
 Cuando cambie la elegibilidad pública de un hito de un huerto publicado, el sistema debe mostrar en su huerto virtual los hitos de la campaña que conservan visibilidad pública conforme a RV2-17.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04, D-06.  
-**Fuente.** OB-03, OB-07, DEF, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-03, OB-07, DEF, PLAN §4, DIS (D-04, D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-012/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-04).  
 **Verificación prevista.** Prueba · [P-V2-04-01204](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-04-01204).
 
@@ -375,8 +378,8 @@ Distinguir la información comunitaria del contenido educativo de fuente institu
 
 Cuando un líder habilitado con autorización para el alta registre una comunidad y un huerto de la comunidad, el sistema debe crear identidades propias vinculadas y dejar el huerto en borrador según RV2-01 y RV2-03.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.3.  
-**Fuente.** DEF, PLAN §2.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §2.3, DIS (D-07.3). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-023/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-023-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-01-02301](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-02301).
 
@@ -395,8 +398,8 @@ Cuando el líder facultado guarde datos válidos de la comunidad asignada, el si
 
 Cuando el líder registre un integrante dentro de su ámbito, el sistema debe conservar su ficha y su relación con la comunidad sin exigir una cuenta de acceso, conforme a RV2-02.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.3.  
-**Fuente.** DEF, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §3.1, DIS (D-07.3). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-024/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-024-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-01-02401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-02401).
 
@@ -405,8 +408,8 @@ Cuando el líder registre un integrante dentro de su ámbito, el sistema debe co
 
 Cuando el líder corrija datos de un integrante de su comunidad, el sistema debe mantener su identidad y registrar el cambio con autor y fecha.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.3.  
-**Fuente.** DEF, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §3.1, DIS (D-07.3). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-045/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-045-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-01-04501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-04501).
 
@@ -475,8 +478,8 @@ Cuando el líder confirme una solicitud de vínculo válida dentro de su comunid
 
 Cuando el representante con permiso de catálogo confirme una ficha nueva con fuente verificable, el sistema debe incorporarla con código, versión y datos autorizados según RV2-06.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-05, OB-10, OB-15, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-05, OB-10, OB-15, PLAN §3.3, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-027/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-027-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-05-02701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-05-02701).
 
@@ -485,8 +488,8 @@ Cuando el representante con permiso de catálogo confirme una ficha nueva con fu
 
 Cuando el representante facultado actualice contenido autorizado, el sistema debe emitir una nueva versión y conservar las referencias anteriores de los lotes y registros históricos.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-10, OB-15, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-10, OB-15, PLAN §3.3, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-084/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-084-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-05-08401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-05-08401).
 
@@ -495,8 +498,8 @@ Cuando el representante facultado actualice contenido autorizado, el sistema deb
 
 Cuando el representante facultado desactive una ficha, el sistema debe impedir nuevas incorporaciones de esa ficha y conservar las referencias válidas que ya existían según RV2-06.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-10, PLAN §2.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-10, PLAN §2.2, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-085/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-085-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-05-08501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-05-08501).
 
@@ -535,8 +538,8 @@ Cuando una ficha anterior carezca de fuente institucional conciliada, el sistema
 
 Cuando una cuenta de participante solicite pertenecer a una comunidad disponible, el sistema debe registrar la solicitud para su líder y mantener el vínculo sin activar hasta la decisión.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.3.  
-**Fuente.** DEF, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §3.1, DIS (D-07.3). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-043/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-043-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-01-04301](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-04301).
 
@@ -611,8 +614,8 @@ Ante una operación protegida, el sistema debe permitirla únicamente cuando la 
 
 Cuando el representante facultado registre una autorización emitida para la persona elegida por la comunidad, el sistema debe conservar la asignación con persona, ámbito, vigencia, referencia y autor del registro.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, RP-06, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, DEF, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-022/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-022-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-02201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-02201).
 
@@ -631,8 +634,8 @@ Cuando el representante facultado confirme una revocación en su ámbito, el sis
 
 Cuando el representante del MSP consulte un expediente de su ámbito, el sistema debe mostrar los datos de la revisión y evidencias que autorizan esa operación, registrando el acceso restringido.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, DEF, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, DEF, PLAN §3.1, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-026/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-026-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-02601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-02601).
 
@@ -651,8 +654,8 @@ Cuando un líder autenticado seleccione un huerto de su asignación vigente, el 
 
 Cuando la persona confirme el registro con datos válidos y las aceptaciones de RV2-02, el sistema debe crear la cuenta con el perfil normal de participante.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.4.  
-**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1, DIS (D-07.4). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-021/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-021-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-01-02101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-02101).
 
@@ -661,8 +664,8 @@ Cuando la persona confirme el registro con datos válidos y las aceptaciones de 
 
 Al confirmar un registro válido, el sistema debe conservar por separado cada aceptación con la cuenta, el documento, su versión y el instante de aceptación.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.4.  
-**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1, DIS (D-07.4). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-021/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-021-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-01-02102](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-02102).
 
@@ -671,8 +674,8 @@ Al confirmar un registro válido, el sistema debe conservar por separado cada ac
 
 Si falta cualquiera de las tres aceptaciones vigentes, el sistema debe impedir el alta e identificar la aceptación faltante con MSG-30.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.4.  
-**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1, DIS (D-07.4). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-021/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-021-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-01-02103](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-02103).
 
@@ -691,8 +694,8 @@ Cuando el líder envíe una ficha con los datos y respaldos de revisión requeri
 
 Cuando el representante facultado valide la solicitud vigente de un huerto de su ámbito, el sistema debe registrar la decisión y habilitar a su líder a publicar esa revisión si cumple RV2-03.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-048/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-048-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-04801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-04801).
 
@@ -701,8 +704,8 @@ Cuando el representante facultado valide la solicitud vigente de un huerto de su
 
 Cuando el representante registre una observación con motivo, el sistema debe mostrar ese motivo al líder y mantener la solicitud observada hasta el reenvío de una revisión.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-049/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-049-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-04901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-04901).
 
@@ -711,8 +714,8 @@ Cuando el representante registre una observación con motivo, el sistema debe mo
 
 Cuando se revoque la validación o cambie un dato comprendido en la revisión, el sistema debe retirar el huerto de las consultas públicas, incluidos el marcador y su posición y resúmenes de ranking, según RV2-03.2 y RV2-17.6.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-051/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-051-ca-02), [HU-003/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-003-ca-03), [HU-036/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-036-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-02-05102](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05102).
 
@@ -721,8 +724,8 @@ Cuando se revoque la validación o cambie un dato comprendido en la revisión, e
 
 Cuando el representante facultado decida sobre un hito, el sistema debe registrar el resultado de esa decisión, el actor, el instante y las revisiones exactas del expediente. La observación y revocación conservan su motivo conforme a RV2-17.3.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-052/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-052-ca-01), [HU-053/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-053-ca-01), [HU-054/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-054-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-05201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05201).
 
@@ -731,8 +734,8 @@ Cuando el representante facultado decida sobre un hito, el sistema debe registra
 
 Si cambió la revisión de huerto o el respaldo sobre el cual se intenta decidir, el sistema debe rechazar la decisión con MSG-34 y conservar las decisiones, visibilidad y puntajes vigentes.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-052/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-052-ca-04), [HU-048/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-048-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-02-05204](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05204).
 
@@ -741,8 +744,8 @@ Si cambió la revisión de huerto o el respaldo sobre el cual se intenta decidir
 
 Cuando un texto vigente requiera nueva aceptación para una función, el sistema debe presentar esa versión con MSG-45 y mantener la función restringida hasta que se registre la aceptación según RV2-02.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.4.  
-**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-12, OB-13, OB-14, PLAN §3.1, DIS (D-07.4). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-021/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-021-ca-04).  
 **Verificación prevista.** Prueba · [P-V2-01-02104](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-01-02104).
 
@@ -751,8 +754,8 @@ Cuando un texto vigente requiera nueva aceptación para una función, el sistema
 
 Cuando el líder confirme el reenvío de un huerto subsanado, el sistema debe poner su revisión actual en revisión institucional y conservar las observaciones anteriores.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-050/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-050-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-05001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05001).
 
@@ -771,8 +774,8 @@ Cuando el líder solicite publicar un huerto con datos válidos y sin validació
 
 Cuando el representante facultado revoque la validación vigente dentro de su ámbito, el sistema debe registrar la revisión afectada, el actor, el motivo y la fecha de revocación.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.1.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-07.1). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-051/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-051-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-05101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05101).
 
@@ -781,8 +784,8 @@ Cuando el representante facultado revoque la validación vigente dentro de su á
 
 Cuando el líder confirme un respaldo elegible, el sistema debe ponerlo en la bandeja del representante facultado con la revisión pendiente y las versiones exactas de las evidencias.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-08, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-08, RP-06, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-026/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-026-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-02-02602](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-02602).
 
@@ -877,8 +880,8 @@ Cuando una corrección carezca de motivo, el sistema debe conservar la revisión
 
 Cuando una actividad tenga una regla lunar aplicable, el sistema debe determinar la fase en su fecha y hora reales mediante la zona horaria del huerto y la convención vigente de RV2-11.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, V1, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-015/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-01501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-01501).
 
@@ -887,8 +890,8 @@ Cuando una actividad tenga una regla lunar aplicable, el sistema debe determinar
 
 Cuando se consulte la evaluación de una labor, el sistema debe mostrar el resultado lunar y su explicación con la regla y fuente de RV2-11 y RV2-12.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, V1, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-06-01502](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-01502).
 
@@ -897,8 +900,8 @@ Cuando se consulte la evaluación de una labor, el sistema debe mostrar el resul
 
 Cuando una revisión cambie datos o evidencia de los que depende una condición, el sistema debe volver a calcular la condición automática afectada y dejar pendiente el control humano afectado de acuerdo con RV2-10.2 y RV2-13.3.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, V1, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, V1, PLAN §3.3, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-016/CA-07](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-07), [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02), [HU-066/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-06).  
 **Verificación prevista.** Prueba · [P-V2-07-01607](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-07-01607).
 
@@ -907,8 +910,8 @@ Cuando una revisión cambie datos o evidencia de los que depende una condición,
 
 Para una labor registrada, el sistema debe presentar cada condición aplicable con su origen, versión, resultado y distinción entre cálculo y declaración según RV2-11.1 y RV2-11.2, RV2-12.1 a RV2-12.4 y RV2-13.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, RP-03, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, RP-03, DEF, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-031/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-031-ca-01), [HU-015/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-01), [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02), [HU-015/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-05), [HU-030/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-030-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-03101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-03101).
 
@@ -917,8 +920,8 @@ Para una labor registrada, el sistema debe presentar cada condición aplicable c
 
 Cuando el líder registre una preparación válida, el sistema debe conservar zona, instante, manejo de maleza, remoción, disposición del terreno y abono cuando corresponda, junto con la foto y la versión de la lista aplicable.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-029/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-029-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-02901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-02901).
 
@@ -927,8 +930,8 @@ Cuando el líder registre una preparación válida, el sistema debe conservar zo
 
 Al documentar una siembra, el sistema debe conservar la realización declarada del ritual, su horario informado, la técnica y el origen del material de propagación.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-014/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-01401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-01401).
 
@@ -937,8 +940,8 @@ Al documentar una siembra, el sistema debe conservar la realización declarada d
 
 Cuando el líder registre la señalética del cultivo, el sistema debe asociarla a la especie con nombre autorizado, cualidad tradicional y representación textual del color según RV2-05.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-03, OB-06, DEF, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-03, OB-06, DEF, V1, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-042/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-042-ca-01), [HU-012/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-04-04201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-04-04201).
 
@@ -955,10 +958,10 @@ Cuando el líder registre un cuidado, el sistema debe vincularlo con el cultivo 
 <a name="rf-052"></a>
 #### RF-052 · Documentar el baño previo del cultivo
 
-Cuando el líder documente un baño previo, el sistema debe conservar cultivo, fecha y foto, con vínculo a la cosecha correspondiente cuando se registre.
+Cuando el líder documente un baño previo, el sistema debe conservar cultivo, fecha y foto. Al vincular el baño a la cosecha, el sistema debe comprobar que ambos hechos corresponden al mismo cultivo y que el baño no es posterior. El criterio humano revisa la anterioridad de la práctica según §4.2.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-077/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-077-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-07701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-07701).
 
@@ -967,8 +970,8 @@ Cuando el líder documente un baño previo, el sistema debe conservar cultivo, f
 
 Cuando el líder confirme una cosecha válida, el sistema debe registrar el cultivo, parte recolectada, fecha, condiciones observadas y evidencias asociadas.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-030/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-030-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-03001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-03001).
 
@@ -977,8 +980,8 @@ Cuando el líder confirme una cosecha válida, el sistema debe registrar el cult
 
 Cuando el líder confirme la limpieza, el sistema debe vincularla a la cosecha de origen con el procedimiento, lugar, fechas y fotografía.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-079/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-079-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-07901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-07901).
 
@@ -1007,28 +1010,28 @@ Cuando la persona autorizada elija un huerto y período, el sistema debe mostrar
 
 Cuando una persona abra la galería pública de un huerto, el sistema debe mostrar solo fotos vigentes autorizadas para publicación, identificadas por fecha, etapa y cultivo o zona.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.5.  
-**Fuente.** OB-06, DEF, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, PLAN §3.3, DIS (D-07.5). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-055/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-055-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-08-05501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-05501).
 
 <a name="rf-058"></a>
 #### RF-058 · Adjuntar un clip a una actividad
 
-Si se incluye la opción de clips y el archivo cumple los límites acordados, el sistema debe vincularlo a la actividad del líder y aplicar la visibilidad de esa evidencia.
+Cuando el líder adjunte un clip válido a su actividad, el sistema debe asociarlo a la versión del hecho. Se admite un clip MP4 con video H.264, hasta 30 segundos y 5 MiB. Ante un archivo no admitido, el sistema muestra MSG-04 en `clip` y conserva la evidencia ya registrada. La consulta pública del clip sigue la visibilidad de la foto vigente del hecho.
 
-**Prioridad.** Baja. **Alcance.** Opcional condicionado. **Estabilidad.** Depende de D-02, D-08.  
-**Fuente.** DEF, PLAN §6.4. **Estado.** Condicionado al alcance. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §6.4, DIS (D-02, D-08). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-057/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-057-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-08-05701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-05701).
 
 <a name="rf-083"></a>
 #### RF-083 · Mostrar un aviso de actividad planificada
 
-Si se incluye la agenda y los avisos, el sistema debe mostrar al destinatario autorizado el aviso de una actividad de su ámbito en la fecha prevista por la regla acordada.
+El sistema debe mostrar al líder autorizado de un huerto un aviso interno de cada labor planificada, desde el día local anterior hasta la fecha prevista inclusive. El aviso identifica la labor y enlaza a la agenda del huerto.
 
-**Prioridad.** Baja. **Alcance.** Opcional condicionado. **Estabilidad.** Depende de D-02.  
-**Fuente.** DEF, PLAN §6.4. **Estado.** Condicionado al alcance. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §6.4, DIS (D-02). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-058/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-058-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-08-05801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-05801).
 
@@ -1037,8 +1040,8 @@ Si se incluye la agenda y los avisos, el sistema debe mostrar al destinatario au
 
 Cuando la persona abra el calendario lunar, el sistema debe mostrar 30 días por defecto con fase diaria, actividades de referencia y eventos astronómicos en la zona identificada de RV2-11.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, V1, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-019/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-08-01901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-01901).
 
@@ -1047,8 +1050,8 @@ Cuando la persona abra el calendario lunar, el sistema debe mostrar 30 días por
 
 Cuando la persona elija una labor del filtro, el sistema debe resaltar las fechas correspondientes a las recomendaciones de la regla vigente. Al retirar el filtro se recupera la vista general.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, V1, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01), [HU-020/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-08-02001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-02001).
 
@@ -1087,8 +1090,8 @@ Si el cultivo al que se atribuye un hecho pertenece a un huerto fuera de la asig
 
 Cuando el líder revise un hecho de su ámbito, el sistema debe conservar el resultado y motivo aplicable de cada ítem, con autor, instante y versión, conforme a RV2-13.2. La falta de motivo obligatorio muestra MSG-54 y conserva la revisión anterior.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** RP-03, OB-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** RP-03, OB-06, PLAN §3.2, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-031/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-031-ca-02), [HU-031/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-031-ca-04).  
 **Verificación prevista.** Prueba · [P-V2-07-03102](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-07-03102).
 
@@ -1107,8 +1110,8 @@ Cuando el líder consulte el avance de un cultivo, el sistema debe permitirle co
 
 Al vincular la siembra a la preparación de su zona, el sistema debe presentar el intervalo observado y su resultado conforme a RV2-12.1.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-015/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-06-01503](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-01503).
 
@@ -1117,8 +1120,8 @@ Al vincular la siembra a la preparación de su zona, el sistema debe presentar e
 
 Cuando el líder registre el secado, el sistema debe conservar la cosecha de origen, lugar, fechas, condiciones declaradas, fotografía y duración frente a la referencia aplicable.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-080/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-080-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-08001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-08001).
 
@@ -1127,8 +1130,8 @@ Cuando el líder registre el secado, el sistema debe conservar la cosecha de ori
 
 Si se solicita un período fuera de los doce meses anteriores o posteriores a la fecha actual de referencia, el sistema debe conservar la vista consultable e indicar sus fechas límite mediante MSG-20.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, V1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, V1, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-019/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-08-01902](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-01902).
 
@@ -1167,8 +1170,8 @@ Cuando el líder consulte el historial de una actividad asignada, el sistema deb
 
 Cuando el líder habilite la publicación de una fotografía vigente permitida y el huerto cumpla RV2-03, el sistema debe permitir mostrarla en la galería sin exponer las versiones anteriores.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.5.  
-**Fuente.** OB-06, DEF, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, PLAN §3.3, DIS (D-07.5). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-056/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-056-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-08-05601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-05601).
 
@@ -1177,8 +1180,8 @@ Cuando el líder habilite la publicación de una fotografía vigente permitida y
 
 Si un hecho válido da un resultado no conforme, pendiente o no aplicable, el sistema debe conservarlo en la bitácora con el resultado correspondiente y aplicar por separado su elegibilidad de juego.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, V1, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, V1, PLAN §3.3, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-015/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-04).  
 **Verificación prevista.** Prueba · [P-V2-06-01504](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-01504).
 
@@ -1205,20 +1208,20 @@ Cuando el líder confirme una actividad nueva, el sistema debe conservarla como 
 <a name="rf-144"></a>
 #### RF-144 · Planificar un trabajo del huerto
 
-Si se incluye la agenda y el líder confirma una fecha futura válida para una labor de su huerto, el sistema debe conservar la planificación de forma diferenciada de las actividades realizadas.
+Cuando el líder confirme una labor de su huerto con un nombre válido y una fecha posterior al día local de ese huerto, el sistema debe conservarla en la agenda como una planificación independiente de la bitácora de hechos y de la puntuación.
 
-**Prioridad.** Baja. **Alcance.** Opcional condicionado. **Estabilidad.** Depende de D-02.  
-**Fuente.** DEF, PLAN §6.4. **Estado.** Condicionado al alcance. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §6.4, DIS (D-02). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-059/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-059-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-08-05901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-05901).
 
 <a name="rf-156"></a>
 #### RF-156 · Registrar el ritual de gratitud
 
-Cuando el líder documente el ritual de gratitud, el sistema debe conservar su declaración, fecha, evidencia y referencia a la cosecha.
+Cuando el líder documente el ritual de gratitud, el sistema debe conservar su declaración en la versión de la cosecha a la que corresponde. El instante y la foto de esa cosecha identifican el contexto de la declaración.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, DEF, MSP. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, DEF, MSP, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-078/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-078-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-06-07801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-07801).
 
@@ -1227,8 +1230,8 @@ Cuando el líder documente el ritual de gratitud, el sistema debe conservar su d
 
 Al evaluar una preparación, el sistema debe indicar conforme en luna oscura con MSG-51, no conforme en otra fase disponible con MSG-52 o pendiente si la fase es indeterminada con MSG-53, según RV2-11.2 y RV2-12.1.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, RP-03, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, RP-03, PLAN §3.3, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-029/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-029-ca-04), [HU-029/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-029-ca-05), [HU-029/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-029-ca-06).  
 **Verificación prevista.** Prueba · [P-V2-06-02904](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-02904).
 
@@ -1237,8 +1240,8 @@ Al evaluar una preparación, el sistema debe indicar conforme en luna oscura con
 
 Al evaluar una cosecha, el sistema debe indicar conforme, no conforme o pendiente según la parte recolectada y la fase de RV2-12.2 y RV2-12.3, con MSG-51, MSG-52 o MSG-53. El resultado conserva la referencia de la regla evaluada.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05.  
-**Fuente.** OB-06, RP-03, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-06, RP-03, PLAN §3.3, DIS (D-05). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-030/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-030-ca-01), [HU-030/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-030-ca-02), [HU-030/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-030-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-06-03001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-06-03001).
 
@@ -1399,8 +1402,8 @@ Cuando cambien las siembras elegibles o su visibilidad, el sistema debe mostrar 
 
 Cuando un participante consulte una misión de su campaña, el sistema debe mostrar propósito, lección, período, criterios, evidencia, recompensa y siguiente acción según RV2-16.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, RP-01, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-01, DEF, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-034/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-01), [HU-028/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-028-ca-03), [HU-034/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-10-03401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03401).
 
@@ -1409,8 +1412,8 @@ Cuando un participante consulte una misión de su campaña, el sistema debe most
 
 Cuando el líder confirme un respaldo elegible de una misión, el sistema debe reflejar una sola recompensa del hito en el tablero privado del huerto conforme a RV2-16.2 y RV2-17.2.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, RP-01, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-01, DEF, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-035/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-035-ca-03), [HU-087/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-087-ca-02), [HU-066/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-04).  
 **Verificación prevista.** Prueba · [P-V2-10-03503](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03503).
 
@@ -1419,8 +1422,8 @@ Cuando el líder confirme un respaldo elegible de una misión, el sistema debe r
 
 Cuando cambie una condición que sustenta el progreso personal, el sistema debe mostrar el nivel y la razón del cambio según RV2-18.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, DEF, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, DEF, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-037/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-037-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-10-03702](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03702).
 
@@ -1429,8 +1432,8 @@ Cuando cambie una condición que sustenta el progreso personal, el sistema debe 
 
 Cuando el líder facultado confirme la evidencia de un talento, el sistema debe registrar el reconocimiento interno, su criterio, evidencia, evaluador y fecha.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** DEF, PLAN §4 y §6.4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** DEF, PLAN §4 y §6.4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-069/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-069-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-06901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06901).
 
@@ -1439,8 +1442,8 @@ Cuando el líder facultado confirme la evidencia de un talento, el sistema debe 
 
 Cuando se consulte el ranking por comunidad, el sistema debe ordenar las comunidades con huertos elegibles por el puntaje de su mejor huerto según RV2-17.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-04, RP-02, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, RP-02, DEF, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-068/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-068-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-06801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06801).
 
@@ -1449,8 +1452,8 @@ Cuando se consulte el ranking por comunidad, el sistema debe ordenar las comunid
 
 Cuando se confirme una corrección que deja un hito sin respaldo completo vigente con verificación válida, el sistema debe excluir sus puntos del ranking público desde la primera consulta posterior al cambio, conforme a RV2-17.4.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-04, OB-08, RP-02, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-08, RP-02, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-066/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-06601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06601).
 
@@ -1459,8 +1462,8 @@ Cuando se confirme una corrección que deja un hito sin respaldo completo vigent
 
 Cuando un participante consulte su progreso, el sistema debe mostrar sus misiones, contribuciones acreditadas, puntos, insignias, nivel y talentos con la condición que respalda cada resultado.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, DEF, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, DEF, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-037/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-037-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-03701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03701).
 
@@ -1469,8 +1472,8 @@ Cuando un participante consulte su progreso, el sistema debe mostrar sus misione
 
 Cuando un participante vinculado seleccione una misión disponible del huerto de su comunidad, el sistema debe conservar su inicio para la campaña correspondiente según RV2-16.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, RP-01, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-01, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-034/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-10-03402](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03402).
 
@@ -1489,8 +1492,8 @@ Cuando un participante responda la pregunta de aplicación, el sistema debe pres
 
 Cuando una persona consulte una campaña, el sistema debe mostrar los huertos elegibles ordenados por puntaje verificado, su posición, período y criterio de empate de RV2-17.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04, D-06.  
-**Fuente.** OB-04, OB-08, RP-02, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-08, RP-02, PLAN §4, DIS (D-04, D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-036/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-036-ca-01), [HU-036/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-036-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-10-03601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03601).
 
@@ -1499,8 +1502,8 @@ Cuando una persona consulte una campaña, el sistema debe mostrar los huertos el
 
 Cuando el MSP verifique el respaldo vigente de un hito de un huerto publicado elegible, el sistema debe incluir una sola vez su recompensa en el ranking público según RV2-17.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-04, OB-08, RP-02, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-08, RP-02, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-052/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-052-ca-02), [HU-052/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-052-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-10-05202](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-05202).
 
@@ -1509,8 +1512,8 @@ Cuando el MSP verifique el respaldo vigente de un hito de un huerto publicado el
 
 Cuando un respaldo pierda su verificación vigente, el sistema debe conservar una sola recompensa pública si otro respaldo completo, vigente y verificado sustenta el mismo hito de un huerto elegible, conforme a RV2-17.5.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-04, OB-08, RP-02, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-08, RP-02, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-066/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-02), [HU-066/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-04), [HU-066/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-05).  
 **Verificación prevista.** Prueba · [P-V2-10-06602](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06602).
 
@@ -1519,8 +1522,8 @@ Cuando un respaldo pierda su verificación vigente, el sistema debe conservar un
 
 Cuando un participante complete la actividad educativa y su contribución a un hito elegible quede confirmada conforme a RV2-18.1, el sistema debe reconocer sus puntos personales una vez por misión y campaña.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, DEF, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, DEF, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-086/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-086-ca-02), [HU-086/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-086-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-08602](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-08602).
 
@@ -1529,8 +1532,8 @@ Cuando un participante complete la actividad educativa y su contribución a un h
 
 Cuando cambie el puntaje público de un huerto elegible, el sistema debe mostrar en el ranking el hito, los puntos antes y después, la variación, el instante, la regla de campaña y la causa pública conforme a RV2-17.6.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-04, RP-02, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, RP-02, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-067/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-067-ca-01), [HU-053/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-053-ca-01), [HU-054/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-054-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-06701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06701).
 
@@ -1539,8 +1542,8 @@ Cuando cambie el puntaje público de un huerto elegible, el sistema debe mostrar
 
 Cuando cambie el estado de una misión, el sistema debe mostrar los hitos completados y el requisito pendiente que determina la siguiente acción de su participante.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, RP-01, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-01, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-034/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-03), [HU-034/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-03403](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03403).
 
@@ -1549,8 +1552,8 @@ Cuando cambie el estado de una misión, el sistema debe mostrar los hitos comple
 
 Cuando el hecho que completa el hito quede fuera de la campaña, el sistema debe conservar el hecho y excluirlo de la recompensa de ese período conforme a RV2-16.1.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-04, OB-07, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-07, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-035/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-035-ca-04).  
 **Verificación prevista.** Prueba · [P-V2-10-03504](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03504).
 
@@ -1559,18 +1562,18 @@ Cuando el hecho que completa el hito quede fuera de la campaña, el sistema debe
 
 Cuando una corrección afecte la evidencia de un talento, el sistema debe actualizar su vigencia conforme a RV2-18.2 y conservar la explicación del ajuste.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, DEF, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, DEF, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-069/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-069-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-10-06902](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06902).
 
 <a name="rf-143"></a>
 #### RF-143 · Impedir la acreditación con controles pendientes
 
-Cuando el líder intente acreditar un hito con un control exigido todavía pendiente, el sistema debe conservar la actividad sin agregar la recompensa e indicar MSG-38.
+Cuando un respaldo tenga un control exigido pendiente, incumplido, ausente o marcado no aplica, el sistema debe conservar las actividades, mantener el hito sin la recompensa de ese respaldo e indicar MSG-38 al intentar confirmarlo.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-05, D-06.  
-**Fuente.** OB-07, RP-03, PLAN §3.2 y §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-03, PLAN §3.2 y §4, DIS (D-05, D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-035/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-035-ca-01), [HU-031/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-031-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-10-03501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03501).
 
@@ -1579,8 +1582,8 @@ Cuando el líder intente acreditar un hito con un control exigido todavía pendi
 
 Cuando una corrección deje un hito sin respaldo vigente que mantenga las condiciones revisadas por el líder, el sistema debe retirar sus puntos del tablero y señalar si el respaldo queda pendiente de revisión o tiene condiciones incumplidas conforme a RV2-17.4 y RV2-17.5.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-04, RP-02, PLAN §3.2 y §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, RP-02, PLAN §3.2 y §4, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-066/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-01), [HU-066/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-03), [HU-066/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-04), [HU-066/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-066-ca-06).  
 **Verificación prevista.** Prueba · [P-V2-10-06601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06601).
 
@@ -1589,8 +1592,8 @@ Cuando una corrección deje un hito sin respaldo vigente que mantenga las condic
 
 Cuando un participante vinculado con actividad educativa completada solicite acreditar su contribución a la misión, el sistema debe dejar su solicitud pendiente de revisión del líder, con identificación del participante, la misión, el huerto y la campaña.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, RP-01, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-01, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-065/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-065-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-06501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06501).
 
@@ -1599,8 +1602,8 @@ Cuando un participante vinculado con actividad educativa completada solicite acr
 
 Cuando una corrección deje una contribución sin respaldo elegible para su misión y campaña, el sistema debe retirar la acreditación personal hasta que exista una contribución elegible, según RV2-18.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, DEF, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, DEF, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-086/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-086-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-10-08603](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-08603).
 
@@ -1609,8 +1612,8 @@ Cuando una corrección deje una contribución sin respaldo elegible para su misi
 
 Cuando un participante obtenga un reconocimiento vigente de la campaña, el sistema debe mostrar en su tablero el tipo de reconocimiento, la misión y la condición acreditada según RV2-18.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-07, RP-01, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-07, RP-01, DEF, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-037/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-037-ca-03).  
 **Verificación prevista.** Prueba · [P-V2-10-03703](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03703).
 
@@ -1619,8 +1622,8 @@ Cuando un participante obtenga un reconocimiento vigente de la campaña, el sist
 
 Cuando el MSP observe un respaldo previamente verificado o revoque su verificación vigente, el sistema debe excluir esa verificación del cálculo público desde la primera consulta posterior a la decisión, conforme a RV2-17.3 y RV2-17.5.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04.  
-**Fuente.** OB-04, OB-08, RP-02, RP-06, PLAN §3.2. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-08, RP-02, RP-06, PLAN §3.2, DIS (D-04). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-053/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-053-ca-01), [HU-054/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-054-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-02-05301](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05301).
 
@@ -1629,8 +1632,8 @@ Cuando el MSP observe un respaldo previamente verificado o revoque su verificaci
 
 Cuando el líder autorizado consulte el ajuste de su huerto, el sistema debe mostrar versiones afectadas, motivo registrado, actor, instante y puntajes anterior y actual.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-06.  
-**Fuente.** OB-04, RP-02, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, RP-02, PLAN §4, DIS (D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-087/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-087-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-08701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-08701).
 
@@ -1639,8 +1642,8 @@ Cuando el líder autorizado consulte el ajuste de su huerto, el sistema debe mos
 
 Cuando el líder confirme el nuevo respaldo tras revisar los controles afectados y comprobar que cumple la regla de misión, el sistema debe acreditar el hito una sola vez en el tablero privado. Su nueva recompensa pública depende de verificación vigente según RV2-17.4.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-04, D-06.  
-**Fuente.** OB-04, OB-07, RP-02, PLAN §4. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-04, OB-07, RP-02, PLAN §4, DIS (D-04, D-06). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-088/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-088-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-10-08801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-08801).
 
@@ -1655,8 +1658,8 @@ Compartir experiencias del foro bajo revisión por versión y ámbito.
 
 Al consultar el foro, el sistema debe mostrar los temas y respuestas vigentes y publicados, con autor visible, comunidad y fecha según RV2-20.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, RP-05, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, RP-05, DEF, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-070/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-070-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-07001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07001).
 
@@ -1665,8 +1668,8 @@ Al consultar el foro, el sistema debe mostrar los temas y respuestas vigentes y 
 
 Cuando un participante habilitado envíe un tema válido, el sistema debe conservarlo como pendiente de decisión del líder de su comunidad.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, RP-05, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, RP-05, DEF, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-038/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-038-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-03801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-03801).
 
@@ -1675,8 +1678,8 @@ Cuando un participante habilitado envíe un tema válido, el sistema debe conser
 
 Cuando un participante habilitado responda a un tema publicado, el sistema debe conservar la respuesta pendiente enlazada a ese tema.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, RP-05, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, RP-05, DEF, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-071/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-071-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-07101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07101).
 
@@ -1685,8 +1688,8 @@ Cuando un participante habilitado responda a un tema publicado, el sistema debe 
 
 Cuando el líder autorice la versión pendiente de un aporte de su comunidad, el sistema debe habilitar su publicación y conservar la decisión registrada.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, RP-05, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, RP-05, DEF, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-039/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-039-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-03901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-03901).
 
@@ -1695,8 +1698,8 @@ Cuando el líder autorice la versión pendiente de un aporte de su comunidad, el
 
 Cuando el moderador facultado retire un aporte publicado en su ámbito, el sistema debe excluirlo de la vista pública con decisión, motivo y regla registrados según RV2-20.
 
-**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, RP-05, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Alta. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, RP-05, DEF, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-075/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-075-ca-01), [HU-075/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-075-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-11-07501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07501).
 
@@ -1705,8 +1708,8 @@ Cuando el moderador facultado retire un aporte publicado en su ámbito, el siste
 
 Antes de registrarse o enviar un aporte, la persona debe poder consultar el texto vigente de las reglas y el rol responsable de moderarlo.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.4.  
-**Fuente.** OB-14, DEF. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-14, DEF, DIS (D-07.4). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-070/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-070-ca-02).  
 **Verificación prevista.** Demostración · [P-V2-11-07002](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07002).
 
@@ -1715,8 +1718,8 @@ Antes de registrarse o enviar un aporte, la persona debe poder consultar el text
 
 Cuando el autor edite un aporte publicado, el sistema debe conservar una nueva versión pendiente con la publicación anterior visible hasta una decisión que habilite su sustitución.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, DEF, PLAN §2.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, DEF, PLAN §2.3, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-074/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-074-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-07401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07401).
 
@@ -1725,8 +1728,8 @@ Cuando el autor edite un aporte publicado, el sistema debe conservar una nueva v
 
 Cuando el líder de la comunidad autora rechace una versión pendiente con motivo, el sistema debe mantener esa versión fuera de consulta pública y mostrar al autor la decisión registrada.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, RP-05, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, RP-05, PLAN §3.1, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-073/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-073-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-07301](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07301).
 
@@ -1735,8 +1738,8 @@ Cuando el líder de la comunidad autora rechace una versión pendiente con motiv
 
 Cuando el líder facultado rechace una versión pendiente de su comunidad por contener una indicación medicinal sin fuente institucional autorizada, el sistema debe registrar esa causa y mantener la versión privada conforme a RV2-20.2.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, OB-05, PLAN §3.3. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, OB-05, PLAN §3.3, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-073/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-073-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-11-07302](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07302).
 
@@ -1745,8 +1748,8 @@ Cuando el líder facultado rechace una versión pendiente de su comunidad por co
 
 Cuando un participante consulte sus aportes al foro, el sistema debe mostrar el estado vigente de sus versiones y el motivo registrado de un rechazo dentro de su ámbito autorizado.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, DEF, PLAN §3.1. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, DEF, PLAN §3.1, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-072/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-072-ca-01).  
 **Verificación prevista.** Prueba · [P-V2-11-07201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07201).
 
@@ -1755,8 +1758,8 @@ Cuando un participante consulte sus aportes al foro, el sistema debe mostrar el 
 
 Cuando el moderador facultado retire un aporte público de su ámbito por contener una indicación medicinal sin fuente institucional autorizada, el sistema debe ocultar el aporte y sus respuestas dependientes de la consulta pública y registrar la causa y la regla aplicada según RV2-20.4.
 
-**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Depende de D-07.2.  
-**Fuente.** OB-09, OB-05, RP-05. **Estado.** Comportamiento especificado con condiciones por ratificar. **Revisión.** V2.  
+**Prioridad.** Media. **Alcance.** Incluido en V2. **Estabilidad.** Definida.  
+**Fuente.** OB-09, OB-05, RP-05, DIS (D-07.2). **Estado.** Especificado para V2. **Revisión.** V2.  
 **HU y CA.** [HU-075/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-075-ca-02).  
 **Verificación prevista.** Prueba · [P-V2-11-07502](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07502).
 
@@ -1780,7 +1783,7 @@ Al actualizar una instalación desde V1, el producto debe permitir recuperar los
 
 ## 4. Reglas de negocio
 
-Cada regla tiene revisión documental V2. «Base» indica que la fuente establece el principio que se conserva. «Propuesta» indica una decisión de diseño del comportamiento que se valida con el cliente. La tabla de decisiones identifica las reglas y condiciones que requieren confirmación antes de cerrar su historia. Las reglas anteriores de V1 permanecen consultables mediante su commit de referencia.
+Cada regla tiene revisión documental V2. «Base» indica que la fuente establece el principio que se conserva. El registro D identifica la decisión de diseño o el acuerdo operativo aplicable. La conformidad se comprueba mediante el caso asociado a cada requisito. Las reglas anteriores de V1 permanecen consultables mediante su commit de referencia.
 
 | Regla | Tipo, fuente y estado | Enunciado y efecto observable |
 | --- | --- | --- |
@@ -1788,8 +1791,8 @@ Cada regla tiene revisión documental V2. «Base» indica que la fuente establec
 | RV2-02. Cuenta, aceptaciones y pertenencia | Restricción. OB-12 a OB-14, DEF y PLAN §3.1. D-07.3 a D-07.5. | El alta requiere tres aceptaciones separadas de textos vigentes disponibles antes de escoger. La cuenta nueva tiene perfil normal. La pertenencia se activa por confirmación del líder. Puede registrarse un integrante sin crearle una cuenta. La baja conserva atribuciones históricas. Cuando cambie un texto, se aplica la nueva aceptación en las funciones afectadas por la política acordada. |
 | RV2-03.1 Publicación de la revisión vigente | Restricción. OB-02, OB-08, RP-06 y PLAN §3.2. | Un huerto es público si su revisión vigente está validada, tiene nombre y coordenadas válidos y el líder confirma su publicación. |
 | RV2-03.2 Pérdida de publicación | Transición. OB-08, RP-06 y PLAN §3.2. D-07.1. | Cambiar un dato objeto de revisión o revocar la validación retira la revisión de mapa, ficha pública, 3D público, galería y ranking. El líder conserva la gestión. Una actividad ordinaria sigue las reglas de visibilidad de su evidencia. |
-| RV2-04. Estructura 3D | Restricción. OB-03, DEF y PLAN §2.3. Propuesta de configuración. | La escena corresponde a un croquis de referencia y una configuración versionada. El tipo de huerto pertenece a tierra, vertical, colgante o en recipientes. Las cercas admiten los tipos documentados en la definición. Las partes ubicables incluyen cultivo, circulación, cerca y bodega cuando existan. Retirar una zona requiere resolver sus asociaciones en la misma gestión del huerto. |
-| RV2-05. Especies y cultivos | Hecho y restricción. DEF, V1 y PLAN §2.3. Base. | El cultivo identifica una ocurrencia concreta de una especie del catálogo vinculada al huerto. Solo ocupa una zona cultivable de ese mismo huerto. Sus estados informados son sembrado, en crecimiento, cosechado y perdido. La señalética de la V1 usa rojo para caliente y verde para fría, con texto equivalente. Las variantes de la práctica se confirman en D-05. Registrar una actividad y actualizar el estado informado son acciones distintas. |
+| RV2-04. Estructura 3D | Restricción. OB-03, DEF y PLAN §2.3, DIS. | La escena corresponde a un croquis de referencia y una configuración versionada. El tipo de huerto pertenece a tierra, vertical, colgante o en recipientes. La cerca admite cerca viva, malla, madera o sin cerca. Las partes ubicables incluyen cultivo, circulación, cerca y bodega cuando existan. Retirar una zona requiere resolver sus asociaciones en la misma gestión del huerto. |
+| RV2-05. Especies y cultivos | Hecho y restricción. DEF, V1 y PLAN §2.3. Base. | El cultivo identifica una ocurrencia concreta de una especie del catálogo vinculada al huerto. Solo ocupa una zona cultivable de ese mismo huerto. Sus estados informados son sembrado, en crecimiento, cosechado y perdido. La señalética de la V1 usa rojo para caliente y verde para fría, con texto equivalente. Las condiciones lunares de las prácticas se detallan en D-05 y §4.2. Registrar una actividad y actualizar el estado informado son acciones distintas. |
 | RV2-06. Procedencia institucional | Restricción. OB-05, OB-10, OB-15, MSP y PLAN §3.3. D-07.1. | El catálogo lo gestiona el perfil MSP facultado. Una ficha distingue su código, versión, estado y fuente con referencia específica para el contenido medicinal. El líder vincula fichas y gestiona sus fotos. Los campos sin respaldo quedan sin dato. Desactivar una versión o ficha impide nuevas selecciones según corresponda y mantiene referencias históricas autorizadas. El material educativo y las etiquetas usan contenido trazado de solo lectura. |
 | RV2-07.1 Información pública | Restricción. V1, LEY y PLAN §3.1–3.3. D-07.5. | La ficha pública muestra datos autorizados de la revisión del huerto, plantas, cultivos y las fotos vigentes que el líder autorice. Los hitos y puntajes públicos se rigen por RV2-17.3. |
 | RV2-07.2 Información reservada | Restricción. V1, LEY y PLAN §3.1–3.3. D-07.5. | Contactos privados, datos de integrantes, fotos sin publicación y revisiones anteriores se consultan solo en sus ámbitos autorizados. El MSP puede verificar una evidencia según sus facultades y la foto mantiene su visibilidad previa. |
@@ -1799,22 +1802,22 @@ Cada regla tiene revisión documental V2. «Base» indica que la fuente establec
 | RV2-09.2 Identidad de la operación | Restricción. V1 y PLAN §5.3, RC-I2-08 y RC-I2-14. | Reusar la identidad de un envío confirmado con datos diferentes produce un conflicto. Un envío iniciado deliberadamente como operación nueva conserva identidad propia. |
 | RV2-10.1 Corrección e historial | Restricción. V1, OB-06 y PLAN §3.3. | La corrección parte de la revisión vigente, exige motivo y conserva la revisión anterior. |
 | RV2-10.2 Efectos de la corrección | Transición. OB-06, RP-03 y PLAN §3.3. | La corrección reevalúa las condiciones afectadas. Una decisión cuyo respaldo perdió vigencia se conserva en el historial. Los efectos en hito, insignia y talento se rigen por RV2-17 a RV2-19. |
-| RV2-11.1 Instante y zona de evaluación | Derivación. DEF, MSP, referencia lunar V1, PLAN §3.3. D-05. | Se emplea el instante del hecho en su zona horaria, continental o Galápagos. El calendario general de V1 identifica la referencia diaria de las 12:00 de la zona continental. Los intervalos entre puntos medios de eventos siguen como convención de trabajo para el piloto. |
+| RV2-11.1 Instante y zona de evaluación | Derivación. DEF, MSP, referencia lunar V1, PLAN §3.3. D-05. | Se emplea el instante del hecho en su zona horaria, continental o Galápagos. El calendario general de V1 identifica la referencia diaria de las 12:00 de la zona continental. La V2 conserva los cortes por puntos medios entre eventos como convención del calendario. El comienzo de cada intervalo se incluye y el instante de su término corresponde a la fase siguiente. |
 | RV2-11.2 Regla o fase ausente | Derivación. DEF, MSP y PLAN §3.3. D-05. | Un hecho con regla aplicable y fase indeterminada queda pendiente. Una etapa sin regla lunar aplicable se evalúa como no aplica. |
-| RV2-12.1 Preparación y siembra | Regla del ciclo. DEF, MSP, OB-06 y PLAN §3.3. D-05. | Preparar el suelo se considera conforme en luna oscura. Sembrar se considera conforme en creciente o llena. El intervalo observado entre preparación y siembra se contrasta con la referencia de 15 días según la convención de D-05. |
+| RV2-12.1 Preparación y siembra | Regla del ciclo. DEF, MSP, OB-06 y PLAN §3.3. D-05. | Preparar el suelo se considera conforme en luna oscura. Sembrar se considera conforme en creciente o llena. La espera se calcula en días calendario entre las fechas locales de la preparación y la siembra en el mismo huerto. Cumple a partir de 15 días. |
 | RV2-12.2 Cosecha de hojas, flores y frutos | Regla del ciclo. DEF, MSP, OB-06 y PLAN §3.3. D-05. | Estas partes cumplen la condición lunar de cosecha en creciente o llena. |
 | RV2-12.3 Cosecha de semillas y raíces | Regla del ciclo. DEF, MSP, OB-06 y PLAN §3.3. D-05. | Estas partes cumplen la condición lunar de cosecha en menguante. |
 | RV2-12.4 Hechos y aplicación de la regla | Restricción. DEF, MSP, OB-06 y PLAN §3.3. | Las condiciones de cada etapa figuran en §4.2. Un hecho válido con condición desfavorable o pendiente se conserva en bitácora. Cada evaluación muestra lo calculado y lo declarado con su fuente y versión, que se usan en la lista de chequeo y las misiones. |
 | RV2-13.1 Lista aplicable | Restricción de revisión. RP-03, OB-06 y PLAN §3.2. D-05. | La lista se identifica por etapa, versión y práctica comunitaria cuando corresponda. La revisión distingue comprobaciones automáticas de observaciones declaradas y permite comparar registros del mismo cultivo con etapa y fecha. |
 | RV2-13.2 Resultado y motivo | Restricción de revisión. RP-03 y PLAN §3.2. | Cada ítem registra cumple, no cumple, pendiente o no aplica con autor, versión e instante. Los estados no cumple y no aplica requieren motivo. La omisión muestra MSG-54 y conserva la revisión vigente. |
-| RV2-13.3 Efecto sobre el respaldo | Restricción de revisión. RP-03, OB-06 y PLAN §3.2. | La corrección devuelve a pendiente cada control humano cuyos datos o evidencia cambiaron. Un control aplicable pendiente o incumplido impide confirmar el respaldo del hito que lo exige. |
+| RV2-13.3 Efecto sobre el respaldo | Restricción de revisión. RP-03, OB-06 y PLAN §3.2. | La corrección devuelve a pendiente cada control humano cuyos datos o evidencia cambiaron. Un control exigido pendiente, incumplido, ausente o marcado no aplica impide confirmar el respaldo del hito. El motivo y la posible inaplicabilidad de otros controles permanecen registrados. |
 | RV2-14. Lote y etiqueta | Restricción. OB-06, OB-11, MSP y DEF. Base. | El lote se vincula a su cosecha y a la versión institucional que respalda la etiqueta. El líder registra cantidades, fechas y condiciones del lote. Los datos medicinales, incluidas las advertencias o dosificaciones si la fuente autorizada las aporta para la etiqueta, son de solo lectura y mantienen su procedencia. La caducidad se presenta si se registró y su comparación usa la fecha local del huerto. La ausencia de dato se indica expresamente. |
 | RV2-15. Bodega y existencias | Restricción y cálculo. OB-11, MSP y PLAN §2.3. | Se distinguen las condiciones de bodega, secado y conservación. Cada espacio admite los recursos de su finalidad, entre ellos herramientas, implementos, semillas, estacas, esquejes, plántulas, abonos y lotes empacados. Las existencias resultan de restar las salidas confirmadas de las entradas confirmadas de la misma unidad. Solo se admiten cantidades positivas en la unidad registrada. Una salida que exceda las existencias se rechaza. |
 | RV2-16.1 Vigencia de campaña | Restricción. OB-07, RP-01, DEF y PLAN §4. D-06. | La campaña tiene inicio, fin y regla fija. El hecho que completa el hito debe pertenecer al período. Los antecedentes válidos pueden ser anteriores. |
 | RV2-16.2 Recompensa del huerto | Restricción. OB-07, RP-01 y PLAN §4. D-06. | Cada combinación de huerto, misión y campaña acredita una única recompensa. La práctica y sus evidencias sustentan el hito. La pregunta educativa orienta el aprendizaje individual. |
 | RV2-17.1 Vigencia del respaldo | Derivación. OB-04, OB-08 y PLAN §3.2. D-04. | Cada respaldo reúne las revisiones de actividades, evidencias y controles y la regla de campaña que permiten acreditar el hito por sí solas. Un cambio modifica el respaldo si cambia un hecho o vínculo que la regla usa, incluidos instante, cultivo o zona, parte cosechada o antecedente exigido, o si cambia una foto o declaración revisada. También cambia al sustituir el resultado de un control exigido. Una nota de seguimiento independiente mantiene intacta la vigencia si conserva los datos y revisiones de respaldo. |
 | RV2-17.2 Puntos del tablero privado | Derivación. OB-04, OB-07, RP-02 y PLAN §3.2. D-04 y D-06. | Si existe al menos un respaldo completo vigente confirmado por el líder, el tablero cuenta una recompensa y distingue si está reportada o tiene verificación MSP vigente. Si ningún respaldo conserva la confirmación del líder y hay controles afectados por revisar, el hito figura pendiente de revisión y aporta cero puntos. Si todos los respaldos disponibles incumplen alguna condición de la regla, el tablero indica el incumplimiento y el hito aporta cero puntos. |
-| RV2-17.3 Verificación institucional y puntos públicos | Restricción. OB-08, RP-06 y PLAN §3.2. D-04. | El expediente permite una decisión de MSP por hito y revisión sometida, con identificación exacta de cada respaldo evaluado. El ranking cuenta la recompensa una vez si el huerto está publicado y existe al menos un respaldo completo vigente con verificación favorable. Las decisiones históricas permanecen en el expediente. La observación o revocación registra su motivo y retira la verificación afectada del cálculo público. |
+| RV2-17.3 Verificación institucional y puntos públicos | Restricción. OB-08, RP-06 y PLAN §3.2. D-04. | El expediente tiene a lo sumo una decisión vigente del MSP por hito y revisión sometida, con identificación exacta de los respaldos evaluados. Una decisión posterior sustituye a la vigente y conserva los actos previos en el historial. El ranking cuenta la recompensa una vez si el huerto está publicado y existe al menos un respaldo completo vigente con verificación favorable. Las decisiones históricas permanecen en el expediente. La observación o revocación registra su motivo y retira la verificación afectada del cálculo público. |
 | RV2-17.4 Cambio y recuperación | Transición. OB-04, OB-08, RP-02 y PLAN §3.2–4. D-04. | Al cambiar el respaldo, la verificación previa queda histórica para los datos afectados. Tras la corrección se recalcula según los respaldos todavía vigentes. Una nueva confirmación del líder devuelve la recompensa al tablero cuando se completan los controles afectados. Solo una nueva verificación favorable permite que el respaldo corregido vuelva a contar en el ranking. |
 | RV2-17.5 Respaldos alternativos y decisión desfavorable | Derivación. OB-04, RP-02 y PLAN §3.2–4. D-04. | Otro respaldo completo vigente y ya verificado mantiene la recompensa pública. Otro respaldo completo vigente que solo confirme el líder mantiene la recompensa reportada en el tablero. Una observación o revocación MSP por sí sola conserva esa recompensa privada si los controles comunitarios siguen cumplidos. El tablero distingue esa decisión de la revisión pendiente del líder. |
 | RV2-17.6 Explicación del puntaje | Restricción. RP-02, PLAN §4 y RV2-07.2. | El ranking del huerto elegible muestra hito, regla de campaña, instante, puntajes anterior y actual, variación y causa pública. Las causas públicas son «Respaldo verificado», «Evidencia corregida», «Respaldo observado por el MSP» o «Verificación revocada por el MSP» según el evento. Si el huerto deja de ser elegible, se retiran de consulta su fila y sus resúmenes. El líder del huerto consulta el motivo completo y las versiones en gestión. |
@@ -1874,35 +1877,35 @@ stateDiagram-v2
     Incumplido --> Pendiente: nueva corrección permite otra revisión
 ```
 
-La lista propuesta de datos que valida el MSP incluye identidad, ubicación, jurisdicción y estructura 3D documentada del huerto. La decisión identifica los datos efectivamente revisados. La bitácora, fotografías y actualización del estado de cultivo tienen su revisión y visibilidad propias. La lista exacta de campos se confirma en D-07.1.
+En el expediente del huerto, el MSP evalúa identificación, ubicación, jurisdicción y estructura 3D documentada, según D-07.1. La decisión identifica la revisión evaluada. La bitácora, las fotografías y el estado del cultivo tienen su revisión y visibilidad propias.
 
 ### 4.2 Condiciones del ciclo y control de evidencias
 
 | Etapa | Regla lunar de referencia | Condiciones y evidencias que se revisan |
 | --- | --- | --- |
-| Preparación | Luna oscura, según RV2-12.1. | Zona, retiro y tratamiento de maleza, remoción, abono si aplica y disposición. Contrastar el intervalo de espera de 15 días antes de la siembra según D-05. Los mensajes de evaluación son MSG-51, MSG-52 y MSG-53. |
+| Preparación | Luna oscura, según RV2-12.1. | Zona, retiro y tratamiento de maleza, remoción, abono si aplica y disposición. Contrastar al menos 15 días calendario locales entre la preparación y la siembra según RV2-12.1. Los mensajes de evaluación son MSG-51, MSG-52 y MSG-53. |
 | Siembra | Creciente o llena. | Cultivo, propagación y técnica. Ritual y horario declarados, referencia de salida del sol y horario de siembra de la definición. La señalética registra nombre, cualidad y texto equivalente. |
 | Cuidados | No aplica en el alcance V2 de evaluación del hecho. | Deshierbe, replante, aporque o riego. Revisar fecha, tipo, técnica y evidencias de avance del mismo cultivo. |
-| Baño previo | No aplica en el alcance V2 de evaluación del hecho. | Baño vinculado al cultivo y a la cosecha. Confirmar en D-05 si se usa la variante de dos días indicada en DEF o el intervalo de uno a dos días de MSP. |
+| Baño previo | No aplica en el alcance V2 de evaluación del hecho. | Baño del mismo cultivo que la cosecha. El vínculo comprueba que el baño no sea posterior, y el líder revisa la anterioridad en el checklist. DEF indica dos días y MSP indica uno a dos. La aplicación académica conserva esas referencias y la revisión humana del intervalo. |
 | Cosecha | Creciente o llena para hojas, flores y frutos. Menguante para semillas y raíces. RV2-12.2 y RV2-12.3. | Parte recolectada, ritual de gratitud y condiciones declaradas. El cálculo lunar usa la parte y el instante del hecho. MSG-51, MSG-52 y MSG-53 comunican su resultado. |
 | Limpieza | No aplica. | Cosecha de origen, procedimiento y condiciones declaradas. |
 | Secado | No aplica. | Cosecha, fechas, lugar, sombra, techo y ventilación. Mostrar la duración frente a la referencia de 10 a 15 días. La referencia orienta el seguimiento. |
 | Empaquetado | No aplica. | Lote, origen, peso, unidad, fechas informadas y ubicación. La etiqueta usa la fuente del lote. |
 
-Los rituales y la señalética se documentan en su etapa o como registros vinculados según la historia correspondiente. Todas las etapas tienen evidencia fotográfica. Una recomendación mostrada en el calendario lunar orienta la práctica y su incorporación como condición de validación se registra en la regla aprobada. La interpretación de días, hora local y momento de transición se confirma en D-05 con casos de antes, en el límite y después. [Referencia lunar de V1](https://github.com/OscarGualo/ProyectoPlantasMedicinales/blob/8108ab28e3901e4f6394a157f24a17481d718e60/docs/Referencia_lunar-TechmOS.md).
+El ritual de producción se documenta con la siembra y el de gratitud con la cosecha. La señalética se vincula al cultivo de la siembra. Todas las etapas tienen evidencia fotográfica. Una recomendación mostrada en el calendario lunar orienta la práctica y su incorporación como condición de validación se registra en la regla aprobada. Los casos de D-05 verifican días calendario locales y los instantes anterior, exacto y posterior a la transición. [Referencia lunar de V1](https://github.com/OscarGualo/ProyectoPlantasMedicinales/blob/8108ab28e3901e4f6394a157f24a17481d718e60/docs/Referencia_lunar-TechmOS.md).
 
-### 4.3 Misiones de la campaña propuesta
+### 4.3 Misiones de la campaña
 
-| Misión | Respaldo mínimo del hito | Puntos propuestos |
-| --- | --- | ---: |
-| Preparar el espacio | Preparación con foto y condiciones aplicables revisadas. | 10 |
-| Sembrar con saberes | Siembra, señalética y condiciones de secuencia y fase satisfechas. | 20 |
-| Cuidar y mostrar avance | Cuidado y comparación de dos evidencias del mismo cultivo, con revisión del líder. | 20 |
-| Cosechar y conservar | Cosecha, cuidados previos aplicables, limpieza, secado, empaquetado y lote identificado en bodega. | 30 |
+| Misión | Respaldo mínimo del hito | Puntos del huerto | Puntos personales |
+| --- | --- | ---: | ---: |
+| Preparar el espacio | Preparación con foto y condiciones aplicables revisadas. | 10 | 5 |
+| Sembrar con saberes | Siembra con foto, señalética declarada y revisada, preparación conforme de la misma zona, espera de 15 días y fase conforme. | 20 | 10 |
+| Cuidar y mostrar avance | Cuidado y comparación de dos evidencias de instantes distintos del mismo cultivo, con revisión de las versiones exactas por el líder. | 20 | 10 |
+| Cosechar y conservar | Cosecha conforme, cuidado previo del cultivo, limpieza y secado terminado de la misma cosecha, empaquetado revisado y lote identificado en bodega. | 30 | 15 |
 
-El máximo propuesto es 80 puntos por huerto y campaña. La persona participante abre la lección de la misión. El líder documenta la práctica con foto y confirma el respaldo cuando cumple los controles de la lista de chequeo. El tablero indica el objetivo, el paso pendiente y la recompensa. La confirmación incorpora la recompensa al tablero y la decisión favorable del MSP la incorpora al ranking de huertos elegibles.
+La campaña `CAMPANA-2026-2027`, regla `R1`, empieza el 1 de septiembre de 2026 a las 00:00 y finaliza el 1 de marzo de 2027 a las 00:00, con desfase UTC−05:00. El inicio es inclusivo y el fin exclusivo. El máximo por campaña es 80 puntos por huerto y 40 por participante. La persona participante abre la lección de la misión. El líder documenta la práctica con foto y confirma el respaldo cuando cumple los controles de la lista de chequeo. El tablero indica el objetivo, el paso pendiente y la recompensa. La confirmación incorpora la recompensa al tablero y la decisión favorable del MSP la incorpora al ranking de huertos elegibles.
 
-El [diagrama de estados](#estados-del-respaldo) muestra qué ocurre cuando se corrige la evidencia o cambia la decisión del MSP. Si la corrección del único respaldo deja controles pendientes, el hito aporta cero puntos hasta una nueva confirmación del líder. Los demás hitos conservan sus puntos según sus propios respaldos. El [Anexo C §2.1](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md#transiciones-de-puntaje) muestra la secuencia con los puntajes de ambas vistas. Los valores de la campaña y las condiciones de avance individual se confirman en D-06.
+El [diagrama de estados](#estados-del-respaldo) muestra qué ocurre cuando se corrige la evidencia o cambia la decisión del MSP. Si la corrección del único respaldo deja controles pendientes, el hito aporta cero puntos hasta una nueva confirmación del líder. Los demás hitos conservan sus puntos según sus propios respaldos. El [Anexo C §2.1](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md#transiciones-de-puntaje) muestra la secuencia con los puntajes de ambas vistas. El nivel inicial es Aprendiz. Oficial requiere al menos dos tipos de misión acreditados. Maestro requiere acreditar los cuatro tipos y contar con un talento vigente. El documento [Correcciones V2](Correcciones_V2_techmOS.md) especifica los criterios de secuencia, evidencia, autorización y recuperación de estos respaldos.
 
 ## 5. Requisitos de datos
 
@@ -1914,12 +1917,14 @@ El [diagrama de estados](#estados-del-respaldo) muestra qué ocurre cuando se co
 | Aceptación | Cuenta, documento, versión e instante. Tipos independientes para términos, tratamiento de datos y reglas del foro. | Tres al confirmar el alta. | Privada, con historial de versiones aceptadas. |
 | Comunidad e integrante | Identidad, nombre de comunidad, descripción y contacto del responsable. Integrante con nombre y relación, fecha de nacimiento y género según política. Nivel y talentos derivados. | Nombre e identificación de la relación. Otros campos según D-07.5. | Nombre y datos autorizados de la comunidad en público. Contacto e información personal de integrantes restringidos. |
 | Asignación y solicitud | Persona, comunidad o huerto, permiso, referencia de autorización, ámbito, vigencia y decisión. | Para operar como líder o representante con alcance restringido. | Acceso por perfil. Las decisiones previas conservan su autoría. |
-| Huerto y ubicación | Nombre con al menos un carácter no blanco. Rango numérico de latitud de −90 a 90 y longitud de −180 a 180, extremos inclusivos. Provincia y parroquia para identidad territorial. D-09 define la comprobación de pertenencia territorial. Área numérica en m² mayor o igual a cero si se reporta. | Nombre al registrar. Ubicación apta para revisión antes de publicar. | Publicación según RV2-03. Dirección y contacto según D-07.5. |
+| Huerto y ubicación | Nombre con al menos un carácter no blanco. Rango numérico de latitud de −90 a 90 y longitud de −180 a 180, extremos inclusivos. Provincia y parroquia para identidad territorial. El representante del MSP revisa la ubicación y su jurisdicción en el expediente según D-09. Área numérica en m² mayor o igual a cero si se reporta. | Nombre al registrar. Ubicación apta para revisión antes de publicar. | Publicación según RV2-03. Dirección y contacto según D-07.5. |
 | Configuración | Tipo de huerto y de cerca de RV2-04, croquis, partes y posición en la distribución. Identidad de zona en un huerto. | Datos de la parte al agregarla. Croquis de referencia para la revisión. | Versión aprobada pública en huerto publicado. Borradores privados. |
 | Especie y ficha | Código, versión y fuente. Nombre común, científico y otros nombres, familia, altitud, distribución, ciclo, cualidad, usos, advertencias y foto donde corresponda. | Código, nombre común y procedencia al publicar una ficha. Datos críticos requieren su fuente. | Información institucional aprobada pública. Datos no conciliados privados. |
 | Cultivo | Identidad, ficha vinculada, zona cultivable, estado informado y fechas de registro y actualización. | Para un cultivo registrado. | Dentro de la vista del huerto autorizada. |
 | Actividad | Identidad, tipo, cultivo o zona según etapa, momento real no futuro, zona del huerto, datos de etapa, foto, autor e instante de registro. | En la confirmación del hecho según RV2-08 y §4.2. | Registro e historial privados salvo evidencia vigente autorizada en la galería. |
 | Foto de especie o evidencia | JPEG/PNG de contenido válido, máximo 5 242 880 bytes. La foto se asocia a una ficha propia o revisión de actividad. | Actividad confirmada. Opcional en ficha de especie. | Visibilidad según §2.3 y RV2-07. Las fotos históricas quedan restringidas. |
+| Clip de seguimiento | MP4 con video H.264, hasta 30 segundos y 5 242 880 bytes. Un clip por versión del hecho. | Adjuntar es voluntario. La foto del hecho es obligatoria. | Solo gestión autorizada y consulta pública si la foto vigente del hecho y el huerto son públicos. |
+| Labor planificada | Huerto, nombre de la labor y fecha posterior al día local. El período de aviso comprende el día anterior y el día previsto. | Nombre y fecha al confirmar. | Agenda y avisos del líder autorizado, con registro independiente de los hechos. |
 | Evaluación y checklist | Identificadores de revisión de actividad y regla, tipo de control, resultado, motivo aplicable, autor e instante. | Versión de lista al registrar el hecho. Decisión humana al confirmar la revisión. | Acceso a través de la actividad y expediente autorizado. |
 | Decisión institucional | Objeto, versión o conjunto de revisiones, decisión, actor, ámbito, motivo e instante. | Al verificar, observar o revocar. | Expediente restringido. Estado público de verificación cuando proceda. |
 | Campaña y hito | Período, versión de regla, misión, recompensa y huerto. Cada respaldo identifica las revisiones de actividades, evidencias y controles de los que depende. Cada ajuste identifica evento, instante, puntos anteriores y actuales y causa pública cuando corresponda. | Al confirmar el respaldo o rectificar el puntaje. | Ranking muestra puntos verificados y el resumen público de RV2-17.6. El acceso a expedientes y motivos completos depende del ámbito. |
@@ -1936,7 +1941,7 @@ Durante la evaluación, cada registro histórico conserva su relación con la ev
 | Mapa base | Identifica su fuente y permite ubicar los huertos publicados. Si el mapa falla y el producto conserva sus datos, se ofrece la lista correspondiente. |
 | Referencia lunar | El resultado identifica el alcance de la regla y su versión. Las pruebas contrastan los eventos astronómicos con la referencia y prueban por separado las fronteras de la convención cultural. |
 | Fuentes del MSP | Cada referencia identifica documento, anexo o página cuando consta. El contenido autorizado puede consultarse desde la ficha o lección. La revisión institucional de la V2 se realiza con usuarios de la aplicación. |
-| Transporte y archivos | La aplicación publicada se accede mediante HTTPS. La persona conoce el formato y tamaño admitidos al adjuntar una foto. Los límites de clips requieren alcance y condiciones acordados. |
+| Transporte y archivos | La aplicación publicada se accede mediante HTTPS. La persona conoce el formato y tamaño admitidos al adjuntar una foto. Para clips se informa el contenedor, el códec, la duración y el tamaño máximo de RF-058. |
 
 ### 6.1 Catálogo de mensajes
 
@@ -2026,29 +2031,29 @@ Consultar [Anexo B. Modelo, medidas y umbrales](Anexo_B_Requisitos_de_calidad_V2
 
 Las fichas de §3 permiten seguir cada RF hacia su historia, criterio y forma de verificación. A partir de un criterio se obtiene el resultado esperado. La prueba aporta datos, procedimiento, ambiente, resultado real y evidencia. Los casos concretos previstos para V2 tienen un identificador estable dentro de cada familia. Se conserva la regresión de P-001 a P-082 de V1, ajustando la expectativa cuando una regla o mensaje haya cambiado con trazabilidad. El informe de resultados distingue el estado de cada caso y su versión.
 
-El [Anexo C](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md) reúne las obligaciones del curso, sus requisitos y pruebas. La arquitectura y las evidencias de ejecución se enlazan a medida que se integran en la V2. Se conserva la distinción entre cobertura documental, caso preparado y resultado de ejecución.
+El [Anexo C](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md) reúne las obligaciones del curso, sus requisitos y pruebas. El [diseño detallado](https://github.com/OscarGualo/ProyectoPlantasMedicinales/blob/cc6b8df4bd6be89f4d4ebc1911fbee5ad5d8cf5a/docs/v2/Diseno_V2_detalle_techmOS.md) y la [Auditoría del candidato](Auditoria_V2_techmOS.md) relacionan los resultados disponibles con el commit y el ambiente de ejecución. Se conserva la distinción entre cobertura documental, caso preparado y resultado de ejecución.
 
 ## 10. Decisiones, glosario y cambios
 
 ### 10.1 Registro de decisiones
 
-J1 y J2 son jornadas relativas al inicio de la iteración. D-07 del plan se desglosa en cinco decisiones para que cada responsable pueda resolver su asunto sin retener los demás. D-09 registra una consulta surgida de la inspección.
+J1 y J2 corresponden a las jornadas del plan original. El estado «Definida en diseño» registra el comportamiento de la V2. La revisión académica, las condiciones del piloto y las evidencias de ejecución se registran con su propio estado.
 
-| ID | Estado y plazo de trabajo | Tema y propuesta de trabajo | Responsable de confirmar e impacto |
+| ID | Estado | Decisión | Trazabilidad y seguimiento |
 | --- | --- | --- | --- |
 | D-01 | Definida en el plan | Usar Huertos Medicinales Comunitarios. Se reabre si la profesora pide otro nombre. | Gestor. RF-116 y consulta pública. |
-| D-02 | Pendiente en J1 | Confirmar fecha, capacidad y viabilidad de clips, agenda y avisos con el aula y las horas de cada integrante. | Gestor, equipo y profesora. RF-058, RF-083, RF-144 y plan de entrega. |
+| D-02 | Definida en diseño para alcance | Clips de seguimiento, agenda y avisos internos forman parte de la V2. | RF-058, RF-083, RF-144 y diseño, Parte IV, Figura 20. El gestor registra la fecha oficial y la capacidad del equipo. |
 | D-03 | Pendiente en J1 | Confirmar responsables por paquete, asignar revisores distintos de los autores y estimar las tareas y el total de cada historia en horas-persona. Contrastar los totales con el plan y con la capacidad de D-02. | Gestor y equipo. Registrar los responsables, la estimación acordada y el resultado de la inspección cruzada. |
-| D-04 | Propuesta por ratificar en J1 | Una decisión MSP por hito y versión de expediente. La verificación de cada respaldo usado en la puntuación se hace explícita. Revisión por muestreo requeriría definir el cálculo y los estados nuevamente. | Análisis, gestor y profesora. RF-074, RF-094, RF-095, RF-112 a RF-114, RF-154 y RF-159. |
-| D-05 | Propuesta por ratificar en J2 | Precisar la convención de fase, cortes, espera de preparación, baño previo, secuencia y controles por etapa. Los casos iniciales usan fases controladas. | Análisis, representantes del dominio y profesora. Calendario, lista de chequeo y elegibilidad de hitos. |
-| D-06 | Propuesta por ratificar en J1 | Confirmar período y sus fronteras, las cuatro misiones, puntos, niveles y evidencia mínima de talento a partir de §4.3. | Análisis y profesora. Recompensas, acreditaciones y ranking. |
-| D-07.1 | Pendiente en J2 | Precisar territorio, facultades del MSP, campos que valida, acceso al expediente y autoridad sobre el catálogo. | Gestor y profesora con análisis. Autorización de líder, validación y catálogo. |
-| D-07.2 | Pendiente en J2 | Ratificar el ámbito del líder para revisar versiones pendientes, del moderador para retirar publicaciones y las reglas aplicables a cada causa. | Gestor y profesora con análisis. Foro, acceso a decisiones y retiro. |
-| D-07.3 | Pendiente en J2 | Determinar quién puede iniciar una comunidad y su primer huerto, y la identificación mínima para vincular integrantes. | Gestor y profesora con análisis. Altas, pertenencia y alcance inicial del líder. |
-| D-07.4 | Pendiente en J2 | Confirmar las tres versiones de textos del registro y qué cambios requieren volver a aceptarlas. | Gestor y profesora con análisis. Registro, constancias y reglas del foro. |
-| D-07.5 | Pendiente en J2 | Precisar visibilidad, campos de integrantes, fotografías e historial, retención y datos reales. El entorno académico usa datos ficticios. | Gestor y profesora con análisis. Protección de datos, evidencias y acceso al expediente. |
-| D-08 | Pendiente en J2 | Confirmar dispositivos, alojamiento, matriz admitida y recursos de medición. Si entran clips, se fijan formatos, duración y tamaño. | Diseño, pruebas e integración. Accesibilidad, rendimiento, recuperación y despliegue. |
-| D-09 | Consulta para J2 | Determinar cómo confirmar que las coordenadas corresponden a un huerto de Ecuador, incluidos Galápagos y casos de frontera. Hasta ratificarlo, se comprueba el rango numérico y se revisa la ubicación en el expediente del piloto. | Análisis y profesora. RF-016, revisión institucional y publicación en mapa. |
+| D-04 | Definida en diseño | Una decisión vigente del MSP por hito y por versión sometida, con el resultado de cada respaldo evaluado. Observar o revocar agrega un acto al historial. La publicación del huerto exige validación vigente de su revisión. | RF-074, RF-094, RF-095, RF-112 a RF-114, RF-154 y RF-159. Diseño, Parte IV, M4 y M10. |
+| D-05 | Definida en diseño | Preparación en luna oscura, siembra en creciente o llena y cosecha según la parte. Se usan las fechas e instantes locales del huerto y un mínimo de 15 días calendario de preparación a siembra. La anterioridad del baño se revisa en el checklist. | §4.2, diseño, Parte IV, Patrón 1. La variante cultural del intervalo del baño para un piloto se acuerda con las comunidades. |
+| D-06 | Definida en diseño | Cuatro misiones y puntajes de §4.3 para el huerto y la persona. Campaña R1, con fronteras explícitas, tres niveles y talento vigente para Maestro. | §4.3 y diseño, Parte IV, M10. La cobertura de los respaldos se registra por caso. |
+| D-07.1 | Definida en diseño | `REVISION_MSP` y `CATALOGO_MSP` son permisos territoriales distintos. La comunidad escoge al líder. El MSP registra su autorización y vigencia y revisa expedientes en su ámbito. | RF-033, RF-034, RF-093 a RF-095 y RF-106, RV2-01, RV2-03 y RV2-06. Diseño, Parte II, §6. |
+| D-07.2 | Definida en diseño | El líder decide sobre la versión pendiente de su comunidad. El permiso `MODERACION` permite retirar publicaciones en su territorio o comunidad asignados, con motivo y regla. | RF-077 a RF-082, RF-115, RF-139, RF-152 y RV2-20. Diseño, Parte II, §6. |
+| D-07.3 | Definida en diseño | `ALTA_COMUNIDAD` habilita el alta de la comunidad y su primer huerto en el territorio asignado. `LIDERAZGO` se circunscribe a la comunidad o al huerto. El líder revisa el vínculo de participantes. | RF-029, RF-090, RF-091, RF-105 y RV2-01 y RV2-02. Diseño, Parte II, §6. |
+| D-07.4 | Definida en diseño | Tres textos independientes y versionados. Se registran términos, tratamiento de datos y reglas del foro. Al cambiar una versión, se comprueba la aceptación vigente en la función afectada y se conserva la constancia anterior. | RF-087 a RF-089, RF-125, HU-021 y RV2-02. Diseño, Parte II, §6. |
+| D-07.5 | Definida para la evaluación académica | Consulta pública limitada a datos y evidencia autorizados. Datos personales, expedientes e historial según permisos. Se usan cuentas y datos ficticios en la evaluación. | RV2-07, RF-031, RC-I2-13 y diseño, Parte II, §6. La política de retención y el tratamiento de datos reales se validan antes de un piloto. |
+| D-08 | Definida en diseño | Imagen Docker, acceso de evaluación por HTTPS, interfaz responsiva y clips MP4 con video H.264 de hasta 30 s y 5 MiB. | RF-058, Anexo B y diseño, Parte II, §8. Integración registra alojamiento y URL. QA registra dispositivos, navegador y resultados de medición. |
+| D-09 | Definida en diseño | Validar el rango numérico al guardar y revisar la ubicación y jurisdicción mediante el expediente del MSP, incluidas las ubicaciones insulares. | RF-016, RF-092 y §5. Diseño, Parte III. La verificación territorial corresponde al expediente. |
 
 ### 10.2 Glosario
 
@@ -2114,5 +2119,9 @@ J1 y J2 son jornadas relativas al inicio de la iteración. D-07 del plan se desg
 | RF-056, RF-058 y RF-083 | Calendario de hechos conservado. Clips y avisos tienen condiciones de alcance separadas. |
 | RF-084 | Calendario en RF-084 y fechas fuera de rango en RF-117. |
 | RF-086 | Gestión privada descrita por la facultad de la persona y el ámbito del huerto. |
-| RNF-012 | El plan V2.1 propone un retardo progresivo en RC-I2-15. Su aceptación usa esa versión de la política en lugar del bloqueo fijo propuesto en V1. |
+| RNF-012 | RC-I2-15 y el Anexo B definen el retardo progresivo y las fronteras que se verifican en V2. El historial conserva la política anterior de V1. |
 | RF-087 en adelante | Nuevas obligaciones o divisiones trazables de obligaciones de V1. Los identificadores históricos conservan su significado o su relación de continuidad. |
+
+## Actualización de integración y verificación
+
+La revisión del candidato del 16 de diciembre de 2026 actualiza las condiciones de las misiones, sus evidencias, la privacidad y los criterios de recuperación. Véase [Correcciones V2](Correcciones_V2_techmOS.md), con su trazabilidad a los requisitos y observaciones.

@@ -36,7 +36,7 @@ public class DecisionContribucion {
     @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private EstadoContribucion estadoResultante;
 
-    @Column(name = "actor_id", nullable = false)
+    @Column(name = "actor_id")
     private Long actorId;
 
     private String motivo;

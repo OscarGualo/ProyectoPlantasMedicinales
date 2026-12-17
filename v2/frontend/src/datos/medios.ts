@@ -76,7 +76,7 @@ export const VIDEOS = {
       'Con el suelo listo, la siembra se hace en cuarto creciente o luna llena (lección «Sembrar en cuarto creciente o luna llena»).',
       'Fuente: MSP (2017), Lineamientos de huertos medicinales, páginas impresas 33 y 34; anexo 4, página impresa 69.',
     ],
-    credito: 'Montaje propio con clips de Pexels (licencia de Pexels). Escenas ilustrativas.',
+    credito: 'Montaje propio con clips de Juan Castelblanco, Kindel Media, 8 K, fatiha maarouf y Ron Lach (Pexels). Escenas ilustrativas.',
   },
   presentacion: {
     id: 'presentacion',
@@ -94,7 +94,7 @@ export const VIDEOS = {
       'Las comunidades avanzan en misiones y aprenden juntas.',
       'Explora los huertos de tu comunidad.',
     ],
-    credito: 'Montaje propio con clips de Pexels (licencia de Pexels). Escenas ilustrativas.',
+    credito: 'Montaje propio con clips de Juan Castelblanco, Kampus Production, fatiha maarouf y Ron Lach (Pexels). Escenas ilustrativas.',
   },
 } satisfies Record<string, VideoMedio>
 

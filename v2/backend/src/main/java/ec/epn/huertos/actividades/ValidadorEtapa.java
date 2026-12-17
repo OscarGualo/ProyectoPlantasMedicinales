@@ -52,6 +52,8 @@ class ValidadorEtapa {
                 tecnica = Tecnica.desde(cadena(entrada.get("tecnica")));
                 d.put("tecnica", tecnica.name());
                 d.put("ritual", texto(entrada, "ritual", "Ritual de producción", false));
+                d.put("horaRitual", hora(entrada, "horaRitual", "Hora del ritual"));
+                d.put("origenMaterial", texto(entrada, "origenMaterial", "Origen del material de propagación", false));
                 d.put("senaleticaColocada", logico(entrada, "senaleticaColocada"));
             }
             case CUIDADO -> {
@@ -152,6 +154,18 @@ class ValidadorEtapa {
             return null;
         }
         return v instanceof Boolean b ? b : Boolean.parseBoolean(String.valueOf(v));
+    }
+
+    private static String hora(Map<String, Object> m, String clave, String etiqueta) {
+        String v = texto(m, clave, etiqueta, false);
+        if (v == null) {
+            return null;
+        }
+        try {
+            return java.time.LocalTime.parse(v).toString();
+        } catch (DateTimeParseException e) {
+            throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+        }
     }
 
     private static LocalDate fecha(Map<String, Object> m, String clave, String etiqueta, boolean obligatorio) {

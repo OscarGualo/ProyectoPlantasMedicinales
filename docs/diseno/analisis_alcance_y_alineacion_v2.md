@@ -153,3 +153,7 @@ No contradicen ningún requisito, pero son elecciones del rediseño que el equip
 - Ejecución de `./mvnw verify`, `npx tsc -b`, `npm run build` y Playwright completo contra un backend e2e aislado.
 - Sondas en el navegador: video diferido, pista de subtítulos activa, desbordamiento a 360 px y medición de
   transferencia por ruta.
+
+## Integración del rediseño
+
+El rediseño se integró en develop mediante el PR 19. La referencia auditada es bf69c25a588706ceb8c7eceefa104b09aaf10df3. Las cifras originales describen las mediciones del rediseño y los criterios de calidad se verifican en el entorno de entrega definido por el Anexo B.

@@ -86,6 +86,19 @@ test('P-V2-08-05701 Solo se conserva el clip admitido y se muestra en el detalle
   await registro.getByRole('link', { name: /^Ver la .* y su checklist/i }).click()
 
   const clip = page.locator('form.clip-actividad')
+  await expect(clip).toBeVisible()
+  await expect(page).toHaveURL(/\/gestion\/actividades\/\d+$/)
+  const id = page.url().split('/').at(-1)
+  const csrf = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')
+  const frontera = await page.context().request.post(`http://localhost:8081/api/actividades/${id}/clip`, {
+    headers: { 'X-XSRF-TOKEN': decodeURIComponent(csrf?.value ?? '') },
+    multipart: { clip: { name: 'grande.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(6 * 1024 * 1024 + 1024) } },
+  })
+  expect(frontera.status()).toBe(400)
+  expect(await frontera.json()).toMatchObject({ codigo: 'MSG-04', campo: 'clip' })
+  await clip.getByLabel('Video').setInputFiles({ name: 'grande.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(7 * 1024 * 1024) })
+  await clip.getByRole('button', { name: 'Adjuntar clip' }).click()
+  await expect(clip.getByText(/Clip MP4 con video H\.264 de hasta 30 segundos y 5 MiB/)).toBeVisible()
   await clip.getByLabel('Video').setInputFiles({ name: 'largo.mp4', mimeType: 'video/mp4', buffer: mp4(45_000) })
   await clip.getByRole('button', { name: 'Adjuntar clip' }).click()
   await expect(clip.getByText(/Clip MP4 con video H\.264 de hasta 30 segundos y 5 MiB/)).toBeVisible()

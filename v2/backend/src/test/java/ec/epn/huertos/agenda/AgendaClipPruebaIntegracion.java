@@ -113,6 +113,10 @@ class AgendaClipPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(header().string("Content-Range", org.hamcrest.Matchers.startsWith("bytes 0-9/")));
         // Sin sesión es privado hasta que la foto de esa versión se autoriza para la galería.
         mvc.perform(get("/api/clips/" + clipId)).andExpect(status().isNotFound());
+        jdbc.sql("UPDATE usuario SET activo = false WHERE usuario = 'l1'").update();
+        mvc.perform(get("/api/clips/" + clipId).session(l1)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/sesion").session(l1)).andExpect(jsonPath("$.autenticado").value(false));
+        jdbc.sql("UPDATE usuario SET activo = true WHERE usuario = 'l1'").update();
         long foto = jdbc.sql("SELECT v.foto_id FROM actividad_version v WHERE v.actividad_id = :a").param("a", id)
                 .query(Long.class).single();
         mvc.perform(put("/api/fotos/" + foto + "/publicacion").session(l1).with(csrf())

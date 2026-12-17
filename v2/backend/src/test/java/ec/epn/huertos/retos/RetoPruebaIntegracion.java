@@ -33,7 +33,15 @@ class RetoPruebaIntegracion extends PruebaIntegracion {
     @Test
     @DisplayName("P-047 Insignia obtenida por la comunidad")
     void p047() throws Exception {
-        long a1 = sembrarA(mvc, iniciarSesion("l1"), "2026-10-10T08:00");
+        MockHttpSession l1 = iniciarSesion("l1");
+        long a1 = sembrarA(mvc, l1, "2026-10-10T08:00");
+        reto(1).andExpect(jsonPath("$.insignia.sustento.fotoUrl").doesNotExist());
+        long fotoId = jdbc.sql("SELECT foto_id FROM actividad_version WHERE actividad_id = :id")
+                .param("id", a1).query(Long.class).single();
+        mvc.perform(get("/api/fotos/" + fotoId)).andExpect(status().isNotFound());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/fotos/" + fotoId + "/publicacion")
+                .session(l1).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType("application/json").content("{\"publicar\":true}")).andExpect(status().isOk());
 
         reto(1).andExpect(status().isOk())
                 .andExpect(jsonPath("$.comunidad").value("Comunidad de prueba 1"))

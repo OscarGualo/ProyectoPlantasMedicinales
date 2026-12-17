@@ -1,6 +1,6 @@
 # Anexo B · Requisitos de calidad de la V2
 
-**Huertos Medicinales Comunitarios · techmOS · Edición 2.2 · 9 de diciembre de 2026**  
+**Huertos Medicinales Comunitarios · techmOS · Edición 2.3 · 15 de diciembre de 2026**  
 [Índice de la ERS](README.md) · [Historias y criterios](Anexo_A_Historias_y_criterios_V2_techmOS.md)
 
 ## 1. Selección y prioridad
@@ -56,7 +56,7 @@ ISO/IEC 25010:2023 aporta el modelo de calidad del producto. La selección conse
 
 ## 2. Requisitos de calidad y forma de aceptación
 
-Cada ficha identifica la propiedad, el origen en el plan y el caso que la comprueba. La **meta** orienta el resultado buscado y el **umbral** permite decidir si el caso se cumple. Si ambos coinciden se conserva una condición única de aceptación. Las condiciones de D-02, D-07 y D-08 se ratifican según su impacto. QA registra quién, cuándo, en qué versión, con qué datos y qué resultado obtuvo. El resultado de una prueba de entorno se atribuye a las condiciones medidas.
+Cada ficha identifica la propiedad, el origen en el plan y el caso que la comprueba. La **meta** orienta el resultado buscado y el **umbral** permite decidir si el caso se cumple. Si ambos coinciden se conserva una condición única de aceptación. D-06, D-07 y D-08 fijan el comportamiento de referencia. La [Auditoría del candidato](Auditoria_V2_techmOS.md) identifica las comprobaciones localizadas y las que requieren el entorno de evaluación. QA registra quién, cuándo, en qué versión, con qué datos y qué resultado obtuvo. El resultado de una prueba de entorno se atribuye a las condiciones medidas.
 
 <a name="rc-i2-01"></a>**RC-I2-01 · Completitud del alcance.** Se conserva como criterio de salida. El 100 % de los recorridos funcionales aprobados tiene una historia, criterio y caso ejecutado con el resultado esperado. Las obligaciones de documentación y entrega se comprueban mediante las evidencias de la [matriz CG](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md#13-consigna-y-evidencia-de-entrega).
 
@@ -113,7 +113,7 @@ En Q2, el producto debe mostrar las consultas textuales y la escena 3D de refere
 | Umbral de aceptación | p95 de hasta 3 s en 100 cargas textuales y p95 de hasta 8 s en 30 aperturas frías de escena. Registrar tiempos por ruta y todos los fallos. |
 | Método y evidencia | Medición en navegador desde la acción hasta interacción. Separar tiempos y errores. Registrar datos, ambiente y recurso de escena. |
 | Forma | Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-Q-01/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-01-ca-01) · [P-V2-13-Q0101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-13-q0101). [HU-Q-02/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-02-ca-01) · [P-V2-13-Q0201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-13-q0201). |
 
 <a name="rc-i2-05"></a>
@@ -131,7 +131,7 @@ Al abrir el mapa o ranking sin seleccionar una escena ni clip, el producto debe 
 | Umbral de aceptación | Hasta 250 KiB por ruta y no se descargan recursos propios de escena o clips en la consulta inicial. |
 | Método y evidencia | Medir con el navegador, separar teselas, imágenes, fuentes y otros recursos, y guardar el reporte por ruta. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-010/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-05) · [P-V2-13-01005](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-13-01005). [HU-Q-21/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-21-ca-01) · [P-V2-13-Q2101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-13-q2101). |
 
 <a name="rc-i2-06"></a>
@@ -149,7 +149,7 @@ Cuando el participante consulte o avance en una misión, el sistema debe hacer c
 | Umbral de aceptación | Las cuatro misiones previstas muestran propósito, requisitos, progreso, recompensa y acción. La variante errónea explica y permite reintentar, y se puede identificar qué sustenta el resultado. |
 | Método y evidencia | Prueba de escenarios y validación de comprensión separada conforme a §5. |
 | Forma | CA funcional |
-| Estado | Sus condiciones se ratifican en D-06. |
+| Estado | Comportamiento de misión definido en D-06. La CI aporta recorridos y se requiere la evidencia de los cuatro casos de misión y de la prueba de uso. |
 | Criterios y casos previstos | [HU-034/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-01) · [P-V2-10-03401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03401). [HU-064/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-064-ca-01) · [P-V2-10-06401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06401). [HU-034/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-034-ca-03) · [P-V2-10-03403](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03403). [HU-035/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-035-ca-03) · [P-V2-10-03503](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03503). [HU-067/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-067-ca-01) · [P-V2-10-06701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-06701). [HU-037/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-037-ca-01) · [P-V2-10-03701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-03701). [HU-087/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-087-ca-01) · [P-V2-10-08701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-10-08701). |
 
 <a name="rc-i2-07"></a>
@@ -167,7 +167,7 @@ Los recorridos críticos deben poder operarse con los controles de la combinaci�
 | Umbral de aceptación | Consulta, registro, misión y revisión completables. En las combinaciones con 3D admitido, los controles de rotación, zoom y selección funcionan. |
 | Método y evidencia | Demostración y ejecución por dispositivo, registrando controles usados y alternativa consultada. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-012/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-02) · [P-V2-04-01202](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-04-01202). [HU-Q-06/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-06-ca-01) · [P-V2-12-Q0601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-12-q0601). [HU-Q-20/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-20-ca-01) · [P-V2-17-Q2001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-17-q2001). |
 
 <a name="rc-i2-08"></a>
@@ -203,7 +203,7 @@ En las vistas críticas, la interfaz debe preservar lectura, operación y equiva
 | Umbral de aceptación | Acciones con teclado y foco visible, controles legibles al 200 %, vistas operables a 360 y 1280 px CSS, contraste de texto normal de al menos 4,5:1, alternativas de texto y consulta de zonas. |
 | Método y evidencia | Revisión manual y comprobaciones automáticas de criterios seleccionados de WCAG 2.2. Informar por criterio. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-010/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-03) · [P-V2-03-01003](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-03-01003). [HU-012/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-03) · [P-V2-04-01203](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-04-01203). [HU-042/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-042-ca-01) · [P-V2-04-04201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-04-04201). [HU-Q-06/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-06-ca-01) · [P-V2-12-Q0601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-12-q0601). [HU-Q-19/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-19-ca-01) · [P-V2-17-Q1901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-17-q1901). [HU-Q-19/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-19-ca-02) · [P-V2-12-Q1902](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-12-q1902). |
 
 <a name="rc-i2-10"></a>
@@ -239,7 +239,7 @@ En el candidato desplegado, la consulta externa de referencia debe mantener la d
 | Umbral de aceptación | Al menos 99 %, equivalente a 571 de 576 comprobaciones de hasta 5 s con contenido esperado. Las ausentes cuentan como no satisfactorias. |
 | Método y evidencia | Monitorizar la URL de referencia, documentar hora, contenido, estado y tiempo. Comprobar perfiles antes y durante evaluación. |
 | Forma | Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-02, D-08. |
+| Estado | Criterio definido. El gestor registra la fecha oficial y Operación registra la ventana medida en la URL HTTPS de D-08. |
 | Criterios y casos previstos | [HU-Q-04/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-04-ca-01) · [P-V2-14-Q0401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-14-q0401). [HU-Q-04/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-04-ca-02) · [P-V2-14-Q0402](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-14-q0402). [HU-Q-04/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-04-ca-03) · [P-V2-19-Q0403](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-19-q0403). |
 
 <a name="rc-i2-12"></a>
@@ -257,7 +257,7 @@ En caso de pérdida del entorno de evaluación, la versión debe poder recuperar
 | Umbral de aceptación | Copia de hasta 24 h. Consulta y gestión restablecidas en hasta 4 h desde incidente simulado con copia disponible. Fotos, lotes, reconocimientos y revisiones coherentes. |
 | Método y evidencia | Inspección de copia y prueba de restauración con tiempos y comparación de relaciones por QA y operación. |
 | Forma | Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-Q-05/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-05-ca-01) · [P-V2-14-Q0501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-14-q0501). [HU-Q-05/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-05-ca-02) · [P-V2-14-Q0502](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-14-q0502). |
 
 <a name="rc-i2-13"></a>
@@ -275,7 +275,7 @@ En la entrega publicada, el sistema debe mantener privados los datos restringido
 | Umbral de aceptación | Solo campos y archivos autorizados en cada caso. HTTPS con certificado válido y sin credenciales o sesiones expuestas en salidas ni registros distribuidos. |
 | Método y evidencia | Revisar el transporte, la política de cookies y salidas de la aplicación. Comparar resultados permitidos y rechazados según matriz. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-07.1 y D-07.5, D-08. |
+| Estado | Ámbitos y visibilidad definidos en D-07.1 y D-07.5. El transporte se comprueba en la URL HTTPS de D-08. |
 | Criterios y casos previstos | [HU-011/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-02) · [P-V2-15-01102](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-01102). [HU-018/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-03) · [P-V2-15-01803](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-01803). [HU-055/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-055-ca-01) · [P-V2-08-05501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-08-05501). [HU-Q-08/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-01) · [P-V2-15-Q0801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0801). [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) · [P-V2-15-Q0802](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0802). [HU-Q-08/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-05) · [P-V2-15-Q0805](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0805). |
 
 <a name="rc-i2-14"></a>
@@ -311,7 +311,7 @@ Cuando se solicite una operación protegida o un ingreso, el producto debe aplic
 | Umbral de aceptación | Revocación efectiva en la siguiente operación y rechazo tras 30 min de inactividad. Secuencia de retardo, tope y recuperación según §4. Resultado de ingreso inválido genérico. |
 | Método y evidencia | Pruebas de permisos, guardas, cierre, inactividad y política de intento. Repetir el protocolo P-063 en HTTPS. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-07.1. |
+| Estado | Permisos y vigencia definidos en D-07.1. QA comprueba el criterio completo y registra sus resultados. |
 | Criterios y casos previstos | [HU-001/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-001-ca-01) · [P-V2-15-00101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-00101). [HU-001/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-001-ca-02) · [P-V2-15-00102](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-00102). [HU-041/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-041-ca-02) · [P-V2-15-04102](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-04102). [HU-002/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-01) · [P-V2-15-00201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-00201). [HU-089/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-089-ca-01) · [P-V2-02-08901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-08901). [HU-022/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-022-ca-02) · [P-V2-02-02202](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-02202). [HU-Q-08/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-03) · [P-V2-15-Q0803](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0803). [HU-Q-08/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-04) · [P-V2-15-Q0804](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0804). [HU-Q-08/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-06) · [P-V2-15-Q0806](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0806). |
 
 <a name="rc-i2-16"></a>
@@ -329,7 +329,7 @@ Cuando una operación de la lista de auditoría se realice o se rechace, el sist
 | Umbral de aceptación | Catálogo, habilitación, accesos restringidos, hechos, validación, puntaje y moderación registran actor y decisión, con motivo donde corresponde. Rechazos definidos trazables. |
 | Método y evidencia | Prueba de auditoría de resultados y revisión de sus campos por QA. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-07.1 y D-07.5. |
+| Estado | Autoría y acceso por ámbito definidos. QA registra la inspección de actos y vistas autorizadas. |
 | Criterios y casos previstos | [HU-026/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-026-ca-01) · [P-V2-02-02601](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-02601). [HU-052/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-052-ca-01) · [P-V2-02-05201](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05201). [HU-051/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-051-ca-01) · [P-V2-02-05101](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-02-05101). [HU-075/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-075-ca-01) · [P-V2-11-07501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07501). [HU-Q-09/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-09-ca-02) · [P-V2-15-Q0902](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q0902). |
 
 <a name="rc-i2-17"></a>
@@ -419,7 +419,7 @@ En las combinaciones aceptadas, los recorridos asignados deben completarse en es
 | Umbral de aceptación | Cada combinación acordada completa sus recorridos. La evidencia emulada tiene su propio rótulo. La ausencia de Safari físico se consigna con su alcance y aceptación en D-08. |
 | Método y evidencia | Ejecutar sobre HTTPS y registrar matriz. Comprobar la vista textual aparte de la interacción 3D. |
 | Forma | Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-Q-14/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-14-ca-01) · [P-V2-17-Q1401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-17-q1401). [HU-Q-19/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-19-ca-01) · [P-V2-17-Q1901](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-17-q1901). [HU-Q-20/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-20-ca-01) · [P-V2-17-Q2001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-17-q2001). |
 
 <a name="rc-i2-22"></a>
@@ -437,7 +437,7 @@ Con los recursos de evaluación, el producto debe sostener la capacidad inicial 
 | Umbral de aceptación | 20 sesiones con p95 de hasta 3 s y errores inesperados de hasta 1 %. La configuración ampliada tiene un límite al menos 25 % superior con las mismas condiciones. |
 | Método y evidencia | Pruebas de carga y cálculo del incremento comparando límites observados. Si no se acota el límite, registrar capacidad probada en vez de dar por demostrado el porcentaje. |
 | Forma | Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-08. |
+| Estado | Criterio definido. Resultado de medición o revisión sobre las condiciones de D-08 por registrar. |
 | Criterios y casos previstos | [HU-Q-15/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-15-ca-01) · [P-V2-13-Q1501](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-13-q1501). [HU-Q-15/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-15-ca-02) · [P-V2-13-Q1502](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-13-q1502). |
 
 <a name="rc-i2-23"></a>
@@ -473,7 +473,7 @@ El contenido medicinal mostrado debe corresponder a su referencia institucional 
 | Umbral de aceptación | Todo dato mostrado coincide con su versión autorizada. Ausencias se identifican, advertencias disponibles se trasladan según su fuente y un aporte rechazado sigue privado. |
 | Método y evidencia | Inspección de procedencia y prueba de publicación según perfil y estado. Registro de referencia exacta por campo crítico. |
 | Forma | CA funcional y Historia de calidad |
-| Estado | Sus condiciones se ratifican en D-07.1. |
+| Estado | Permisos y vigencia definidos en D-07.1. QA comprueba el criterio completo y registra sus resultados. |
 | Criterios y casos previstos | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) · [P-V2-05-00603](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-05-00603). [HU-011/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-03) · [P-V2-05-01103](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-05-01103). [HU-084/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-084-ca-01) · [P-V2-05-08401](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-05-08401). [HU-028/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-028-ca-01) · [P-V2-20-02801](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-20-02801). [HU-063/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-063-ca-02) · [P-V2-09-06302](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-09-06302). [HU-073/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-073-ca-02) · [P-V2-11-07302](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-11-07302). [HU-Q-17/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-17-ca-01) · [P-V2-20-Q1701](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-20-q1701). [HU-Q-17/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-17-ca-02) · [P-V2-15-Q1702](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-15-q1702). |
 
 <!-- FIN-CALIDAD -->
@@ -496,7 +496,7 @@ El plan propone Playwright para comportamiento e interacción medida en navegado
 
 ## 4. Política de acceso de referencia para RC-I2-15
 
-El plan V2.1 propone cerrar sesiones tras 30 minutos de inactividad y aplicar un retardo progresivo. El contador de referencia distingue la cuenta presentada y la dirección de origen. Cinco fallos dentro de 15 minutos activan una espera de 2 s antes del sexto intento. Cada fallo admitido posterior duplica la espera hasta 60 s. MSG-49 indica cuánto esperar. Un intento durante ese período mantiene la hora de fin de espera. Un acceso correcto o 15 minutos sin fallos admitidos reinician el contador. Las cuentas ficticias existentes y desconocidas reciben el mismo comportamiento con credenciales inválidas. El alcance de permisos y su aplicación se revisan en D-07.1.
+La política de aceptación exige cerrar sesiones tras 30 minutos de inactividad y aplicar un retardo progresivo. El contador de referencia distingue la cuenta presentada y la dirección de origen. Cinco fallos dentro de 15 minutos activan una espera de 2 s antes del sexto intento. Cada fallo admitido posterior duplica la espera hasta 60 s. MSG-49 indica cuánto esperar. Un intento durante ese período mantiene la hora de fin de espera. Un acceso correcto o 15 minutos sin fallos admitidos reinician el contador. Las cuentas ficticias existentes y desconocidas reciben el mismo comportamiento con credenciales inválidas. El alcance de permisos se establece en D-07.1 y su aplicación se comprueba por ámbito y operación.
 
 Se prueban el quinto fallo, el primer intento afectado, los tiempos justo antes y después de cada límite, el tope, la recuperación y la revocación. El criterio de identidad y autorización se comprueba por operación autorizada o rechazada. Las credenciales de evaluación son ficticias, temporales y separadas por ámbito. El retardo no reemplaza la validación de permiso ni las comprobaciones en el entorno desplegado.
 
@@ -530,7 +530,7 @@ Los IDs RNF-001 a RNF-021 se conservan como referencia. Si dos criterios de V1 s
 | RNF-009 · Protección de la comunicación | [RC-I2-13](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-13) |
 | RNF-010 · Protección de secretos | [RC-I2-13](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-13), [RC-I2-15](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-15) |
 | RNF-011 · Inactividad de sesión | [RC-I2-15](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-15) |
-| RNF-012 · Limitación de intentos fallidos | [RC-I2-15](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-15) Retardo progresivo propuesto en PLAN V2.1, con fronteras en §4. |
+| RNF-012 · Limitación de intentos fallidos | [RC-I2-15](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-15) Retardo progresivo propuesto en PLAN V2.2, con fronteras en §4. |
 | RNF-013 · Separación de información pública y privada | [RC-I2-13](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-13) |
 | RNF-014 · Registro de operaciones relevantes | [RC-I2-16](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-16) |
 | RNF-015 · Consistencia de una modificación | [RC-I2-10](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-10), [RC-I2-14](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-14) |
@@ -552,3 +552,7 @@ Los IDs RNF-001 a RNF-021 se conservan como referencia. Si dos criterios de V1 s
 | RNF-I1-10 · Recuperar datos, fotos e historial desde una copia en un entorno independiente. | [RC-I2-12](Anexo_B_Requisitos_de_calidad_V2_techmOS.md#rc-i2-12). Repetir P-068 y comprobar datos, fotos e historial tras restaurar en un entorno independiente. |
 
 <!-- FIN-RNF -->
+
+## Actualización de integración y verificación
+
+La revisión del candidato del 16 de diciembre de 2026 actualiza las condiciones de las misiones, sus evidencias, la privacidad y los criterios de recuperación. Véase [Correcciones V2](Correcciones_V2_techmOS.md), con su trazabilidad a los requisitos y observaciones.

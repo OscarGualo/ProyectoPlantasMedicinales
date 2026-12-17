@@ -16,6 +16,8 @@ public interface HitoHuertoRepositorio extends JpaRepository<HitoHuerto, Long> {
 
     List<HitoHuerto> findByMisionCampanaIdIn(Collection<Long> misiones);
 
+    List<HitoHuerto> findByHuertoIdOrderByIdAsc(Long huertoId);
+
     List<HitoHuerto> findByHuertoIdAndMisionCampanaIdIn(Long huertoId, Collection<Long> misiones);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -123,7 +123,19 @@ function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (
                 <li key={ref.posicion}>
                   {ref.finalidad}
                   {ref.resultado ? `: ${ref.resultado.toLowerCase().replace('_', ' ')}` : ''}
-                  {ref.conFoto && <> · <Camera size={14} aria-label="con foto" /></>}
+                  <p className="secundario">{ref.etapa.toLowerCase().replaceAll('_', ' ')} · {fechaHecho(ref.fechaHecho)} · versión {ref.versionHecho}</p>
+                  {(ref.planta || ref.zona) && <p className="secundario">{ref.planta}{ref.zona && ` · zona ${ref.zona}`}</p>}
+                  {ref.fotoUrl && (
+                    <figure>
+                      <a href={ref.fotoUrl} target="_blank" rel="noreferrer">
+                        <img src={ref.fotoUrl} loading="lazy" alt={`Evidencia de ${ref.finalidad}, ${ref.fechaHecho}`}
+                          width={320} height={240} style={{ maxWidth: '100%', height: 'auto' }} />
+                      </a>
+                      <figcaption><Camera size={14} aria-hidden="true" /> Abrir foto de respaldo</figcaption>
+                    </figure>
+                  )}
+                  {ref.clipUrl && <video src={ref.clipUrl} controls preload="none" width={320} height={180}
+                    style={{ maxWidth: '100%' }} aria-label={`Clip de ${ref.finalidad}`} />}
                 </li>
               ))}
             </ul>

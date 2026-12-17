@@ -20,9 +20,17 @@ public final class ActividadDtos {
                                     Long cosechaId, String claveEnvio) {
     }
 
-    /** {@code CorreccionActividad}: los campos vacíos conservan el valor de la versión vigente. */
+    /** Los campos ausentes conservan su valor. Indicar el ID del antecedente fija su versión vigente. */
     public record CorreccionActividad(String fechaHecho, String motivo, Integer versionBase, String descripcion,
-                                      String datos, String parteCosechada, String claveEnvio) {
+                                      String datos, String parteCosechada, String claveEnvio, Long preparacionId,
+                                      Long banoId, Long cosechaId) {
+        public CorreccionActividad {
+        }
+
+        public CorreccionActividad(String fechaHecho, String motivo, Integer versionBase, String descripcion,
+                                   String datos, String parteCosechada, String claveEnvio) {
+            this(fechaHecho, motivo, versionBase, descripcion, datos, parteCosechada, claveEnvio, null, null, null);
+        }
     }
 
     /**
@@ -34,7 +42,7 @@ public final class ActividadDtos {
     }
 
     public record VinculoVista(Long actividadId, String etapa, String etapaEtiqueta, String fechaHechoLocal,
-                               String tipo) {
+                               String tipo, int version, boolean vigente) {
     }
 
     /** Versión vigente de un hecho del ciclo, con su ámbito, datos de etapa, evidencia y condiciones. */
@@ -65,6 +73,9 @@ public final class ActividadDtos {
     }
 
     /** Foto de una evidencia (HU-082, HU-055) con su etapa y fecha. */
+    public record ComparacionVista(Long actividadId, Long versionId, String etapa, String fechaHechoLocal, String fotoUrl) {
+    }
+
     public record FotoEvidencia(Long actividadId, int version, Etapa etapa, String etapaEtiqueta,
                                 String fechaHechoLocal, String planta, String zona, Long fotoId, String fotoUrl,
                                 boolean publica) {
@@ -93,6 +104,10 @@ public final class ActividadDtos {
     }
 
     /** Revisión del checklist sobre la versión esperada del hecho (RV2-13.2). */
-    public record SolicitudChecklist(Integer versionEsperada, List<ResultadoSolicitado> resultados) {
+    public record SolicitudChecklist(Integer versionEsperada, List<ResultadoSolicitado> resultados,
+                                     Long evidenciaPreviaVersionId) {
+        public SolicitudChecklist(Integer versionEsperada, List<ResultadoSolicitado> resultados) {
+            this(versionEsperada, resultados, null);
+        }
     }
 }

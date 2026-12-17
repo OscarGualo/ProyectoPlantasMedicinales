@@ -88,7 +88,10 @@ function FilaPlanta({ planta: p, alEditar, alActualizar }: {
       {p.fotoUrl ? (
         <img className="miniatura" src={p.fotoUrl} alt={`Foto de ${p.nombreComun} en tu huerto`} width={56} height={56} />
       ) : (
-        <span className="miniatura miniatura-vacia" aria-hidden="true"><Camera size={24} weight="duotone" /></span>
+        <span className="miniatura miniatura-vacia">
+          <Camera size={22} weight="duotone" aria-hidden="true" />
+          <span>Sin foto</span>
+        </span>
       )}
       <div className="principal">
         <strong>{p.nombreComun}</strong>

@@ -7,6 +7,7 @@ import { ETAPAS, TECNICAS, type Actividad, type Cultivo, type Etapa, type HechoC
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useDatosHuertoGestionado } from './Gestion'
+import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
 
@@ -55,9 +56,13 @@ export function BitacoraHuerto() {
 
   return (
     <>
+      <EnEstaPagina apartados={[
+        { id: 'titulo-calendario-hechos', texto: 'Hechos del período' },
+        { id: 'titulo-registrar', texto: 'Registrar una actividad' },
+      ]} />
+      <CalendarioHechos huertoId={huertoId} periodo={periodo} alCambiarPeriodo={setPeriodo} recarga={recarga} />
       <Registro huertoId={huertoId} cultivos={cultivos} zonas={zonas} hechos={hechos}
         alRegistrar={() => setRecarga((n) => n + 1)} />
-      <CalendarioHechos huertoId={huertoId} periodo={periodo} alCambiarPeriodo={setPeriodo} recarga={recarga} />
     </>
   )
 }
@@ -156,6 +161,17 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
     </Campo>
   )
 
+  // Paso 3: lo que se registrará, en una frase, para revisar antes de confirmar (los datos no se pierden al corregir).
+  const etiquetaEtapa = ETAPAS.find((x) => x.valor === etapa)?.etiqueta ?? etapa
+  const destino = etapa === 'PREPARACION'
+    ? zonas.find((z) => String(z.id) === String(v.zonaId ?? ''))?.codigo
+    : (() => { const c = cultivos.find((x) => String(x.id) === String(v.cultivoId ?? '')); return c ? `${c.planta} · zona ${c.zona}` : undefined })()
+  const resumenAlta = [
+    `${etiquetaEtapa}${destino ? ` en ${destino}` : ''}`,
+    v.fecha ? `el ${v.fecha.split('-').reverse().join('/')}${v.hora ? ` a las ${v.hora}` : ''}` : 'sin fecha todavía',
+    foto ? 'con su fotografía' : 'falta la fotografía',
+  ].join(', ') + '.'
+
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={registrar} noValidate aria-labelledby="titulo-registrar">
       <h2 id="titulo-registrar" className="titulo-seccion">
@@ -163,6 +179,9 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
         Registrar una actividad
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
+      <div className="pasos-alta">
+      <fieldset className="paso-alta">
+        <legend><span className="paso-numero" aria-hidden="true">1</span> El hecho</legend>
       <div className="rejilla">
         <Campo etiqueta="Etapa" obligatorio error={envio.errorDe('etapa')}>
           {(p) => (
@@ -198,7 +217,12 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
         <Campo etiqueta="Hora" obligatorio ayuda="Hora local del huerto.">
           {(p) => <input {...p} type="time" className="control" value={v.hora} onChange={cambiar('hora')} />}
         </Campo>
+      </div>
+      </fieldset>
 
+      <fieldset className="paso-alta">
+        <legend><span className="paso-numero" aria-hidden="true">2</span> Datos de la etapa y evidencia</legend>
+      <div className="rejilla">
         {etapa === 'PREPARACION' && <>
           {texto('manejoMaleza', 'Manejo de la maleza', { obligatorio: true, ayuda: 'Por ejemplo, retirada y esparcida desmenuzada.' })}
           {opciones('remocion', 'Remoción del suelo', [['MANUAL', 'Manual'], ['YUNTA', 'Con yunta'], ['TRACTOR', 'Con tractor']], true)}
@@ -267,6 +291,11 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
             className="control control-archivo" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />}
         </Campo>
       </div>
+      </fieldset>
+
+      <fieldset className="paso-alta">
+        <legend><span className="paso-numero" aria-hidden="true">3</span> Revisa y confirma</legend>
+        <p className="resumen-alta">{resumenAlta}</p>
       <AvisoExito>
         {envio.exito && ultima && <>
           {envio.exito} <Link to={`/gestion/actividades/${ultima.id}`}>Ver la {ultima.etapaEtiqueta} y su checklist</Link>.
@@ -276,6 +305,8 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
         <BotonEnviar enviando={envio.enviando} textoEnviando="Registrando…" icono={<Notebook size={20} aria-hidden="true" />}>
           Registrar actividad
         </BotonEnviar>
+      </div>
+      </fieldset>
       </div>
     </form>
   )

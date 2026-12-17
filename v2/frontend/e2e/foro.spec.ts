@@ -29,7 +29,7 @@ async function proponer(page: Page, titulo: string, contenido: string) {
 
 async function bandeja(page: Page) {
   await page.goto('/gestion')
-  await page.getByRole('navigation', { name: 'Gestión del huerto' }).getByRole('link', { name: 'Foro' }).click()
+  await page.getByRole('navigation', { name: 'Gestión del huerto' }).getByRole('link', { name: 'Revisar aportes' }).click()
   return page.getByRole('region', { name: 'Aportes por revisar' })
 }
 

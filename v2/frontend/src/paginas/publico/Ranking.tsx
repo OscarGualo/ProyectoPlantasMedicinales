@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ListNumbers, Trophy, UsersThree } from '@phosphor-i
 import { api, mensajeDe } from '../../api/cliente'
 import { etiquetaCausa, useLeccionesPorVersion } from '../../api/juego'
 import type { AjustePublico, CampanaPublica, FilaRanking, RankingVista } from '../../api/tipos'
+import { practicaDe } from '../../datos/practicas'
 import { AvisoError, Esqueleto, Vacio } from '../../componentes/Estado'
 
 const dia = (iso: string) =>
@@ -109,7 +110,7 @@ export function Ranking() {
                   <strong>{m.nombre}</strong>
                   <p className="secundario">{m.proposito}</p>
                   {leccion && (
-                    <Link to={`/aprender#${leccion.codigo.toLowerCase()}`}>Lección: {leccion.titulo}</Link>
+                    <Link to={`/aprender/${practicaDe(leccion.codigo).slug}`}>Lección: {leccion.titulo}</Link>
                   )}
                 </div>
                 <span className="ranking-puntos">{puntos(m.puntosHuerto)}</span>

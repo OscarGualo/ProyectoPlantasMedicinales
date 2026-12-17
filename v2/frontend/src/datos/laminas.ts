@@ -38,9 +38,18 @@ const SINONIMOS: Record<string, string> = {
 
 export const CREDITO_LAMINAS = KOHLER
 
+/**
+ * Clave normalizada de una especie: género y especie en minúsculas. Sin nombre científico informado no hay clave:
+ * la especie no se deduce del nombre común, porque la lámina y la foto la nombran y la fuente no la informa (MSG-41).
+ */
+export function claveEspecie(nombreCientifico: string | null): string | null {
+  if (!nombreCientifico?.trim()) return null
+  const clave = nombreCientifico.trim().toLowerCase().split(/\s+/).slice(0, 2).join(' ')
+  return SINONIMOS[clave] ?? clave
+}
+
 /** Lámina de la especie por su nombre científico (género y especie), si existe en el catálogo. */
 export function laminaDe(nombreCientifico: string | null): Lamina | null {
-  if (!nombreCientifico) return null
-  const clave = nombreCientifico.trim().toLowerCase().split(/\s+/).slice(0, 2).join(' ')
-  return LAMINAS[SINONIMOS[clave] ?? clave] ?? null
+  const clave = claveEspecie(nombreCientifico)
+  return clave ? (LAMINAS[clave] ?? null) : null
 }

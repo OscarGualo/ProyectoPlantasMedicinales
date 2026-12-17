@@ -10,6 +10,8 @@ import { ABONOS, FUENTES_AGUA, PROVINCIAS, SUELOS, TECNICAS_RIEGO } from './cata
 import { guardarFicha, resultadoGuardado } from './ficha'
 import { RevisionFicha } from './RevisionFicha'
 import { Distribucion } from './Distribucion'
+import { ResumenHuerto } from './ResumenHuerto'
+import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 
 type Valores = Record<string, string>
 
@@ -26,6 +28,13 @@ export function GestionHuerto() {
 
   return (
     <>
+      <ResumenHuerto huerto={huerto} />
+      <EnEstaPagina apartados={[
+        { id: 'titulo-revision', texto: 'Revisión y publicación' },
+        { id: 'titulo-ubicacion', texto: 'Ubicación' },
+        { id: 'titulo-caracteristicas', texto: 'Características' },
+        { id: 'titulo-distribucion', texto: 'Distribución' },
+      ]} />
       <RevisionFicha huerto={huerto} alCambiar={actualizarHuerto} />
       <Ubicacion huerto={huerto} alGuardar={actualizarHuerto} />
       <Caracteristicas huerto={huerto} alGuardar={actualizarHuerto} />

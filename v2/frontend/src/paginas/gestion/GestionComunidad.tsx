@@ -5,6 +5,7 @@ import type { FichaComunidad, IntegranteVista, SolicitudVista } from '../../api/
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useDatosHuertoGestionado } from './Gestion'
+import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
 
@@ -43,6 +44,12 @@ export function GestionComunidad() {
 
   return (
     <>
+      <EnEstaPagina apartados={[
+        { id: 'titulo-datos-comunidad', texto: 'Datos de la comunidad' },
+        { id: 'titulo-solicitudes', texto: 'Solicitudes', cifra: datos.solicitudes.length },
+        { id: 'titulo-integrantes', texto: 'Integrantes', cifra: vigentes.length },
+        { id: 'titulo-nuevo-integrante', texto: 'Registrar integrante' },
+      ]} />
       <DatosComunidad comunidadId={comunidadId} />
       <section className="seccion" aria-labelledby="titulo-solicitudes">
         <h2 id="titulo-solicitudes" className="titulo-seccion">

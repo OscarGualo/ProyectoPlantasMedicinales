@@ -78,3 +78,107 @@ El gestor incorpora el video de 5 a 10 minutos, la URL del despliegue, la declar
 - [Ron Lach, riego](https://www.pexels.com/video/a-person-watering-a-plant-7944614/).
 - [Kampus Production, cosecha](https://www.pexels.com/video/harvesting-vegetables-7655575/).
 
+
+## 6. Evidencia y diagramas de actualización del diseño
+
+El commit 520bb50bfe4ded449443778c25c356885ae16d3d reúne la implementación sometida a revisión. Los diagramas de esta sección complementan los diagramas de clases y datos de la arquitectura detallada en los componentes afectados.
+
+### 6.1. Contratos de clases de ciclo, respaldo y revisión
+
+~~~mermaid
+classDiagram
+direction LR
+class ServicioActividades {
+  +hechoParaRespaldo(actividadId)
+  +comparacion(actividadId)
+  +corregir(actividadId, solicitud, foto)
+}
+class HechoRespaldo {
+  +versionId Long
+  +cultivoId Long
+  +fechaHecho Instant
+  +datos Map
+  +parteCosechada String
+  +relacionados List
+  +controles List
+}
+class HechoRelacionado {
+  +versionId Long
+  +etapa String
+  +fechaHecho Instant
+  +fotoId Long
+  +clipId Long
+  +antecedentes List
+}
+class ServicioChecklist {
+  +revisar(contexto, pedidos, actor, t)
+  +arrastrar(anterior, nuevo, afectados, actor, t)
+}
+class RevisionChecklist {
+  -actividadVersionId Long
+  -listaVersionId Long
+  -evidenciaPreviaVersionId Long
+}
+class ReglaMision {
+  +evaluar(campana, mision, criterios, hecho, zona)
+}
+class ServicioPuntaje {
+  +alActualizarHecho(evento)
+  +revalidarHuerto(huertoId)
+  +confirmarRespaldo(hitoId, respaldoId)
+}
+class BloqueoHuerto {
+  +ciclo(huertoId)
+}
+class ServicioFotos {
+  +visible(id)
+  +evidenciaHitoVisible(cuentaId, archivoId, clip)
+}
+class ConsultaHitos {
+  <<interface>>
+  +respaldos(respaldoVersionIds)
+}
+class ConsultaHitosJuego {
+  +respaldos(respaldoVersionIds)
+}
+ServicioActividades --> ServicioChecklist
+ServicioChecklist --> RevisionChecklist
+ServicioActividades ..> HechoRespaldo
+HechoRespaldo *-- "0..*" HechoRelacionado
+ServicioActividades --> BloqueoHuerto
+ServicioPuntaje --> BloqueoHuerto
+ServicioPuntaje --> ReglaMision
+ReglaMision ..> HechoRespaldo
+ConsultaHitos <|.. ConsultaHitosJuego
+~~~
+
+### 6.2. Persistencia de la evidencia determinante
+
+~~~mermaid
+erDiagram
+    ACTIVIDAD_VERSION ||--o{ REVISION_CHECKLIST : revisa
+    ACTIVIDAD_VERSION o|--o{ REVISION_CHECKLIST : evidencia_previa
+    LISTA_CHEQUEO_VERSION ||--o{ REVISION_CHECKLIST : aplica
+    RESPALDO_VERSION ||--o{ REFERENCIA_EVIDENCIA : conserva
+    ACTIVIDAD_VERSION ||--o{ REFERENCIA_EVIDENCIA : referencia
+    FOTO o|--o{ REFERENCIA_EVIDENCIA : incluye
+    CLIP o|--o{ REFERENCIA_EVIDENCIA : incluye
+    RESULTADO_ITEM o|--o{ REFERENCIA_EVIDENCIA : incluye
+    EXPEDIENTE_HITO ||--|{ RESPALDO_EVALUADO : remite
+    RESPALDO_VERSION ||--o{ RESPALDO_EVALUADO : evaluado
+    REVISION_CHECKLIST {
+      bigint actividad_version_id FK
+      bigint lista_version_id FK
+      bigint evidencia_previa_version_id FK
+    }
+~~~
+
+### 6.3. Resultados reproducidos sobre el candidato
+
+- Maven verify en la rama de IntelliJ: 230 pruebas ejecutadas, 230 aprobadas, cero fallos, errores u omisiones. Se verificaron las migraciones hasta V11 y los límites de módulos.
+- JaCoCo: 93,17 % de líneas (4812 de 5165), 92,60 % de instrucciones y 72,91 % de ramas.
+- Compilación de frontend con TypeScript y Vite: aprobada. La escena 3D mantiene la carga diferida y la advertencia de tamaño del archivo JavaScript de Three.js.
+- Prueba HTTP real de multipart: rechazo 400, MSG-04 con campo clip, ante un MP4 de más de 6 MiB.
+- La ejecución de Playwright y la imagen Docker se registran al finalizar en la descripción del PR 20 y en los informes de CI.
+
+Se conserva la traza de inspección y la revisión humana se registra por el equipo. Los resultados de las pruebas instrumentadas cubren los criterios ejercitados por cada escenario.

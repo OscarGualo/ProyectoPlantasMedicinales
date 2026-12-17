@@ -1,6 +1,8 @@
 # Matriz de trazabilidad de la V2
 
 **Huertos Medicinales Comunitarios · techmOS**  
+Escuela Politécnica Nacional · Ingeniería de Software · ISWD652 Calidad de Software · Período 2026B\
+Mauricio López · Dhalin Avila · Oscar Gualotuña · Christian Yanchatipan · Jean Espinosa · Gabriel Vinueza\
 **Matriz de trazabilidad · Versión 2 · 12 de diciembre de 2026**
 
 Fuentes: ERS 2.2 (RF, RV2, RNF y RT-V2), Anexo A (HU, HU-Q, CA y P-V2), Anexo B (RC-I2) y el documento detallado de diseño de la V2 (Partes I, II y IV).

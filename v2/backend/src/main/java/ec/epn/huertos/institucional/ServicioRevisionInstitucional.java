@@ -45,6 +45,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicioRevisionInstitucional {
 
+    private static final String CAMPO_MOTIVO = "motivo";
+
     static final String PENDIENTE = "PENDIENTE";
 
     private final ExpedienteHuertoRepositorio expedientes;
@@ -178,7 +180,7 @@ public class ServicioRevisionInstitucional {
         Map<Long, List<DecisionMsp>> porExpediente = decisionesDe(delHuerto);
         ExpedienteHuerto ultimo = delHuerto.stream()
                 .filter(x -> x.getRevisionHuertoId().equals(revisionVigenteId)).findFirst().orElse(null);
-        Long validacion = validacionVigente(revisionVigenteId).map(ValidacionVigente::decisionId).orElse(null);
+        Long validacion = validacionDe(revisionVigenteId).map(ValidacionVigente::decisionId).orElse(null);
         ExpedienteHuerto observado = delHuerto.isEmpty() ? null : delHuerto.getFirst();
         String motivo = null;
         if (observado != null && ResultadoDecision.OBSERVADA.name().equals(estado(porExpediente.get(observado.getId())))) {
@@ -194,6 +196,10 @@ public class ServicioRevisionInstitucional {
     /** Validación favorable y sin revocar de la revisión, si existe (habilita publicar: RV2-03.1). */
     @Transactional(readOnly = true)
     public Optional<ValidacionVigente> validacionVigente(Long revisionId) {
+        return validacionDe(revisionId);
+    }
+
+    private Optional<ValidacionVigente> validacionDe(Long revisionId) {
         List<ExpedienteHuerto> deRevision = expedientes.findByRevisionHuertoIdOrderByNumeroEnvioDesc(revisionId);
         Map<Long, List<DecisionMsp>> porExpediente = decisionesDe(deRevision);
         for (ExpedienteHuerto x : deRevision) {
@@ -254,7 +260,7 @@ public class ServicioRevisionInstitucional {
         ResultadoDecision resultado = resultadoDe(s == null ? null : s.resultado());
         String motivo = limpio(s.motivo());
         if (resultado == ResultadoDecision.OBSERVADA && motivo == null) {
-            throw ErrorNegocio.campoObligatorio("Motivo de la observación", "motivo");
+            throw ErrorNegocio.campoObligatorio("Motivo de la observación", CAMPO_MOTIVO);
         }
         if (s.revisionEsperada() == null) {
             throw ErrorNegocio.de(Mensaje.MSG_34);
@@ -280,10 +286,10 @@ public class ServicioRevisionInstitucional {
         Asignacion a = autorizacion.exigirTerritorialHuerto(Permiso.REVISION_MSP, huertoId);
         String motivo = limpio(s == null ? null : s.motivo());
         if (motivo == null) {
-            throw ErrorNegocio.campoObligatorio("Motivo de la revocación", "motivo");
+            throw ErrorNegocio.campoObligatorio("Motivo de la revocación", CAMPO_MOTIVO);
         }
         RevisionVigente v = revisiones.bloquearVigente(huertoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
-        ValidacionVigente val = validacionVigente(v.revisionId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_34));
+        ValidacionVigente val = validacionDe(v.revisionId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_34));
         if (!val.decisionId().equals(s.validacionEsperada())) {
             throw ErrorNegocio.de(Mensaje.MSG_34);
         }
@@ -375,7 +381,7 @@ public class ServicioRevisionInstitucional {
         }
         String motivo = limpio(s.motivo());
         if (s.tipo() != TipoDecisionHito.VERIFICADA && motivo == null) {
-            throw ErrorNegocio.campoObligatorio("Motivo", "motivo");
+            throw ErrorNegocio.campoObligatorio("Motivo", CAMPO_MOTIVO);
         }
         List<RespaldoEvaluado> evs = evaluados.findByExpedienteHitoId(e.getId());
         Set<Long> vigentes = hitos.versionesVigentes(e.getHitoId());
@@ -475,7 +481,7 @@ public class ServicioRevisionInstitucional {
                 .orElse(List.of());
 
         boolean decidible = PENDIENTE.equals(resumen.estado()) && resumen.revisionVigente();
-        Long validacion = validacionVigente(vigente.revisionId()).map(ValidacionVigente::decisionId).orElse(null);
+        Long validacion = validacionDe(vigente.revisionId()).map(ValidacionVigente::decisionId).orElse(null);
         return new ExpedienteVista(resumen, ficha,
                 fotos.findByExpedienteHuertoIdOrderByFotoId(e.getId()).stream()
                         .map(f -> new FotoVista(f.getFotoId(), f.getFinalidad(), "/api/fotos/" + f.getFotoId()))

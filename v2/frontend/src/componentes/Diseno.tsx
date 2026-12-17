@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { DotsThreeCircle, Leaf, SignOut } from '@phosphor-icons/react'
+import { DotsThreeCircleIcon, LeafIcon, SignOutIcon } from '@phosphor-icons/react'
 import { useSesion } from '../sesion/ContextoSesion'
 import { CLASE_NIVEL, coincide, destinosDe } from './destinos'
 import { CREDITO_LAMINAS } from '../datos/laminas'
@@ -17,6 +17,12 @@ interface Entorno {
  * Estructura común: barra plana en el verde de la bolsa (marca, destinos, sesión). Por debajo de 1024 px la
  * navegación baja a una barra inferior con ícono y texto; cerrar sesión queda separado de ella.
  */
+function varianteDe(pathname: string): 'trabajo' | 'institucional' | 'publica' {
+  if (coincide(pathname, '/gestion')) return 'trabajo'
+  if (coincide(pathname, '/msp')) return 'institucional'
+  return 'publica'
+}
+
 export function Diseno() {
   const { sesion, cerrar } = useSesion()
   const [errorSalida, setErrorSalida] = useState<string | null>(null)
@@ -47,7 +53,7 @@ export function Diseno() {
     setErrorSalida(null)
     try {
       await cerrar()
-      navegar('/')
+      await navegar('/')
     } catch {
       setErrorSalida('No se confirmó el cierre de sesión. Revisa tu conexión y vuelve a intentarlo.')
     } finally {
@@ -61,7 +67,7 @@ export function Diseno() {
   const enMasArriba = pathname === '/mas' || destinos.some((d) => d.nivel === 'mas' && coincide(pathname, d.a))
   const enMas = pathname === '/mas' || destinos.some((d) => d.nivel !== 'base' && coincide(pathname, d.a))
   // Tres estructuras con un solo sistema: pública editorial, trabajo del líder e institucional (REDISENO §7).
-  const variante = coincide(pathname, '/gestion') ? 'trabajo' : coincide(pathname, '/msp') ? 'institucional' : 'publica'
+  const variante = varianteDe(pathname)
 
   return (
     <div className="pagina" data-variante={variante}>
@@ -72,7 +78,7 @@ export function Diseno() {
       <header className="barra">
         <div className="barra-interior">
           <Link to="/" className="marca">
-            <Leaf size={24} weight="fill" aria-hidden="true" />
+            <LeafIcon size={24} weight="fill" aria-hidden="true" />
             <span className="marca-texto">
               Huertos Medicinales <span className="marca-linea">Comunitarios</span>
             </span>
@@ -91,7 +97,7 @@ export function Diseno() {
               </NavLink>
             ))}
             <Link to="/mas" className={enMasArriba ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
-              <DotsThreeCircle size={20} aria-hidden="true" />
+              <DotsThreeCircleIcon size={20} aria-hidden="true" />
               Más
             </Link>
           </nav>
@@ -104,7 +110,7 @@ export function Diseno() {
               disabled={saliendo}
               aria-label="Cerrar sesión"
             >
-              <SignOut size={20} aria-hidden="true" />
+              <SignOutIcon size={20} aria-hidden="true" />
               <span className="solo-escritorio">Cerrar sesión</span>
             </button>
           )}
@@ -122,7 +128,7 @@ export function Diseno() {
         <div className="pie-interior">
           <div className="pie-identidad">
             <p className="pie-nombre">
-              <Leaf size={22} weight="fill" aria-hidden="true" />
+              <LeafIcon size={22} weight="fill" aria-hidden="true" />
               Huertos Medicinales Comunitarios
             </p>
             <p>
@@ -166,7 +172,7 @@ export function Diseno() {
           </NavLink>
         ))}
         <Link to="/mas" className={enMas ? 'active' : undefined} aria-current={pathname === '/mas' ? 'page' : undefined}>
-          <DotsThreeCircle size={24} weight={enMas ? 'fill' : 'regular'} aria-hidden="true" />
+          <DotsThreeCircleIcon size={24} weight={enMas ? 'fill' : 'regular'} aria-hidden="true" />
           Más
         </Link>
       </nav>

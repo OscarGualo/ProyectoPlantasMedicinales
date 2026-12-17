@@ -33,7 +33,27 @@ class ValidadorClip {
         this.maxDuracionMs = Math.min(maxDuracionMs, 30_000);
     }
 
+    /** Clip aceptado. Igualdad por contenido; el texto de depuración no expone los bytes del archivo. */
     record ClipValidado(byte[] contenido, int duracionMs, String sha256) {
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof ClipValidado(byte[] otroContenido, int otraDuracion, String otroSha256)
+                    && duracionMs == otraDuracion
+                    && java.util.Objects.equals(sha256, otroSha256)
+                    && java.util.Arrays.equals(contenido, otroContenido);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * java.util.Objects.hash(duracionMs, sha256) + java.util.Arrays.hashCode(contenido);
+        }
+
+        @Override
+        public String toString() {
+            return "ClipValidado[bytes=" + (contenido == null ? 0 : contenido.length) + ", duracionMs="
+                    + duracionMs + ", sha256=" + sha256 + "]";
+        }
     }
 
     String descripcionLimites() {
@@ -81,45 +101,57 @@ class ValidadorClip {
         return false;
     }
 
+    /** Caja MP4 delimitada: su tipo, dónde empieza su contenido y dónde termina. */
+    private record Caja(String tipo, int cuerpo, int fin) {
+    }
+
+    /**
+     * Lee la caja que empieza en {@code p}. Admite tamaño extendido (64 bits) y tamaño 0 (hasta el final del nivel).
+     * Un tamaño menor que su cabecera o que excede el nivel deja de recorrerlo, sin desbordar los índices.
+     */
+    private static Optional<Caja> caja(ByteBuffer b, int p, int fin) {
+        long tam = Integer.toUnsignedLong(b.getInt(p));
+        int cabecera = 8;
+        if (tam == 1 && p + 16 <= fin) {
+            tam = b.getLong(p + 8);
+            cabecera = 16;
+        } else if (tam == 0) {
+            tam = (long) fin - p;
+        }
+        if (tam < cabecera || p + tam > fin) {
+            return Optional.empty();
+        }
+        return Optional.of(new Caja(tipo(b, p + 4), p + cabecera, (int) (p + tam)));
+    }
+
     /** Recorre las cajas de un nivel; {@code enVideo} indica que la pista actual es de video. */
     private void recorrer(ByteBuffer b, int inicio, int fin, Analisis a, boolean enVideo) {
         int p = inicio;
         while (p + 8 <= fin) {
-            long tam = Integer.toUnsignedLong(b.getInt(p));
-            int cabecera = 8;
-            if (tam == 1 && p + 16 <= fin) {
-                tam = b.getLong(p + 8);
-                cabecera = 16;
-            } else if (tam == 0) {
-                tam = fin - p;
-            }
-            if (tam < cabecera || p + tam > fin) {
+            Optional<Caja> leida = caja(b, p, fin);
+            if (leida.isEmpty()) {
                 return;
             }
-            String tipo = tipo(b, p + 4);
-            int cuerpo = p + cabecera;
-            int finCaja = (int) (p + tam);
-            switch (tipo) {
-                case "mvhd" -> a.duracionMs = duracionMvhd(b, cuerpo, finCaja).orElse(null);
-                case "trak" -> {
-                    boolean video = esPistaVideo(b, cuerpo, finCaja);
-                    recorrer(b, cuerpo, finCaja, a, video);
-                }
-                case "stsd" -> {
-                    if (enVideo && cuerpo + 16 <= finCaja) {
-                        String formato = tipo(b, cuerpo + 8 + 4);
-                        if (formato.equals("avc1") || formato.equals("avc3")) {
-                            a.h264 = true;
-                        }
-                    }
-                }
-                default -> {
-                    if (CONTENEDORES.contains(tipo)) {
-                        recorrer(b, cuerpo, finCaja, a, enVideo);
-                    }
+            Caja c = leida.get();
+            analizar(b, c, a, enVideo);
+            p = c.fin();
+        }
+    }
+
+    private void analizar(ByteBuffer b, Caja c, Analisis a, boolean enVideo) {
+        switch (c.tipo()) {
+            case "mvhd" -> a.duracionMs = duracionMvhd(b, c.cuerpo(), c.fin()).orElse(null);
+            case "trak" -> recorrer(b, c.cuerpo(), c.fin(), a, esPistaVideo(b, c.cuerpo(), c.fin()));
+            case String tipo when tipo.equals("stsd") && enVideo && c.cuerpo() + 16 <= c.fin() -> {
+                String formato = tipo(b, c.cuerpo() + 8 + 4);
+                if (formato.equals("avc1") || formato.equals("avc3")) {
+                    a.h264 = true;
                 }
             }
-            p = finCaja;
+            case String tipo when CONTENEDORES.contains(tipo) -> recorrer(b, c.cuerpo(), c.fin(), a, enVideo);
+            default -> {
+                // Cajas que no aportan a la validación (por ejemplo, mdat o free): se omiten.
+            }
         }
     }
 

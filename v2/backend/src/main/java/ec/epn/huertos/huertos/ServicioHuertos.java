@@ -93,12 +93,16 @@ public class ServicioHuertos {
     /** Nombre de la comunidad del huerto, para las vistas públicas (sin el contacto privado). */
     @Transactional(readOnly = true)
     public String nombreComunidad(Long comunidadId) {
-        return comunidades.datos(comunidadId).map(ConsultaComunidad.DatosComunidad::nombre).orElse(null);
+        return nombreDe(comunidadId);
     }
 
     @Transactional(readOnly = true)
     public String nombreComunidad(Huerto h) {
-        return nombreComunidad(h.getComunidadId());
+        return nombreDe(h.getComunidadId());
+    }
+
+    private String nombreDe(Long comunidadId) {
+        return comunidades.datos(comunidadId).map(ConsultaComunidad.DatosComunidad::nombre).orElse(null);
     }
 
     @Transactional(readOnly = true)

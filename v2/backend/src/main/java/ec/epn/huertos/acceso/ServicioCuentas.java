@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class ServicioCuentas {
 
+    private static final String CAMPO_USUARIO = "usuario";
+
     static final int LONGITUD_MINIMA_CONTRASENA = 8;
     private static final Pattern USUARIO_VALIDO = Pattern.compile("[a-z0-9][a-z0-9._-]{2,59}");
 
@@ -63,11 +65,11 @@ public class ServicioCuentas {
         String usuario = datos.usuario() == null ? "" : datos.usuario().trim().toLowerCase(java.util.Locale.ROOT);
         String nombre = datos.nombre() == null ? "" : datos.nombre().trim();
         if (usuario.isEmpty()) {
-            throw ErrorNegocio.campoObligatorio("Usuario", "usuario");
+            throw ErrorNegocio.campoObligatorio("Usuario", CAMPO_USUARIO);
         }
         if (!USUARIO_VALIDO.matcher(usuario).matches()) {
             throw ErrorNegocio.campoObligatorio("Usuario (de 3 a 60 letras minúsculas, números, punto, guion o "
-                    + "guion bajo)", "usuario");
+                    + "guion bajo)", CAMPO_USUARIO);
         }
         if (nombre.isEmpty()) {
             throw ErrorNegocio.campoObligatorio("Nombre", "nombre");
@@ -84,8 +86,8 @@ public class ServicioCuentas {
             }
             exigidos.add(vigente);
         }
-        if (usuarios.findByUsuario(usuario).isPresent()) {
-            throw ErrorNegocio.campoObligatorio("Usuario (ese nombre ya está en uso; elige otro)", "usuario");
+        if (usuarios.findByNombreUsuario(usuario).isPresent()) {
+            throw ErrorNegocio.campoObligatorio("Usuario (ese nombre ya está en uso; elige otro)", CAMPO_USUARIO);
         }
         Usuario cuenta = usuarios.save(new Usuario(usuario, codificador.encode(datos.contrasena()), nombre));
         Instant ahora = reloj.instant();
@@ -94,7 +96,7 @@ public class ServicioCuentas {
             aceptaciones.save(new Aceptacion(cuenta.getId(), d.getId(), ahora));
             constancias.add(new AceptacionVista(d.getTipo(), d.getVersion(), ahora));
         }
-        return new CuentaCreada(cuenta.getId(), cuenta.getUsuario(), cuenta.getNombre(), constancias);
+        return new CuentaCreada(cuenta.getId(), cuenta.getNombreUsuario(), cuenta.getNombre(), constancias);
     }
 
     /** Renovación: registra la aceptación de una versión vigente sin reemplazar las anteriores (RV2-02). */
@@ -113,6 +115,10 @@ public class ServicioCuentas {
     /** Versión vigente del documento que la cuenta todavía no aceptó, si la hay. */
     @Transactional(readOnly = true)
     public Optional<DocumentoVersion> aceptacionPendiente(Long usuarioId, TipoDocumento tipo) {
+        return pendienteDe(usuarioId, tipo);
+    }
+
+    private Optional<DocumentoVersion> pendienteDe(Long usuarioId, TipoDocumento tipo) {
         DocumentoVersion vigente = vigente(tipo);
         return aceptaciones.existsByUsuarioIdAndDocumentoVersionId(usuarioId, vigente.getId())
                 ? Optional.empty() : Optional.of(vigente);
@@ -121,7 +127,7 @@ public class ServicioCuentas {
     @Transactional(readOnly = true)
     public List<DocumentoVista> pendientes(Long usuarioId) {
         return Arrays.stream(TipoDocumento.values())
-                .flatMap(t -> aceptacionPendiente(usuarioId, t).stream())
+                .flatMap(t -> pendienteDe(usuarioId, t).stream())
                 .map(DocumentoVista::de)
                 .toList();
     }
@@ -133,7 +139,7 @@ public class ServicioCuentas {
     @Transactional(readOnly = true)
     public void exigirAceptacionVigente(Long usuarioId, Collection<TipoDocumento> tipos) {
         for (TipoDocumento tipo : TipoDocumento.values()) {
-            if (tipos.contains(tipo) && aceptacionPendiente(usuarioId, tipo).isPresent()) {
+            if (tipos.contains(tipo) && pendienteDe(usuarioId, tipo).isPresent()) {
                 throw ErrorNegocio.de(Mensaje.MSG_45, tipo.nombre());
             }
         }

@@ -41,6 +41,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ServicioComunidades {
 
+    private static final String CAMPO_NOMBRE = "nombre";
+
     /** Documentos que exige actuar como participante de una comunidad (HU-021 CA-04). */
     static final Set<TipoDocumento> DOCUMENTOS_PARTICIPANTE = Set.of(TipoDocumento.TERMINOS,
             TipoDocumento.DATOS_PERSONALES);
@@ -60,7 +62,7 @@ public class ServicioComunidades {
      */
     @Transactional
     public ComunidadRegistrada registrar(AltaComunidad datos) {
-        String nombre = obligatorio(datos.nombre(), "Nombre de la comunidad", "nombre");
+        String nombre = obligatorio(datos.nombre(), "Nombre de la comunidad", CAMPO_NOMBRE);
         String nombreHuerto = obligatorio(datos.nombreHuerto(), "Nombre del huerto", "nombreHuerto");
         String provincia = obligatorio(datos.provincia(), "Provincia", "provincia");
         String parroquia = limpio(datos.parroquia());
@@ -92,9 +94,9 @@ public class ServicioComunidades {
     @Transactional
     public FichaComunidad actualizar(Long comunidadId, DatosComunidad datos) {
         autorizacion.exigirLiderazgoComunidad(comunidadId);
-        String nombre = obligatorio(datos == null ? null : datos.nombre(), "Nombre de la comunidad", "nombre");
+        String nombre = obligatorio(datos == null ? null : datos.nombre(), "Nombre de la comunidad", CAMPO_NOMBRE);
         if (nombre.length() > 150) {
-            throw ErrorNegocio.campoObligatorio("Nombre de la comunidad (hasta 150 caracteres)", "nombre");
+            throw ErrorNegocio.campoObligatorio("Nombre de la comunidad (hasta 150 caracteres)", CAMPO_NOMBRE);
         }
         String descripcion = limpio(datos.descripcion());
         String contacto = limpio(datos.contactoResponsable());
@@ -115,7 +117,7 @@ public class ServicioComunidades {
     @Transactional
     public ComunidadRegistrada registrarHuerto(Long comunidadId, NuevoHuerto datos) {
         Comunidad c = comunidades.findById(comunidadId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
-        String nombreHuerto = obligatorio(datos.nombre(), "Nombre del huerto", "nombre");
+        String nombreHuerto = obligatorio(datos.nombre(), "Nombre del huerto", CAMPO_NOMBRE);
         String provincia = obligatorio(datos.provincia(), "Provincia", "provincia");
         String parroquia = limpio(datos.parroquia());
         autorizacion.exigirTerritorial(Permiso.ALTA_COMUNIDAD, provincia, parroquia);
@@ -280,7 +282,7 @@ public class ServicioComunidades {
     }
 
     private Validos validar(DatosIntegrante d) {
-        String nombre = obligatorio(d.nombre(), "Nombre", "nombre");
+        String nombre = obligatorio(d.nombre(), "Nombre", CAMPO_NOMBRE);
         String relacion = obligatorio(d.relacion(), "Relación con la comunidad", "relacion");
         if (d.fechaNacimiento() != null && d.fechaNacimiento().isAfter(LocalDate.now(reloj))) {
             throw ErrorNegocio.campoObligatorio("Fecha de nacimiento (no puede ser futura)", "fechaNacimiento");

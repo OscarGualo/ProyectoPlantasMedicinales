@@ -9,10 +9,8 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
-import java.util.UUID;
 
 /** Resultado único de un huerto para una misión de campaña (RV2-16.2). */
 @Entity

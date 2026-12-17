@@ -37,7 +37,7 @@ public class ServicioRetos {
         var sustento = ElegibilidadInsignia.sustento(actividades.siembrasVigentesDeComunidad(h.getComunidadId()));
         Insignia insignia = sustento.map(s -> new Insignia(RETO, sustentoDe(s))).orElse(null);
         return new RetoVista(h.getId(), h.getNombre(), huertos.nombreComunidad(h), RETO, EXPLICACION,
-                ActividadesPorFase.FUENTE, ALCANCE, insignia,
+                ActividadesPorFase.FUENTE_TABLA, ALCANCE, insignia,
                 insignia == null ? Mensaje.MSG_18.codigo() : null,
                 insignia == null ? Mensaje.MSG_18.texto() : null);
     }

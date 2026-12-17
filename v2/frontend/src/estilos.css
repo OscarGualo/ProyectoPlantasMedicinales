@@ -276,6 +276,7 @@ img {
   gap: var(--e-4);
 }
 
+/* Marca: nombre completo en cabecera (RF-116), en dos líneas para no robar ancho a la navegación. */
 .marca {
   display: inline-flex;
   align-items: center;
@@ -284,15 +285,11 @@ img {
   color: var(--sobre-bolsa);
   text-decoration: none;
   font-family: var(--f-titulo);
-  font-weight: 700;
-  font-size: var(--t-entrada);
-  line-height: 1;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.marca svg {
-  color: var(--sobre-bolsa-suave);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.05;
+  letter-spacing: 0;
+  white-space: normal;
 }
 
 .nav-escritorio {
@@ -306,26 +303,19 @@ img {
   display: inline-flex;
   align-items: center;
   gap: var(--e-2);
-  padding: 0 var(--e-4);
   color: var(--sobre-bolsa-suave);
   text-decoration: none;
   font-weight: 600;
   position: relative;
-  transition: color var(--m-rapido) ease;
+  /* Con el ranking, la barra de escritorio llega a seis destinos: etiquetas en una línea y un relleno más corto. */
+  white-space: nowrap;
+  padding: 0 var(--e-3);
+  border-radius: var(--radio-control);
+  transition: color var(--m-rapido) ease, background-color var(--m-rapido) ease;
 }
 
 .nav-escritorio a.active {
   color: var(--sobre-bolsa);
-}
-
-.nav-escritorio a.active::after {
-  content: '';
-  position: absolute;
-  left: var(--e-4);
-  right: var(--e-4);
-  bottom: 0;
-  height: 4px;
-  background: var(--sobre-bolsa);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -337,6 +327,7 @@ img {
 .boton-salir {
   width: 44px;
   padding: 0;
+  white-space: nowrap;
 }
 
 .solo-escritorio {
@@ -402,18 +393,21 @@ img {
   outline: none;
 }
 
+/* Pie: franja contenida con identidad, aviso, enlaces y créditos (REDISENO §2). */
 .pie {
   background: var(--bolsa);
   color: var(--sobre-bolsa);
   padding: var(--e-7) var(--margen) calc(var(--alto-barra-inferior) + var(--e-6));
   font-size: var(--t-cuerpo);
+  padding-top: var(--e-6);
 }
 
 .pie-interior {
   max-width: calc(var(--ancho-max) - 2 * var(--margen));
   margin: 0 auto;
   display: grid;
-  gap: var(--e-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
 }
 
 .pie-nombre {
@@ -424,6 +418,10 @@ img {
   color: var(--sobre-bolsa);
   letter-spacing: -0.02em;
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin-bottom: var(--e-2);
 }
 
 .pie a {
@@ -456,23 +454,34 @@ img {
 }
 
 /* ---------- Campo de la bolsa (primer tercio de las pantallas públicas) ---------- */
+
+/* Encabezado de página «Raíces vivas»: la antigua bolsa verde pasa a una banda clara con título en bosque. El verde
+   profundo queda para la barra, la franja de la luna y el pie (REDISENO §2: no repetir el campo verde en cada vista).
+   Se redefinen los tokens «sobre bolsa» dentro de la banda para que sus hijos hereden colores legibles. */
 .bolsa {
   margin: calc(-1 * var(--e-6)) calc(50% - 50cqw) 0;
   padding: var(--e-7) max(var(--margen), calc(50cqw - var(--ancho-max) / 2 + var(--margen))) var(--e-7);
-  background: var(--bolsa);
   color: var(--sobre-bolsa);
+  --bolsa: var(--banda);
+  --bolsa-profunda: var(--banda-fuerte);
+  --sobre-bolsa: var(--bosque);
+  --sobre-bolsa-suave: var(--tinta-suave);
+  background: var(--banda);
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: var(--e-6);
 }
 
 .bolsa h1 {
   font-size: var(--t-cifra);
   max-width: 20ch;
+  color: var(--tinta-titulo);
 }
 
 .bolsa .bajada {
   margin-top: var(--e-5);
   max-width: 46ch;
   font-size: var(--t-entrada);
-  color: var(--sobre-bolsa);
+  color: var(--tinta-suave);
 }
 
 .bolsa a {
@@ -764,7 +773,7 @@ img {
   color: var(--sello-neutro);
 }
 
-/* Firma: el sello cae una vez cuando su etiqueta entra (escala y opacidad; sin desplazamiento con movimiento reducido) */
+/* Firma del sello: cae una vez cuando su etiqueta entra. Anima escala y opacidad, y no se desplaza con movimiento reducido. */
 .revelar .sello,
 .revelar .sello-redondo {
   animation: sellar 220ms var(--curva-salida) both;
@@ -1044,30 +1053,6 @@ img {
   }
 }
 
-/* En la bolsa, los botones se invierten: papel sobre verde */
-.bolsa .boton {
-  background: var(--sobre-bolsa);
-  border-color: var(--sobre-bolsa);
-  color: var(--bolsa);
-}
-
-.bolsa .boton-secundario {
-  background: transparent;
-  color: var(--sobre-bolsa);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bolsa .boton:hover:not(:disabled) {
-    background: #ffffff;
-    border-color: #ffffff;
-  }
-
-  .bolsa .boton-secundario:hover:not(:disabled) {
-    background: var(--bolsa-profunda);
-    color: var(--sobre-bolsa);
-  }
-}
-
 .boton-tenue {
   background: transparent;
   border-color: var(--sobre-bolsa-suave);
@@ -1227,15 +1212,6 @@ img {
   flex-shrink: 0;
 }
 
-.cabecera-seccion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-3);
-  margin-bottom: var(--e-3);
-}
-
 .cabecera-seccion h2 {
   margin: 0;
 }
@@ -1247,29 +1223,9 @@ img {
   }
 }
 
-.cabeza-gestion {
-  margin: calc(-1 * var(--e-6)) calc(50% - 50cqw) var(--e-5);
-  padding: var(--e-6) max(var(--margen), calc(50cqw - var(--ancho-max) / 2 + var(--margen))) 0;
-  background: var(--bolsa);
-  color: var(--sobre-bolsa);
-}
-
-.cabeza-gestion .fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--e-4);
-  padding-bottom: var(--e-5);
-}
-
-.cabeza-gestion h1 {
-  font-size: var(--t-2);
-}
-
 .cabeza-gestion p {
   margin: var(--e-2) 0 0;
-  color: var(--sobre-bolsa-suave);
+  color: var(--tinta-suave);
 }
 
 /* ---------- Formularios (los campos sí llevan línea: convención del control) ---------- */
@@ -1464,13 +1420,6 @@ textarea.control {
   }
 }
 
-@media (min-width: 640px) {
-  .pestanas a {
-    flex: 0 0 auto;
-    padding: var(--e-2) var(--e-5);
-  }
-}
-
 /* ---------- Listas de gestión ---------- */
 .lista-gestion {
   list-style: none;
@@ -1498,17 +1447,12 @@ textarea.control {
 }
 
 .miniatura {
-  width: 56px;
-  height: 56px;
   object-fit: cover;
   background: var(--banda-fuerte);
   flex-shrink: 0;
-}
-
-.miniatura-vacia {
-  display: grid;
-  place-items: center;
-  color: var(--accion);
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radio-control);
 }
 
 .estado-selector .control {
@@ -1605,16 +1549,6 @@ textarea.control {
  * Bloque 9–10/11: recorrido 3D, bitácora de siembras y calendario lunar.
  * Heredan el mundo «La etiqueta de la planta seca» (DESIGN.md).
  * ====================================================================== */
-
-/* Campo de la bolsa más bajo para pantallas de trabajo y consulta */
-.bolsa-compacta {
-  padding-top: var(--e-6);
-  padding-bottom: var(--e-6);
-}
-
-.bolsa-compacta h1 {
-  font-size: var(--t-2);
-}
 
 .bolsa-compacta .bajada {
   margin-top: var(--e-3);
@@ -2096,13 +2030,6 @@ textarea.control {
   }
 }
 
-.reto-estado,
-.reto-practica {
-  display: grid;
-  gap: var(--e-4);
-  padding: var(--e-5) var(--e-6);
-}
-
 .reto-estado h2,
 .reto-practica h2 {
   margin: 0;
@@ -2110,6 +2037,9 @@ textarea.control {
 
 .reto-estado,
 .reto-practica {
+  display: grid;
+  gap: var(--e-4);
+  padding: var(--e-5) var(--e-6);
   align-content: start;
 }
 
@@ -2308,13 +2238,8 @@ textarea.control {
 
 /* ---------------------------------------------------------------- F2 · ficha versionada, expediente y publicación */
 
-.con-icono {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--e-2);
-}
-
 .cabecera-seccion {
+  margin-bottom: var(--e-3);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2519,11 +2444,13 @@ textarea.control {
   background: var(--banda);
 }
 
-.partes-croquis {
-  border: none;
+/* Grupos de acciones y filtros como fieldset nativo: sin el marco ni el relleno por defecto del navegador.
+   :where() deja la especificidad en la del elemento para que manden las reglas de cada clase. */
+fieldset:where(.acciones-fila, .filtros, .conmutador-vista, .zonas-botones) {
+  border: 0;
   margin: 0;
   padding: 0;
-  min-width: 0; /* un fieldset no se encoge por debajo de su contenido sin esto */
+  min-width: 0;
 }
 
 .partes-croquis legend {
@@ -2542,11 +2469,11 @@ textarea.control {
 .parte {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
   gap: var(--e-3);
   padding: var(--e-3);
   background: var(--banda);
   border-radius: var(--radio-control);
+  align-items: center;
 }
 
 .parte-cultivo {
@@ -2566,6 +2493,10 @@ textarea.control {
 
 /* La fila completa depende del ancho de la lista de partes, no de la ventana: el plano puede ocupar su lado. */
 .partes-croquis {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0; /* un fieldset no se encoge por debajo de su contenido sin esto */
   container-type: inline-size;
 }
 
@@ -3254,6 +3185,7 @@ textarea.control {
   border-radius: var(--radio-tarjeta);
   box-shadow: var(--sombra-1);
   overflow: hidden;
+  scroll-margin-top: 96px;
 }
 
 .tarjeta-mision > .boton,
@@ -3496,20 +3428,10 @@ textarea.control {
   }
 }
 
-/* Con el ranking, la barra de escritorio llega a seis destinos: etiquetas en una línea y un relleno más corto. */
-.nav-escritorio a {
-  white-space: nowrap;
-  padding: 0 var(--e-3);
-}
-
-.nav-escritorio a.active::after {
-  left: var(--e-3);
-  right: var(--e-3);
-}
-
 /* Ocho pestañas de gestión caben en el ancho máximo sin cortar la última. */
 @media (min-width: 640px) {
   .pestanas a {
+    flex: 0 0 auto;
     padding: var(--e-2) var(--e-4);
   }
 }
@@ -3517,10 +3439,6 @@ textarea.control {
 .marcador-huerto h2,
 .nivel-personal h2 {
   margin-top: 0;
-}
-
-.boton-salir {
-  white-space: nowrap;
 }
 
 /* ---------- Foro (HU-070 a HU-075, HU-038, HU-039) ---------- */
@@ -3703,14 +3621,6 @@ textarea.control {
 }
 
 /* ---------- Identificación del entorno (RT-V2-01, AD-V2-12) ---------- */
-/* Aviso de demostración: una banda de papel sobre la bolsa, para que no se confunda con el texto del pie. */
-.pie-demostracion {
-  margin: 0;
-  max-width: 70ch;
-  padding: var(--e-3) var(--e-4);
-  background: var(--papel);
-  color: var(--tinta);
-}
 
 .pie-version {
   margin: 0;
@@ -3795,16 +3705,6 @@ textarea.control {
 
 /* ================================================================= Raíces vivas · estructuras (REDISENO §3, §4, §7) */
 
-/* Marca: nombre completo en cabecera (RF-116), en dos líneas para no robar ancho a la navegación. */
-.marca {
-  font-family: var(--f-titulo);
-  font-weight: 600;
-  font-size: 1rem;
-  line-height: 1.05;
-  letter-spacing: 0;
-  white-space: normal;
-}
-
 .marca svg {
   color: var(--oro);
   flex-shrink: 0;
@@ -3825,12 +3725,10 @@ textarea.control {
   color: var(--sobre-bolsa-suave);
 }
 
-.nav-escritorio a {
-  border-radius: var(--radio-control);
-  transition: color var(--m-rapido) ease, background-color var(--m-rapido) ease;
-}
-
 .nav-escritorio a.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
   left: var(--e-3);
   right: var(--e-3);
   height: 3px;
@@ -3872,15 +3770,16 @@ textarea.control {
 }
 
 .cabeza-gestion .fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-4);
   padding-bottom: 0;
 }
 
 .cabeza-gestion h1 {
   font-size: var(--t-2);
-}
-
-.cabeza-gestion p {
-  color: var(--tinta-suave);
 }
 
 .cabeza-gestion .cabeza-contexto {
@@ -4055,23 +3954,6 @@ textarea.control {
   }
 }
 
-/* Pie: franja contenida con identidad, aviso, enlaces y créditos (REDISENO §2). */
-.pie {
-  padding-top: var(--e-6);
-}
-
-.pie-interior {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--e-5);
-}
-
-.pie-nombre {
-  display: flex;
-  align-items: center;
-  gap: var(--e-2);
-  margin-bottom: var(--e-2);
-}
-
 .pie-nombre svg {
   color: var(--oro);
 }
@@ -4081,7 +3963,10 @@ textarea.control {
   font-size: var(--t-nota);
 }
 
+/* Aviso de demostración: una banda de papel sobre la bolsa, para que no se confunda con el texto del pie. */
 .pie-demostracion {
+  margin: 0;
+  max-width: 70ch;
   padding: var(--e-3) var(--e-4);
   border-radius: var(--radio-control);
   background: var(--bolsa-profunda);
@@ -4859,27 +4744,6 @@ textarea.control {
   margin-top: var(--e-6);
 }
 
-/* Encabezado de página «Raíces vivas»: la antigua bolsa verde pasa a una banda clara con título en bosque. El verde
-   profundo queda para la barra, la franja de la luna y el pie (REDISENO §2: no repetir el campo verde en cada vista).
-   Se redefinen los tokens «sobre bolsa» dentro de la banda para que sus hijos hereden colores legibles. */
-.bolsa {
-  --bolsa: var(--banda);
-  --bolsa-profunda: var(--banda-fuerte);
-  --sobre-bolsa: var(--bosque);
-  --sobre-bolsa-suave: var(--tinta-suave);
-  background: var(--banda);
-  border-bottom: 1px solid var(--borde);
-  margin-bottom: var(--e-6);
-}
-
-.bolsa h1 {
-  color: var(--tinta-titulo);
-}
-
-.bolsa .bajada {
-  color: var(--tinta-suave);
-}
-
 .bolsa a:not(.boton) {
   color: var(--enlace);
 }
@@ -4908,6 +4772,7 @@ textarea.control {
   }
 }
 
+/* Campo de la bolsa más bajo para pantallas de trabajo y consulta */
 .bolsa-compacta {
   padding-top: var(--e-6);
   padding-bottom: var(--e-6);
@@ -5168,10 +5033,6 @@ textarea.control {
   cursor: pointer;
 }
 
-.parte.activa {
-  box-shadow: 0 0 0 2px var(--accion);
-}
-
 /* Bitácora: alta en tres pasos visibles */
 .pasos-alta {
   display: grid;
@@ -5289,14 +5150,6 @@ textarea.control {
   margin: var(--e-4) 0 0;
 }
 
-.progreso-misiones-barra {
-  height: 10px;
-  margin-top: var(--e-2);
-  border-radius: 999px;
-  background: var(--banda-fuerte);
-  overflow: hidden;
-}
-
 .progreso-misiones-barra span {
   display: block;
   height: 100%;
@@ -5305,30 +5158,8 @@ textarea.control {
   transition: width var(--m-entrada) var(--curva-salida);
 }
 
-.lista-tareas {
-  list-style: none;
-  margin: 0 0 var(--e-6);
-  padding: 0;
-  background: var(--papel);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-tarjeta);
-  overflow: hidden;
-}
-
 .lista-tareas li + li {
   border-top: 1px solid var(--borde);
-}
-
-.lista-tareas a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-3);
-  min-height: 56px;
-  padding: var(--e-3) var(--e-5);
-  color: var(--tinta);
-  text-decoration: none;
-  font-weight: 600;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -5345,17 +5176,9 @@ textarea.control {
   flex-shrink: 0;
 }
 
-.tarjeta-mision {
-  scroll-margin-top: 96px;
-}
-
-.miniatura {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radio-control);
-}
-
 .miniatura-vacia {
+  display: grid;
+  place-items: center;
   align-content: center;
   gap: 2px;
   color: var(--tinta-suave);
@@ -5404,15 +5227,6 @@ textarea.control {
   overflow-wrap: anywhere;
 }
 
-.parte {
-  align-items: center;
-}
-
-.parte.activa {
-  align-items: flex-end;
-  background: var(--papel);
-}
-
 @media (max-width: 559px) {
   .parte-resumen {
     grid-template-columns: auto minmax(0, 1fr);
@@ -5430,16 +5244,31 @@ textarea.control {
 }
 
 .progreso-misiones-barra {
+  height: 10px;
+  margin-top: var(--e-2);
+  border-radius: 999px;
+  background: var(--banda-fuerte);
+  overflow: hidden;
   display: block;
   max-width: 480px;
 }
 
 .lista-tareas {
+  list-style: none;
+  margin: 0 0 var(--e-6);
+  padding: 0;
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
   margin-bottom: 0;
 }
 
 /* Parte abierta: los campos ocupan la fila entera y las acciones bajan a la derecha. */
 .parte.activa {
+  box-shadow: 0 0 0 2px var(--accion);
+  align-items: flex-end;
+  background: var(--papel);
   justify-content: flex-end;
 }
 
@@ -5459,6 +5288,15 @@ textarea.control {
 
 /* Lista de tareas: el sello baja bajo el nombre cuando no caben juntos (360 px). */
 .lista-tareas a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  min-height: 56px;
+  padding: var(--e-3) var(--e-5);
+  color: var(--tinta);
+  text-decoration: none;
+  font-weight: 600;
   flex-wrap: wrap;
   row-gap: var(--e-1);
 }

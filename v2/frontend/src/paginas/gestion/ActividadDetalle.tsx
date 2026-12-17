@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ClipboardText, ClockCounterClockwise, FilmStrip, Globe, PencilSimple, Tag, UploadSimple } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ClipboardTextIcon, ClockCounterClockwiseIcon, FilmStripIcon, GlobeIcon, PencilSimpleIcon, TagIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { api, ErrorApi, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
-import type { Actividad, Checklist, CondicionHecho, HechoCalendario, HistorialActividad, ResultadoControl } from '../../api/tipos'
+import type { Actividad, Checklist, CondicionHecho, Etapa, HechoCalendario, HistorialActividad, ResultadoControl } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando } from '../../componentes/Estado'
-import { Campo } from '../../componentes/Campo'
+import { Campo, type PropsControl } from '../../componentes/Campo'
 import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
 
@@ -28,7 +28,23 @@ const CONTROLES: { valor: ResultadoControl; etiqueta: string }[] = [
 ]
 
 const fechaHora = (iso: string) => new Date(iso).toLocaleString('es-EC', { dateStyle: 'medium', timeStyle: 'short' })
-const valorDato = (v: string | number | boolean) => (v === true ? 'Sí' : v === false ? 'No' : String(v))
+function valorDato(v: string | number | boolean): string {
+  if (typeof v === 'boolean') return v ? 'Sí' : 'No'
+  return String(v)
+}
+
+/** Antecedente que se puede cambiar al corregir el hecho, según su etapa (RV2-03.3). */
+function vinculoCorregible(etapa: Etapa): { tipo: Etapa; campo: string } | null {
+  if (etapa === 'SIEMBRA') return { tipo: 'PREPARACION', campo: 'preparacionId' }
+  if (etapa === 'COSECHA') return { tipo: 'BANO_PREVIO', campo: 'banoId' }
+  if (['LIMPIEZA', 'SECADO', 'EMPAQUETADO'].includes(etapa)) return { tipo: 'COSECHA', campo: 'cosechaId' }
+  return null
+}
+
+function tipoEntrada(k: string): 'date' | 'time' | 'text' {
+  if (k === 'inicio' || k === 'fin') return 'date'
+  return k === 'horaRitual' ? 'time' : 'text'
+}
 type Comparacion = { actividadId: number; versionId: number; etapa: string; fechaHechoLocal: string; fotoUrl: string }
 
 /** Detalle de un hecho del ciclo (HU-015, HU-016, HU-017, HU-031, HU-056). */
@@ -64,7 +80,7 @@ export function ActividadDetalle() {
             </p>
           </div>
           <Link className="boton boton-secundario boton-pequeno" to="/gestion/bitacora">
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeftIcon size={18} aria-hidden="true" />
             Volver a la bitácora
           </Link>
         </div>
@@ -84,7 +100,7 @@ export function ActividadDetalle() {
             {a.loteId && (
               <p>
                 <Link className="boton boton-secundario boton-pequeno" to={`/gestion/lotes/${a.loteId}/etiqueta`}>
-                  <Tag size={18} aria-hidden="true" /> Ver el lote y su etiqueta
+                  <TagIcon size={18} aria-hidden="true" /> Ver el lote y su etiqueta
                 </Link>
               </p>
             )}
@@ -115,7 +131,7 @@ export function ActividadDetalle() {
   )
 }
 
-function CondicionFila({ condicion: c }: { condicion: CondicionHecho }) {
+function CondicionFila({ condicion: c }: Readonly<{ condicion: CondicionHecho }>) {
   return (
     <li>
       <div className="condicion-cabeza">
@@ -132,7 +148,7 @@ function CondicionFila({ condicion: c }: { condicion: CondicionHecho }) {
 }
 
 /** HU-056: la foto vigente se puede mostrar en la galería del huerto publicado; las versiones anteriores, no. */
-function Evidencia({ actividad: a, alCambiar }: { actividad: Actividad; alCambiar: (a: Actividad) => void }) {
+function Evidencia({ actividad: a, alCambiar }: Readonly<{ actividad: Actividad; alCambiar: (a: Actividad) => void }>) {
   const envio = useEnvio()
 
   async function cambiar(publicar: boolean) {
@@ -147,7 +163,7 @@ function Evidencia({ actividad: a, alCambiar }: { actividad: Actividad; alCambia
       <figcaption>
         <button type="button" className="boton boton-secundario boton-pequeno" aria-pressed={a.fotoPublica}
           disabled={envio.enviando} aria-busy={envio.enviando} onClick={() => cambiar(!a.fotoPublica)}>
-          <Globe size={18} aria-hidden="true" />
+          <GlobeIcon size={18} aria-hidden="true" />
           {a.fotoPublica ? 'Quitar de la galería pública' : 'Mostrar en la galería pública'}
         </button>
         <span className="secundario">
@@ -165,11 +181,11 @@ function Evidencia({ actividad: a, alCambiar }: { actividad: Actividad; alCambia
  * Clip opcional del hecho (HU-057): el video se descarga solo al reproducirlo y comparte la visibilidad de la foto.
  * Una versión admite un clip; para cambiarlo se corrige el hecho y se adjunta a la versión nueva.
  */
-function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCambiar: (a: Actividad) => void }) {
+function ClipActividad({ actividad: a, alCambiar }: Readonly<{ actividad: Actividad; alCambiar: (a: Actividad) => void }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
 
-  async function adjuntar(e: FormEvent<HTMLFormElement>) {
+  async function adjuntar(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const datos = new FormData(e.currentTarget)
     const r = await envio.enviar(async () => {
@@ -186,7 +202,7 @@ function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCa
   if (a.clipUrl) {
     return (
       <div className="clip-actividad">
-        <h3><FilmStrip size={18} aria-hidden="true" /> Clip de la práctica</h3>
+        <h3><FilmStripIcon size={18} aria-hidden="true" /> Clip de la práctica</h3>
         <video controls preload="none" src={a.clipUrl} width={320} height={180} aria-label={`Clip de ${a.etapaEtiqueta}`}>
           Tu navegador no reproduce el clip.
         </video>
@@ -196,14 +212,14 @@ function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCa
   }
   return (
     <form ref={formulario} className="clip-actividad" onSubmit={adjuntar} noValidate>
-      <h3><FilmStrip size={18} aria-hidden="true" /> Clip de la práctica <span className="secundario">(opcional)</span></h3>
+      <h3><FilmStripIcon size={18} aria-hidden="true" /> Clip de la práctica <span className="secundario">(opcional)</span></h3>
       <AvisoError>{envio.errorGeneral}</AvisoError>
       <Campo etiqueta="Video" obligatorio error={envio.errorDe('clip')}
         ayuda="MP4 con video H.264, de hasta 30 segundos y 5 MiB. Se adjunta a la versión vigente.">
         {(p) => <input {...p} data-campo="clip" type="file" name="clip" accept="video/mp4"
           className="control control-archivo" />}
       </Campo>
-      <BotonEnviar enviando={envio.enviando} icono={<UploadSimple size={18} aria-hidden="true" />} textoEnviando="Subiendo…">
+      <BotonEnviar enviando={envio.enviando} icono={<UploadSimpleIcon size={18} aria-hidden="true" />} textoEnviando="Subiendo…">
         Adjuntar clip
       </BotonEnviar>
     </form>
@@ -211,7 +227,7 @@ function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCa
 }
 
 /** Muestra la evidencia anterior que usa el control de avance y la fotografía vigente del cuidado. */
-function ComparacionAvance({ actividad: a, alConsultar }: { actividad: Actividad; alConsultar: (id: number | null) => void }) {
+function ComparacionAvance({ actividad: a, alConsultar }: Readonly<{ actividad: Actividad; alConsultar: (id: number | null) => void }>) {
   const [previa, setPrevia] = useState<Comparacion | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const [intento, setIntento] = useState(0)
@@ -229,22 +245,24 @@ function ComparacionAvance({ actividad: a, alConsultar }: { actividad: Actividad
   return (
     <section aria-labelledby="titulo-comparacion">
       <h3 className="titulo-seccion" id="titulo-comparacion">Comparar el avance del cultivo</h3>
-      {error ? <><AvisoError>{error}</AvisoError><button className="boton boton-secundario" onClick={() => setIntento((n) => n + 1)}>Reintentar comparación</button></>
-        : previa === undefined ? <Cargando texto="Buscando evidencia anterior…" /> : previa === null
-          ? <AvisoInfo>Registra otra evidencia con fotografía de este mismo cultivo, de una fecha anterior.</AvisoInfo>
-          : <div className="rejilla">
-            <figure><img src={previa.fotoUrl} alt="Evidencia anterior del cultivo" width={320} height={240}
-              style={{ maxWidth: '100%', height: 'auto' }} /><figcaption>{previa.etapa} · {previa.fechaHechoLocal.replace('T', ' a las ')}</figcaption></figure>
-            <figure><img src={a.fotoUrl} alt="Evidencia vigente del cuidado" width={320} height={240}
-              style={{ maxWidth: '100%', height: 'auto' }} /><figcaption>{a.etapaEtiqueta} · {a.fechaHechoLocal.replace('T', ' a las ')}</figcaption></figure>
-          </div>}
+      {error && <><AvisoError>{error}</AvisoError><button className="boton boton-secundario" onClick={() => setIntento((n) => n + 1)}>Reintentar comparación</button></>}
+      {!error && previa === undefined && <Cargando texto="Buscando evidencia anterior…" />}
+      {!error && previa === null && <AvisoInfo>Registra otra evidencia con fotografía de este mismo cultivo, de una fecha anterior.</AvisoInfo>}
+      {!error && previa && (
+        <div className="rejilla">
+          <figure><img src={previa.fotoUrl} alt="Evidencia anterior del cultivo" width={320} height={240}
+            style={{ maxWidth: '100%', height: 'auto' }} /><figcaption>{previa.etapa} · {previa.fechaHechoLocal.replace('T', ' a las ')}</figcaption></figure>
+          <figure><img src={a.fotoUrl} alt="Evidencia vigente del cuidado" width={320} height={240}
+            style={{ maxWidth: '100%', height: 'auto' }} /><figcaption>{a.etapaEtiqueta} · {a.fechaHechoLocal.replace('T', ' a las ')}</figcaption></figure>
+        </div>
+      )}
       {previa && <p className="secundario">Revisa ambas fotografías antes de confirmar el control de avance en la lista de chequeo.</p>}
     </section>
   )
 }
 
 /** HU-031: controles automáticos calculados y revisión humana con motivo para no cumple y no aplica (MSG-54). */
-function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
+function ChecklistSeccion({ actividad }: Readonly<{ actividad: Actividad }>) {
   const [lista, setLista] = useState<Checklist | null>(null)
   const [versionComparada, setVersionComparada] = useState<number | null>(null)
   const [valores, setValores] = useState<Record<string, { resultado: ResultadoControl; motivo: string }>>({})
@@ -266,7 +284,7 @@ function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
     return () => { vigente = false }
   }, [actividad.id, actividad.version])
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.put<Checklist>(`/api/actividades/${actividad.id}/checklist`, {
       versionEsperada: actividad.version,
@@ -279,12 +297,14 @@ function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={guardar} noValidate aria-labelledby="titulo-checklist">
       <h2 id="titulo-checklist" className="titulo-seccion">
-        <ClipboardText size={24} aria-hidden="true" />
+        <ClipboardTextIcon size={24} aria-hidden="true" />
         Lista de chequeo
       </h2>
       <AvisoError>{error ?? envio.errorGeneral}</AvisoError>
       {actividad.etapa === 'CUIDADO' && <ComparacionAvance actividad={actividad} alConsultar={setVersionComparada} />}
-      {!lista ? (error ? <p className="secundario">Si el hecho es de una versión anterior, corrígelo para incorporar la lista vigente.</p> : <Cargando lineas={2} />) : (
+      {!lista && error && <p className="secundario">Si el hecho es de una versión anterior, corrígelo para incorporar la lista vigente.</p>}
+      {!lista && !error && <Cargando lineas={2} />}
+      {lista && (
         <>
           <p className="secundario">
             Práctica {lista.practica.toLowerCase()}, versión {lista.listaNumero}.{' '}
@@ -334,7 +354,7 @@ function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
 }
 
 /** HU-016: corrección con motivo sobre la versión vigente; la anterior se conserva en el historial. */
-function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorregir: (a: Actividad) => void }) {
+function Correccion({ actividad: a, alCorregir }: Readonly<{ actividad: Actividad; alCorregir: (a: Actividad) => void }>) {
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [fecha, setFecha] = useState(a.fechaHechoLocal.slice(0, 10))
@@ -343,9 +363,9 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
   const [foto, setFoto] = useState<File | null>(null)
   const [datos, setDatos] = useState(a.datos)
   const [parte, setParte] = useState(a.parteCosechada ?? '')
-  const tipoVinculo = a.etapa === 'SIEMBRA' ? 'PREPARACION' : a.etapa === 'COSECHA' ? 'BANO_PREVIO'
-    : ['LIMPIEZA', 'SECADO', 'EMPAQUETADO'].includes(a.etapa) ? 'COSECHA' : null
-  const campoVinculo = tipoVinculo === 'PREPARACION' ? 'preparacionId' : tipoVinculo === 'BANO_PREVIO' ? 'banoId' : 'cosechaId'
+  const vinculo = vinculoCorregible(a.etapa)
+  const tipoVinculo = vinculo?.tipo ?? null
+  const campoVinculo = vinculo?.campo ?? 'cosechaId'
   const [antecedente, setAntecedente] = useState(String(a.vinculos.find((v) => v.etapa === tipoVinculo)?.actividadId ?? ''))
   const [hechos, setHechos] = useState<HechoCalendario[]>([])
   const [errorHechos, setErrorHechos] = useState<string | null>(null)
@@ -366,7 +386,7 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
 
-  async function corregir(e: FormEvent) {
+  async function corregir(e: SubmitEvent) {
     e.preventDefault()
     const f = new FormData()
     f.append('motivo', motivo)
@@ -391,7 +411,7 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
     return (
       <section className="seccion">
         <button type="button" className="boton boton-secundario" onClick={() => setAbierto(true)}>
-          <PencilSimple size={20} aria-hidden="true" />
+          <PencilSimpleIcon size={20} aria-hidden="true" />
           Corregir esta actividad
         </button>
       </section>
@@ -461,10 +481,10 @@ const OPCIONES_DATO: Record<string, string[]> = {
   remocion: ['MANUAL', 'YUNTA', 'TRACTOR'], disposicion: ['SURCOS', 'TERRAZAS', 'CAMELLONES'],
   tipo: ['RIEGO', 'DESHIERBE', 'REPLANTE', 'APORQUE'], medio: ['MANGUERA', 'REGADERA'],
 }
-function DatosCorreccion({ actividad, datos, cambiar, errorDe }: {
+function DatosCorreccion({ actividad, datos, cambiar, errorDe }: Readonly<{
   actividad: Actividad; datos: Actividad['datos']; cambiar: (d: Actividad['datos']) => void;
   errorDe: (campo: string) => string | null | undefined
-}) {
+}>) {
   const campos = CAMPOS_ETAPA[actividad.etapa] ?? []
   return <>{campos.filter((k) => actividad.etapa !== 'CUIDADO' || !['fuenteAgua', 'medio'].includes(k) || datos.tipo === 'RIEGO')
     .map((k) => {
@@ -476,22 +496,30 @@ function DatosCorreccion({ actividad, datos, cambiar, errorDe }: {
         else siguiente[k] = valor
         cambiar(siguiente)
       }
+      const control = (p: PropsControl) => {
+        if (logico) {
+          return <select {...p} data-campo={`datos.${k}`} className="control" value={String(datos[k] ?? '')}
+            onChange={(e) => asignar(e.target.value === '' ? '' : e.target.value === 'true')}>
+            <option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option>
+          </select>
+        }
+        if (opciones) {
+          return <select {...p} data-campo={`datos.${k}`} className="control" value={String(datos[k] ?? '')}
+            onChange={(e) => asignar(e.target.value)}><option value="">Sin indicar</option>
+            {opciones.map((x) => <option value={x} key={x}>{x.toLowerCase()}</option>)}
+          </select>
+        }
+        return <input {...p} data-campo={`datos.${k}`} className="control" maxLength={500} type={tipoEntrada(k)}
+          value={String(datos[k] ?? '')} onChange={(e) => asignar(e.target.value)} />
+      }
       return <Campo key={k} etiqueta={ETIQUETA_DATO[k] ?? k} error={errorDe(`datos.${k}`)}>
-        {(p) => logico ? <select {...p} data-campo={`datos.${k}`} className="control" value={String(datos[k] ?? '')}
-          onChange={(e) => asignar(e.target.value === '' ? '' : e.target.value === 'true')}>
-          <option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option>
-        </select> : opciones ? <select {...p} data-campo={`datos.${k}`} className="control" value={String(datos[k] ?? '')}
-          onChange={(e) => asignar(e.target.value)}><option value="">Sin indicar</option>
-          {opciones.map((x) => <option value={x} key={x}>{x.toLowerCase()}</option>)}
-        </select> : <input {...p} data-campo={`datos.${k}`} className="control" maxLength={500}
-          type={['inicio', 'fin'].includes(k) ? 'date' : k === 'horaRitual' ? 'time' : 'text'}
-          value={String(datos[k] ?? '')} onChange={(e) => asignar(e.target.value)} />}
+        {control}
       </Campo>
     })}</>
 }
 
 /** HU-017: revisiones de la más reciente a la más antigua, con actor, fecha, motivo y respaldo. */
-function Historial({ actividadId, version }: { actividadId: number; version: number }) {
+function Historial({ actividadId, version }: Readonly<{ actividadId: number; version: number }>) {
   const [historial, setHistorial] = useState<HistorialActividad | null>(null)
   const [abierto, setAbierto] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -508,7 +536,7 @@ function Historial({ actividadId, version }: { actividadId: number; version: num
   return (
     <section className="seccion" aria-labelledby="titulo-historial-actividad">
       <h2 id="titulo-historial-actividad" className="titulo-seccion">
-        <ClockCounterClockwise size={24} aria-hidden="true" />
+        <ClockCounterClockwiseIcon size={24} aria-hidden="true" />
         Historial
       </h2>
       {!abierto ? (

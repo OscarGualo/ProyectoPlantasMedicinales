@@ -54,7 +54,7 @@ V10 introduce las listas de siembra y cuidado versión 2, el vínculo de evidenc
 
 ## 4. Criterios pendientes de evaluación de calidad
 
-El veredicto debe relacionar cada ejecución con el commit exacto. Son de aplicación los 82 protocolos de V1, los 228 criterios de V2, los requisitos de calidad del Anexo B y la aceptación de la tarea de entrega. La CI y el porcentaje de cobertura acreditan las comprobaciones que ejecutan.
+El veredicto debe relacionar cada ejecución con el commit exacto. Son de aplicación los 82 protocolos de V1, los 228 criterios de V2, los requisitos de calidad del Anexo B y la aceptación de la tarea de entrega. La CI y el porcentaje de cobertura acreditan las comprobaciones que ejecutan. El análisis estático con SonarQube, sus correcciones y los hallazgos aceptados se registran en [Calidad del código V2 con SonarQube](Calidad_SonarQube_V2_techmOS.md), como evidencia de RC-I2-10, RC-I2-13 a RC-I2-15, RC-I2-17 a RC-I2-20 y de una parte de RC-I2-09.
 
 - P-027 y P-066 requieren recorrido tridimensional, comparación del croquis y mediciones con caché fría.
 - P-067 y RC-I2-04 requieren las 100 consultas y medidas de apertura del 3D según los perfiles de carga.

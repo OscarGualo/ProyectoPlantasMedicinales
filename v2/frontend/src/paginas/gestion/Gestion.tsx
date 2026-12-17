@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api, mensajeDe } from '../../api/cliente'
-import type { HuertoGestion } from '../../api/tipos'
-import { AvisoError, Cargando } from '../../componentes/Estado'
+import type { AvisoLabor, HuertoGestion } from '../../api/tipos'
+import { AvisoError, Cargando, Vacio } from '../../componentes/Estado'
 import { Link, NavLink, Outlet, useLocation, useOutletContext } from 'react-router'
-import { CalendarDots, CaretDown, ChatsCircle, Eye, Flag, Flower, House, Notebook, Plant, UsersThree, Warehouse } from '@phosphor-icons/react'
+import { CalendarDotsIcon, CaretDownIcon, ChatsCircleIcon, EyeIcon, FlagIcon, FlowerIcon, HouseIcon, NotebookIcon, PlantIcon, UsersThreeIcon, WarehouseIcon } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
-import type { AvisoLabor } from '../../api/tipos'
 import { useSesion } from '../../sesion/ContextoSesion'
-import { Vacio } from '../../componentes/Estado'
 import { ESTADOS_FICHA } from './ficha'
 
 interface ContextoGestion {
@@ -31,25 +29,25 @@ const GRUPOS: { titulo: string; modulos: Modulo[] }[] = [
   {
     titulo: 'Huerto',
     modulos: [
-      { a: '/gestion', texto: 'Huerto', icono: House, fin: true },
-      { a: '/gestion/plantas', texto: 'Plantas', icono: Flower },
-      { a: '/gestion/cultivos', texto: 'Cultivos', icono: Plant },
+      { a: '/gestion', texto: 'Huerto', icono: HouseIcon, fin: true },
+      { a: '/gestion/plantas', texto: 'Plantas', icono: FlowerIcon },
+      { a: '/gestion/cultivos', texto: 'Cultivos', icono: PlantIcon },
     ],
   },
   {
     titulo: 'Trabajo de campo',
     modulos: [
-      { a: '/gestion/bitacora', texto: 'Bitácora', icono: Notebook },
-      { a: '/gestion/agenda', texto: 'Agenda', icono: CalendarDots },
-      { a: '/gestion/bodega', texto: 'Bodega', icono: Warehouse },
-      { a: '/gestion/misiones', texto: 'Misiones', icono: Flag },
+      { a: '/gestion/bitacora', texto: 'Bitácora', icono: NotebookIcon },
+      { a: '/gestion/agenda', texto: 'Agenda', icono: CalendarDotsIcon },
+      { a: '/gestion/bodega', texto: 'Bodega', icono: WarehouseIcon },
+      { a: '/gestion/misiones', texto: 'Misiones', icono: FlagIcon },
     ],
   },
   {
     titulo: 'Comunidad',
     modulos: [
-      { a: '/gestion/comunidad', texto: 'Comunidad', icono: UsersThree },
-      { a: '/gestion/foro', texto: 'Revisar aportes', icono: ChatsCircle },
+      { a: '/gestion/comunidad', texto: 'Comunidad', icono: UsersThreeIcon },
+      { a: '/gestion/foro', texto: 'Revisar aportes', icono: ChatsCircleIcon },
     ],
   },
 ]
@@ -108,7 +106,7 @@ export function Gestion() {
   }
 
   if (error) return <AvisoError>{error}</AvisoError>
-  if (!datos || datos.id !== huerto.id) return <Cargando texto="Cargando el huerto…" />
+  if (datos?.id !== huerto.id) return <Cargando texto="Cargando el huerto…" />
 
   const vigente = moduloVigente(pathname)
   return (
@@ -142,7 +140,7 @@ export function Gestion() {
           )}
           {datos.publicado && (
             <Link className="boton boton-secundario boton-pequeno" to={`/huertos/${huerto.id}`}>
-              <Eye size={18} aria-hidden="true" />
+              <EyeIcon size={18} aria-hidden="true" />
               Ver etiqueta pública
             </Link>
           )}
@@ -161,7 +159,7 @@ export function Gestion() {
               <span className="selector-modulo-rotulo">Módulo</span>
               <span className="selector-modulo-valor">{vigente.texto}</span>
             </span>
-            <CaretDown size={20} aria-hidden="true" />
+            <CaretDownIcon size={20} aria-hidden="true" />
           </button>
           <nav id="nav-gestion" className="nav-trabajo" data-abierto={menuAbierto} aria-label="Gestión del huerto">
             {GRUPOS.map((g) => (

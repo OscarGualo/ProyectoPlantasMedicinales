@@ -98,7 +98,7 @@ public class ServicioMisiones {
     public ProgresoVista iniciar(Long misionId, Long huertoId) {
         LiderSesion yo = exigirParticipante(huertoId);
         iniciado(yo.id(), misionVigente(misionId), huertoId);
-        return progreso(huertoId);
+        return progresoDe(huertoId);
     }
 
     /**
@@ -154,19 +154,20 @@ public class ServicioMisiones {
         if (!abierta) {
             contribuciones.saveAndFlush(new Contribucion(p.getId(), hitoId, integrante, reloj.instant()));
         }
-        return progreso(hito.getHuertoId());
+        return progresoDe(hito.getHuertoId());
     }
 
     /** HU-037: progreso propio en el huerto elegido (o el primero de sus comunidades). */
     @Transactional(readOnly = true)
     public ProgresoVista progreso(Long huertoId) {
+        return progresoDe(huertoId);
+    }
+
+    private ProgresoVista progresoDe(Long huertoId) {
         LiderSesion yo = acceso.actor();
         List<HuertoOpcion> huertos = huertosDe(yo.id());
         Campana c = campanas.vigente();
-        Long elegido = huertoId != null ? huertoId : huertos.isEmpty() ? null : huertos.getFirst().id();
-        if (elegido != null && huertos.stream().noneMatch(h -> h.id().equals(elegido))) {
-            throw ErrorNegocio.de(Mensaje.MSG_47);
-        }
+        Long elegido = huertoElegido(huertoId, huertos);
         List<MisionCampana> ms = campanas.misiones(c);
         Map<Long, DecisionContribucion> acreditadas = progreso.acreditadas(yo.id(), c.getId());
         List<TalentoReconocimiento> talentos = progreso.talentosDe(yo.id(), c.getId());
@@ -188,42 +189,80 @@ public class ServicioMisiones {
             ProgresoMision p = propios.get(m.getId());
             Optional<HitoHuerto> hito = elegido == null ? Optional.empty()
                     : hitos.findByHuertoIdAndMisionCampanaId(elegido, m.getId());
-            Contribucion contrib = p == null || hito.isEmpty() ? null : cs.stream()
-                    .filter(x -> x.getProgresoMisionId().equals(p.getId()) && x.getHitoId().equals(hito.get().getId()))
-                    .max(Comparator.comparing(Contribucion::getId)).orElse(null);
-            List<DecisionContribucion> ds = contrib == null ? List.of()
-                    : historialDecisiones.getOrDefault(contrib.getId(), List.of());
-            DecisionContribucion ultima = ds.isEmpty() ? null : ds.getLast();
-            String estado = contrib == null ? null : EstadoContribucion.de(ultima).name();
-            boolean completada = p != null && p.getActividadEducativaCompletadaEn() != null;
-            filas.add(new MisionProgreso(campanas.vista(m), p != null, p == null ? null : p.getIniciadaEn(),
-                    completada, hito.map(HitoHuerto::getId).orElse(null), estado, ultima == null ? null : ultima.getMotivo(),
-                    acreditadas.containsKey(m.getId()), siguientePaso(p, completada, hito.isPresent(), estado, m)));
-            for (DecisionContribucion d : ds) {
-                if (d.getEstadoResultante() == EstadoContribucion.CONFIRMADA) {
-                    DecisionContribucion despues = ds.stream().filter(x -> x.getDecididaEn().isAfter(d.getDecididaEn())
-                            || (x.getDecididaEn().equals(d.getDecididaEn()) && x.getId() > d.getId()))
-                            .findFirst().orElse(null);
-                    recompensas.add(new RecompensaVista(m.getNombre(), m.getPuntosPersonales(),
-                            "Contribución confirmada por " + cuentas.nombreDeCuenta(d.getActorId())
-                                    + " con la actividad educativa completada.", despues == null, d.getDecididaEn(),
-                            despues == null ? null : despues.getMotivo()));
-                }
-            }
+            List<DecisionContribucion> ds = ultimaContribucion(p, hito.orElse(null), cs)
+                    .map(x -> historialDecisiones.getOrDefault(x.getId(), List.of())).orElse(null);
+            filas.add(fila(m, p, hito.orElse(null), ds, acreditadas.containsKey(m.getId())));
+            recompensas.addAll(recompensas(m, ds == null ? List.of() : ds));
         }
-        Map<String, MisionCampana> porTalento = ms.stream()
-                .collect(Collectors.toMap(m -> campanas.criterios(m).talento().codigo(), Function.identity()));
-        List<TalentoVista> talentosVista = talentos.stream().map(t -> {
-            MisionCampana m = porTalento.get(t.getCodigoTalento());
-            return new TalentoVista(t.getCodigoTalento(), m == null ? t.getCodigoTalento()
-                    : campanas.criterios(m).talento().nombre(), m == null ? null : m.getNombre(),
-                    "Contribución acreditada a la misión, con evidencia revisada por el líder.", t.vigente(),
-                    t.getReconocidoEn(), t.getRetiradoEn());
-        }).toList();
+        List<TalentoVista> talentosVista = talentosVista(ms, talentos);
         Instantanea snap = carga.deCampana(c.getId());
         return new ProgresoVista(huertos, elegido, campanas.vista(c), nivel.name(), nivel.etiqueta(), nivel.criterio(),
                 progreso.puntosPersonales(yo.id(), c.getId()), acreditadas.size(), filas, recompensas, talentosVista,
                 puntaje.historial(snap, yo.id()));
+    }
+
+    /** Huerto pedido o, sin indicarlo, el primero de sus comunidades; uno ajeno es MSG-47. */
+    private static Long huertoElegido(Long huertoId, List<HuertoOpcion> huertos) {
+        if (huertoId == null) {
+            return huertos.isEmpty() ? null : huertos.getFirst().id();
+        }
+        if (huertos.stream().noneMatch(h -> h.id().equals(huertoId))) {
+            throw ErrorNegocio.de(Mensaje.MSG_47);
+        }
+        return huertoId;
+    }
+
+    /** Contribución más reciente del progreso al hito del huerto, si ambos existen. */
+    private static Optional<Contribucion> ultimaContribucion(ProgresoMision p, HitoHuerto hito,
+                                                             List<Contribucion> cs) {
+        if (p == null || hito == null) {
+            return Optional.empty();
+        }
+        Long hitoId = hito.getId();
+        return cs.stream().filter(x -> x.getProgresoMisionId().equals(p.getId()) && x.getHitoId().equals(hitoId))
+                .max(Comparator.comparing(Contribucion::getId));
+    }
+
+    /** Fila de la misión; {@code decisiones} es null si no hay contribución. */
+    private MisionProgreso fila(MisionCampana m, ProgresoMision p, HitoHuerto hito,
+                                List<DecisionContribucion> decisiones, boolean acreditada) {
+        DecisionContribucion ultima = decisiones == null || decisiones.isEmpty() ? null : decisiones.getLast();
+        String estado = decisiones == null ? null : EstadoContribucion.de(ultima).name();
+        boolean completada = p != null && p.getActividadEducativaCompletadaEn() != null;
+        return new MisionProgreso(campanas.vista(m), p != null, p == null ? null : p.getIniciadaEn(),
+                completada, hito == null ? null : hito.getId(), estado,
+                ultima == null ? null : ultima.getMotivo(), acreditada,
+                siguientePaso(p, completada, hito != null, estado, m));
+    }
+
+    /** Recompensas personales: cada confirmación, vigente hasta que una decisión posterior la cambie. */
+    private List<RecompensaVista> recompensas(MisionCampana m, List<DecisionContribucion> ds) {
+        List<RecompensaVista> lista = new ArrayList<>();
+        for (DecisionContribucion d : ds) {
+            if (d.getEstadoResultante() != EstadoContribucion.CONFIRMADA) {
+                continue;
+            }
+            DecisionContribucion despues = ds.stream().filter(x -> x.getDecididaEn().isAfter(d.getDecididaEn())
+                            || (x.getDecididaEn().equals(d.getDecididaEn()) && x.getId() > d.getId()))
+                    .findFirst().orElse(null);
+            lista.add(new RecompensaVista(m.getNombre(), m.getPuntosPersonales(),
+                    "Contribución confirmada por " + cuentas.nombreDeCuenta(d.getActorId())
+                            + " con la actividad educativa completada.", despues == null, d.getDecididaEn(),
+                    despues == null ? null : despues.getMotivo()));
+        }
+        return lista;
+    }
+
+    private List<TalentoVista> talentosVista(List<MisionCampana> ms, List<TalentoReconocimiento> talentos) {
+        Map<String, MisionCampana> porTalento = ms.stream()
+                .collect(Collectors.toMap(m -> campanas.criterios(m).talento().codigo(), Function.identity()));
+        return talentos.stream().map(t -> {
+            MisionCampana m = porTalento.get(t.getCodigoTalento());
+            String nombre = m == null ? t.getCodigoTalento() : campanas.criterios(m).talento().nombre();
+            return new TalentoVista(t.getCodigoTalento(), nombre, m == null ? null : m.getNombre(),
+                    "Contribución acreditada a la misión, con evidencia revisada por el líder.", t.vigente(),
+                    t.getReconocidoEn(), t.getRetiradoEn());
+        }).toList();
     }
 
     private static String siguientePaso(ProgresoMision p, boolean completada, boolean hito, String estado,

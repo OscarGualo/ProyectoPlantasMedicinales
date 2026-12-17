@@ -34,12 +34,16 @@ public class ServicioFotos {
     /** Valida y guarda dentro de la transacción del llamador, de modo que ambas se confirmen o reviertan juntas. */
     @Transactional
     public Foto guardar(MultipartFile archivo) {
-        return guardar(validar(archivo));
+        return persistir(validar(archivo));
     }
 
     /** Guarda una imagen ya validada; una falla de almacenamiento se propaga como DataAccessException. */
     @Transactional
     public Foto guardar(ImagenValidada imagen) {
+        return persistir(imagen);
+    }
+
+    private Foto persistir(ImagenValidada imagen) {
         return fotos.save(new Foto(imagen, reloj.instant()));
     }
 
@@ -88,7 +92,7 @@ public class ServicioFotos {
                 .map(cuenta -> huertosDeFoto(id).stream().anyMatch(h -> autorizacion.tieneLiderazgoHuerto(cuenta.id(), h))
                         || huertosDeExpediente(id).stream().anyMatch(h ->
                                 autorizacion.tieneTerritorialHuerto(cuenta.id(), Permiso.REVISION_MSP, h))
-                        || evidenciaHitoVisible(cuenta.id(), id, false))
+                        || evidenciaDeHito(cuenta.id(), id, false))
                 .orElse(false);
         Optional<Foto> foto = visible ? fotos.findById(id) : Optional.empty();
         Foto f = foto.orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
@@ -125,6 +129,10 @@ public class ServicioFotos {
     /** El MSP territorial puede leer el archivo incluido en un expediente de hito remitido. */
     @Transactional(readOnly = true)
     public boolean evidenciaHitoVisible(Long cuentaId, Long archivoId, boolean clip) {
+        return evidenciaDeHito(cuentaId, archivoId, clip);
+    }
+
+    private boolean evidenciaDeHito(Long cuentaId, Long archivoId, boolean clip) {
         return jdbc.sql("""
                         SELECT DISTINCT h.huerto_id
                           FROM referencia_evidencia r
@@ -145,6 +153,6 @@ public class ServicioFotos {
     @Transactional
     public Long guardarRespaldo(Long huertoId, MultipartFile archivo) {
         autorizacion.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_03);
-        return guardar(archivo).getId();
+        return persistir(validar(archivo)).getId();
     }
 }

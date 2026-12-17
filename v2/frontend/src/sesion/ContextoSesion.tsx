@@ -20,7 +20,7 @@ interface ValorSesion {
 
 const Contexto = createContext<ValorSesion | null>(null)
 
-export function ProveedorSesion({ children }: { children: ReactNode }) {
+export function ProveedorSesion({ children }: Readonly<{ children: ReactNode }>) {
   const [sesion, setSesion] = useState<Sesion>(ANONIMA)
   const [cargando, setCargando] = useState(true)
   const [finalizada, setFinalizada] = useState(false)

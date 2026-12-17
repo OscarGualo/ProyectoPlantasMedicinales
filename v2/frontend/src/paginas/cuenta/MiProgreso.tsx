@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import {
-  BookOpenText, CheckCircle, Flag, HandHeart, Medal, Play, Question, Sparkle, Trophy,
+  BookOpenTextIcon, CheckCircleIcon, FlagIcon, HandHeartIcon, MedalIcon, PlayIcon, QuestionIcon, SparkleIcon, TrophyIcon,
 } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { etiquetaCausa, useLeccionesPorVersion } from '../../api/juego'
@@ -32,7 +32,8 @@ export function MiProgreso() {
 
   const cargar = useCallback(async (id: number | null) => {
     try {
-      setProgreso(await api.get<ProgresoVista>(`/api/yo/progreso${id ? `?huertoId=${id}` : ''}`))
+      const consulta = id ? `?huertoId=${id}` : ''
+      setProgreso(await api.get<ProgresoVista>(`/api/yo/progreso${consulta}`))
       setError(null)
     } catch (e) {
       setError(mensajeDe(e))
@@ -69,7 +70,7 @@ export function MiProgreso() {
 
       <section className="seccion nivel-personal" aria-labelledby="titulo-nivel">
         <div>
-          <h2 id="titulo-nivel" className="titulo-seccion"><Medal size={24} aria-hidden="true" /> Nivel</h2>
+          <h2 id="titulo-nivel" className="titulo-seccion"><MedalIcon size={24} aria-hidden="true" /> Nivel</h2>
           <p className="nivel-nombre">{p.nivelEtiqueta}</p>
           <p className="secundario">{p.criterioNivel}</p>
         </div>
@@ -85,7 +86,7 @@ export function MiProgreso() {
         </Vacio>
       ) : (
         <section className="seccion" aria-labelledby="titulo-misiones">
-          <h2 id="titulo-misiones" className="titulo-seccion"><Flag size={24} aria-hidden="true" /> Misiones</h2>
+          <h2 id="titulo-misiones" className="titulo-seccion"><FlagIcon size={24} aria-hidden="true" /> Misiones</h2>
           <ol className="misiones-personales">
             {p.misiones.map((m) => (
               <TarjetaMision key={m.mision.id} m={m} huertoId={p.huertoId!} alCambiar={setProgreso}
@@ -96,15 +97,15 @@ export function MiProgreso() {
       )}
 
       <section className="seccion" aria-labelledby="titulo-recompensas">
-        <h2 id="titulo-recompensas" className="titulo-seccion"><Trophy size={24} aria-hidden="true" /> Recompensas y talentos</h2>
+        <h2 id="titulo-recompensas" className="titulo-seccion"><TrophyIcon size={24} aria-hidden="true" /> Recompensas y talentos</h2>
         {p.recompensas.length === 0 && p.talentos.length === 0 ? (
-          <Vacio titulo="Aún no tienes recompensas" icono={<Trophy size={28} aria-hidden="true" />}>
+          <Vacio titulo="Aún no tienes recompensas" icono={<TrophyIcon size={28} aria-hidden="true" />}>
             Llegan cuando el líder confirma tu aporte a un hito con la lección completada.
           </Vacio>
         ) : (
           <ul className="lista-gestion">
-            {p.recompensas.map((r, i) => (
-              <li key={`r${i}`}>
+            {p.recompensas.map((r) => (
+              <li key={`${r.mision}-${r.desde}`}>
                 <div className="principal">
                   <strong>{r.mision} · {r.puntos} puntos</strong>
                   <span className="secundario">{r.criterio} Desde el {fecha(r.desde)}.</span>
@@ -116,7 +117,7 @@ export function MiProgreso() {
             {p.talentos.map((t) => (
               <li key={t.codigo}>
                 <div className="principal">
-                  <strong><Sparkle size={18} aria-hidden="true" /> Talento: {t.nombre}</strong>
+                  <strong><SparkleIcon size={18} aria-hidden="true" /> Talento: {t.nombre}</strong>
                   <span className="secundario">
                     {t.mision ? `${t.mision}. ` : ''}{t.criterio} Reconocido el {fecha(t.reconocidoEn)}
                     {t.retiradoEn ? `, retirado el ${fecha(t.retiradoEn)}` : ''}.
@@ -134,12 +135,33 @@ export function MiProgreso() {
   )
 }
 
-function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
+/** Paso en curso de la misión: 1 iniciar, 2 lección y pregunta, 3 pedir confirmación. */
+function pasoDe(m: MisionProgreso): 1 | 2 | 3 {
+  if (!m.iniciada) return 1
+  return m.actividadCompletada ? 3 : 2
+}
+
+/** Sello de la misión: acreditada, estado de la contribución o puntos que otorga. */
+function SelloMision({ m }: Readonly<{ m: MisionProgreso }>) {
+  if (m.acreditada) {
+    return <span className="sello sello-fria"><CheckCircleIcon size={16} weight="fill" aria-hidden="true" /> Acreditada</span>
+  }
+  if (m.contribucion) {
+    return (
+      <span className={`sello ${m.contribucion === 'PENDIENTE' ? 'sello-sembrado' : 'sello-neutro'}`}>
+        {ESTADO_CONTRIBUCION[m.contribucion]}
+      </span>
+    )
+  }
+  return <span className="sello sello-neutro">{m.mision.puntosPersonales} puntos personales</span>
+}
+
+function TarjetaMision({ m, huertoId, alCambiar, alResponder }: Readonly<{
   m: MisionProgreso
   huertoId: number
   alCambiar: (p: ProgresoVista) => void
   alResponder: () => void
-}) {
+}>) {
   const caja = useRef<HTMLLIElement>(null)
   const envio = useEnvio(caja)
   const { mision } = m
@@ -159,7 +181,7 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
     if (r) alCambiar(r)
   }
 
-  const paso = !m.iniciada ? 1 : !m.actividadCompletada ? 2 : 3
+  const paso = pasoDe(m)
   return (
     <li ref={caja} className="tarjeta-mision" aria-labelledby={`mision-${mision.id}`}>
       <div className="tarjeta-mision-cabeza">
@@ -167,13 +189,7 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
           <h3 id={`mision-${mision.id}`}>{mision.orden}. {mision.nombre}</h3>
           <p className="secundario">{mision.proposito}</p>
         </div>
-        {m.acreditada
-          ? <span className="sello sello-fria"><CheckCircle size={16} weight="fill" aria-hidden="true" /> Acreditada</span>
-          : m.contribucion
-            ? <span className={`sello ${m.contribucion === 'PENDIENTE' ? 'sello-sembrado' : 'sello-neutro'}`}>
-                {ESTADO_CONTRIBUCION[m.contribucion]}
-              </span>
-            : <span className="sello sello-neutro">{mision.puntosPersonales} puntos personales</span>}
+        <SelloMision m={m} />
       </div>
 
       <ol className="pasos-mision" aria-label="Pasos de la misión">
@@ -189,14 +205,14 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
 
       {!m.iniciada && (
         <button type="button" className="boton" onClick={iniciar} disabled={envio.enviando}>
-          <Play size={18} aria-hidden="true" /> Iniciar misión
+          <PlayIcon size={18} aria-hidden="true" /> Iniciar misión
         </button>
       )}
       {m.iniciada && !m.actividadCompletada && (
         <>
           {leccion && (
             <Link className="boton boton-secundario boton-pequeno" to={`/aprender/${practicaDe(leccion.codigo).slug}`}>
-              <BookOpenText size={18} aria-hidden="true" /> Leer la lección: {leccion.titulo}
+              <BookOpenTextIcon size={18} aria-hidden="true" /> Leer la lección: {leccion.titulo}
             </Link>
           )}
           <Pregunta m={m} huertoId={huertoId} alCompletar={alResponder} />
@@ -205,7 +221,7 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
       {m.actividadCompletada && !m.contribucion && (
         <button type="button" className="boton" onClick={contribuir} disabled={envio.enviando || m.hitoId === null}
           aria-describedby={m.hitoId !== null ? undefined : `sin-hito-${mision.id}`}>
-          <HandHeart size={18} aria-hidden="true" /> Pedir al líder que confirme mi aporte
+          <HandHeartIcon size={18} aria-hidden="true" /> Pedir al líder que confirme mi aporte
         </button>
       )}
       {m.actividadCompletada && !m.contribucion && m.hitoId === null && (
@@ -215,14 +231,14 @@ function TarjetaMision({ m, huertoId, alCambiar, alResponder }: {
   )
 }
 
-function Pregunta({ m, huertoId, alCompletar }: { m: MisionProgreso; huertoId: number; alCompletar: () => void }) {
+function Pregunta({ m, huertoId, alCompletar }: Readonly<{ m: MisionProgreso; huertoId: number; alCompletar: () => void }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [opcion, setOpcion] = useState<string | null>(null)
   const [resultado, setResultado] = useState<Retroalimentacion | null>(null)
   const { mision } = m
 
-  async function responder(e: FormEvent) {
+  async function responder(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<Retroalimentacion>(`/api/misiones/${mision.id}/respuesta`,
       { huertoId, opcionesElegidas: opcion === null ? [] : [opcion] }), 'Respuesta registrada.')
@@ -235,9 +251,9 @@ function Pregunta({ m, huertoId, alCompletar }: { m: MisionProgreso; huertoId: n
   return (
     <form ref={formulario} className="formulario pregunta-mision" onSubmit={responder} noValidate>
       <fieldset className="opciones-control" data-campo="opcionesElegidas" tabIndex={-1}>
-        <legend><Question size={18} aria-hidden="true" /> {mision.pregunta.enunciado}</legend>
-        {mision.pregunta.opciones.map((texto, i) => (
-          <label key={i} className="casilla">
+        <legend><QuestionIcon size={18} aria-hidden="true" /> {mision.pregunta.enunciado}</legend>
+        {mision.pregunta.opciones.map((texto) => (
+          <label key={texto} className="casilla">
             <input type="radio" name={`pregunta-${mision.id}`} checked={opcion === texto}
               onChange={() => { setOpcion(texto); setResultado(null) }} />
             <span>{texto}</span>
@@ -247,11 +263,11 @@ function Pregunta({ m, huertoId, alCompletar }: { m: MisionProgreso; huertoId: n
       {envio.errorDe('opcionesElegidas') && <p className="campo-error" role="alert">Elige una opción.</p>}
       <AvisoError>{envio.errorGeneral}</AvisoError>
       {resultado && !resultado.correcta && (
-        <div className="aviso aviso-info" role="status">
-          <div>
+        <div className="aviso aviso-info">
+          <output>
             <span className="aviso-titulo">Aún no. Puedes responder otra vez.</span>
             {resultado.explicacion}
-          </div>
+          </output>
         </div>
       )}
       <BotonEnviar enviando={envio.enviando} textoEnviando="Revisando…">Responder</BotonEnviar>
@@ -259,7 +275,7 @@ function Pregunta({ m, huertoId, alCompletar }: { m: MisionProgreso; huertoId: n
   )
 }
 
-export function HistorialPuntos({ historial, titulo = 'Historial de puntos' }: { historial: AjusteVista[]; titulo?: string }) {
+export function HistorialPuntos({ historial, titulo = 'Historial de puntos' }: Readonly<{ historial: AjusteVista[]; titulo?: string }>) {
   return (
     <section className="seccion" aria-labelledby="titulo-historial-puntos">
       <details className="historial-bajas">

@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Foro y moderación (F8; I2-07, M11). Con los datos del doc 05 §7: p1 pertenece a la comunidad 1 (su líder es l1,
- * por H1) y mod1 modera todo el país. Cada caso agrega a p2, participante de la comunidad 2 (su líder es l2, por H2).
+ * por H1) y mod1 modera el país entero. Cada caso agrega a p2, participante de la comunidad 2 (su líder es l2, por H2).
  */
 class ForoPruebaIntegracion extends PruebaIntegracion {
 
@@ -211,7 +211,10 @@ class ForoPruebaIntegracion extends PruebaIntegracion {
                 .isEqualTo("Tu aporte requiere cambios: " + motivo + ".");
         assertThat(this.<Boolean>uno(mios, "$.aportes[?(@.id == " + rechazado + ")].visible")).isFalse();
         List<Number> ids = JsonPath.read(mios, "$.aportes[*].id");
-        assertThat(ids.stream().map(Number::longValue).toList()).doesNotContain(ajena);
+        assertThat(ids.stream().map(Number::longValue).toList())
+                .isNotEmpty()
+                .contains(pendiente, rechazado)
+                .doesNotContain(ajena);
 
         // El rechazado se corrige con una nueva versión que vuelve a la bandeja del líder.
         editar(p1, rechazado, 1, "Infusión de manzanilla", "Así preparamos la infusión, según la ficha del MSP.")

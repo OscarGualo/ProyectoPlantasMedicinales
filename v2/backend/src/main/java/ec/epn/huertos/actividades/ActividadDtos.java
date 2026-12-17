@@ -24,9 +24,6 @@ public final class ActividadDtos {
     public record CorreccionActividad(String fechaHecho, String motivo, Integer versionBase, String descripcion,
                                       String datos, String parteCosechada, String claveEnvio, Long preparacionId,
                                       Long banoId, Long cosechaId) {
-        public CorreccionActividad {
-        }
-
         public CorreccionActividad(String fechaHecho, String motivo, Integer versionBase, String descripcion,
                                    String datos, String parteCosechada, String claveEnvio) {
             this(fechaHecho, motivo, versionBase, descripcion, datos, parteCosechada, claveEnvio, null, null, null);

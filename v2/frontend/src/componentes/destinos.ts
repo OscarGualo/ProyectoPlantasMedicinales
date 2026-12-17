@@ -1,4 +1,4 @@
-import { BookOpenText, CalendarDots, ChatsCircle, Flag, IdentificationCard, MapTrifold, Plant, SealCheck, SignIn, Trophy } from '@phosphor-icons/react'
+import { BookOpenTextIcon, CalendarDotsIcon, ChatsCircleIcon, FlagIcon, IdentificationCardIcon, MapTrifoldIcon, PlantIcon, SealCheckIcon, SignInIcon, TrophyIcon } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
 import { tieneFacultad } from '../api/tipos'
 import type { Sesion } from '../api/tipos'
@@ -34,28 +34,28 @@ export function coincide(ruta: string, destino: string) {
 export function destinosDe(sesion: Sesion): Destino[] {
   const rol: Omit<Destino, 'nivel'>[] = []
   if (!sesion.autenticado) {
-    rol.push({ a: '/ingresar', texto: 'Ingresar', detalle: 'Entra con tu cuenta o crea una nueva.', icono: SignIn, fin: false })
+    rol.push({ a: '/ingresar', texto: 'Ingresar', detalle: 'Entra con tu cuenta o crea una nueva.', icono: SignInIcon, fin: false })
   } else {
     if (sesion.huertos.length > 0) {
-      rol.push({ a: '/gestion', texto: 'Mi huerto', detalle: 'Plantas, cultivos, bitácora, comunidad y revisiones del huerto que lideras.', icono: Plant, fin: false })
+      rol.push({ a: '/gestion', texto: 'Mi huerto', detalle: 'Plantas, cultivos, bitácora, comunidad y revisiones del huerto que lideras.', icono: PlantIcon, fin: false })
     } else if (sesion.comunidades.length > 0) {
-      rol.push({ a: '/progreso', texto: 'Mis misiones', corto: 'Misiones', detalle: 'Tu avance en las misiones de la campaña de tu comunidad.', icono: Flag, fin: false })
+      rol.push({ a: '/progreso', texto: 'Mis misiones', corto: 'Misiones', detalle: 'Tu avance en las misiones de la campaña de tu comunidad.', icono: FlagIcon, fin: false })
     }
     if (tieneFacultad(sesion, 'REVISION_MSP')) {
-      rol.push({ a: '/msp', texto: 'Panel MSP', detalle: 'Expedientes de huertos por revisar.', icono: SealCheck, fin: false })
+      rol.push({ a: '/msp', texto: 'Panel MSP', detalle: 'Expedientes de huertos por revisar.', icono: SealCheckIcon, fin: false })
     } else if (tieneFacultad(sesion, 'CATALOGO_MSP')) {
-      rol.push({ a: '/msp/catalogo', texto: 'Catálogo MSP', corto: 'Catálogo', detalle: 'Fichas institucionales de plantas medicinales.', icono: SealCheck, fin: false })
+      rol.push({ a: '/msp/catalogo', texto: 'Catálogo MSP', corto: 'Catálogo', detalle: 'Fichas institucionales de plantas medicinales.', icono: SealCheckIcon, fin: false })
     }
-    rol.push({ a: '/cuenta', texto: 'Mi cuenta', corto: 'Cuenta', detalle: 'Tus datos, textos aceptados y pertenencia a comunidades.', icono: IdentificationCard, fin: false })
+    rol.push({ a: '/cuenta', texto: 'Mi cuenta', corto: 'Cuenta', detalle: 'Tus datos, textos aceptados y pertenencia a comunidades.', icono: IdentificationCardIcon, fin: false })
   }
   const [principal, ...resto] = rol
   return [
-    { a: '/', texto: 'Mapa', detalle: 'Huertos publicados en el mapa.', icono: MapTrifold, fin: true, nivel: 'base' },
-    { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', detalle: 'Fases de la luna y labores sugeridas.', icono: CalendarDots, fin: false, nivel: 'base' },
-    { a: '/aprender', texto: 'Aprender', detalle: 'Fichas de plantas y lecciones.', icono: BookOpenText, fin: false, nivel: 'base' },
-    { a: '/foro', texto: 'Foro', detalle: 'Temas y respuestas de las comunidades, revisados antes de publicarse.', icono: ChatsCircle, fin: false, nivel: 'amplio' },
+    { a: '/', texto: 'Mapa', detalle: 'Huertos publicados en el mapa.', icono: MapTrifoldIcon, fin: true, nivel: 'base' },
+    { a: '/calendario', texto: 'Calendario lunar', corto: 'Calendario', detalle: 'Fases de la luna y labores sugeridas.', icono: CalendarDotsIcon, fin: false, nivel: 'base' },
+    { a: '/aprender', texto: 'Aprender', detalle: 'Fichas de plantas y lecciones.', icono: BookOpenTextIcon, fin: false, nivel: 'base' },
+    { a: '/foro', texto: 'Foro', detalle: 'Temas y respuestas de las comunidades, revisados antes de publicarse.', icono: ChatsCircleIcon, fin: false, nivel: 'amplio' },
     { ...principal, nivel: 'base' },
-    { a: '/ranking', texto: 'Ranking', detalle: 'Huertos con más hitos verificados en la campaña.', icono: Trophy, fin: false, nivel: 'mas' },
+    { a: '/ranking', texto: 'Ranking', detalle: 'Huertos con más hitos verificados en la campaña.', icono: TrophyIcon, fin: false, nivel: 'mas' },
     ...resto.map((d) => ({ ...d, nivel: 'mas' as const })),
   ]
 }

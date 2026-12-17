@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { ArrowClockwise, Camera, Plus } from '@phosphor-icons/react'
+import { useCallback, useEffect, useState, type SubmitEvent } from 'react'
+import { ArrowClockwiseIcon, CameraIcon, PlusIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { FichaMsp, Planta } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
@@ -48,7 +48,7 @@ export function GestionPlantas() {
       <AvisoExito>{guardada}</AvisoExito>
       {editando === null && (
         <button className="boton" onClick={() => setEditando('nueva')}>
-          <Plus size={20} aria-hidden="true" />
+          <PlusIcon size={20} aria-hidden="true" />
           Incorporar planta del catálogo MSP
         </button>
       )}
@@ -67,11 +67,11 @@ export function GestionPlantas() {
   )
 }
 
-function FilaPlanta({ planta: p, alEditar, alActualizar }: {
+function FilaPlanta({ planta: p, alEditar, alActualizar }: Readonly<{
   planta: Planta
   alEditar: () => void
   alActualizar: (mensaje: string) => void
-}) {
+}>) {
   const envio = useEnvio()
   const pr = p.procedencia
   const hayVersionNueva = pr != null && pr.fichaActiva && pr.versionVigente > pr.version
@@ -89,7 +89,7 @@ function FilaPlanta({ planta: p, alEditar, alActualizar }: {
         <img className="miniatura" src={p.fotoUrl} alt={`Foto de ${p.nombreComun} en tu huerto`} width={56} height={56} />
       ) : (
         <span className="miniatura miniatura-vacia">
-          <Camera size={22} weight="duotone" aria-hidden="true" />
+          <CameraIcon size={22} weight="duotone" aria-hidden="true" />
           <span>Sin foto</span>
         </span>
       )}
@@ -111,14 +111,14 @@ function FilaPlanta({ planta: p, alEditar, alActualizar }: {
       {hayVersionNueva && (
         <button type="button" className="boton boton-secundario boton-pequeno" onClick={actualizar}
           disabled={envio.enviando} aria-label={`Actualizar ${p.nombreComun} a la versión ${pr.versionVigente}`}>
-          <ArrowClockwise size={18} aria-hidden="true" />
+          <ArrowClockwiseIcon size={18} aria-hidden="true" />
           Usar la versión {pr.versionVigente}
         </button>
       )}
       {p.institucional && (
         <button className="boton boton-secundario boton-pequeno" onClick={alEditar}
           aria-label={`Gestionar fotografía de ${p.nombreComun}`}>
-          <Camera size={18} aria-hidden="true" />
+          <CameraIcon size={18} aria-hidden="true" />
           Gestionar fotografía
         </button>
       )}
@@ -127,7 +127,7 @@ function FilaPlanta({ planta: p, alEditar, alActualizar }: {
 }
 
 /** Vista de lectura de la ficha elegida con su procedencia; los datos ausentes muestran MSG-41. */
-function FichaLectura({ ficha }: { ficha: FichaMsp }) {
+function FichaLectura({ ficha }: Readonly<{ ficha: FichaMsp }>) {
   return (
     <section className="etiqueta" aria-label="Información institucional de lectura">
       <h4>{ficha.nombreComun}</h4>
@@ -147,17 +147,17 @@ function FichaLectura({ ficha }: { ficha: FichaMsp }) {
   )
 }
 
-function Incorporar({ huertoId, catalogo, alTerminar }: {
+function Incorporar({ huertoId, catalogo, alTerminar }: Readonly<{
   huertoId: number
   catalogo: FichaMsp[]
   alTerminar: (mensaje: string | null) => void
-}) {
+}>) {
   const [codigo, setCodigo] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
   const envio = useEnvio()
   const ficha = catalogo.find((f) => f.codigo === codigo)
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const datos = new FormData()
     datos.append('catalogoCodigo', codigo)
@@ -194,11 +194,11 @@ function Incorporar({ huertoId, catalogo, alTerminar }: {
 }
 
 /** HU-007: la foto propia se sustituye por separado; la ficha institucional y otros huertos no cambian. */
-function CambiarFoto({ planta, alTerminar }: { planta: Planta; alTerminar: (mensaje: string | null) => void }) {
+function CambiarFoto({ planta, alTerminar }: Readonly<{ planta: Planta; alTerminar: (mensaje: string | null) => void }>) {
   const [foto, setFoto] = useState<File | null>(null)
   const envio = useEnvio()
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const datos = new FormData()
     if (foto) datos.append('foto', foto)

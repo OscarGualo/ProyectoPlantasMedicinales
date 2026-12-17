@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { Check, FloppyDisk, PencilSimple, Plus, Trash, TreeStructure } from '@phosphor-icons/react'
+import { CheckIcon, FloppyDiskIcon, PencilSimpleIcon, PlusIcon, TrashIcon, TreeStructureIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { HuertoGestion, ParteCroquis, TipoCerca, TipoHuerto, TipoZona, Zona } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando } from '../../componentes/Estado'
@@ -36,13 +36,13 @@ const desdeZona = (z: Zona): ParteEditable => ({
   largo: String(z.geometria.largo),
 })
 
-const num = (v: string) => (v.trim() === '' ? NaN : Number(v))
+const num = (v: string) => (v.trim() === '' ? Number.NaN : Number(v))
 
 /**
  * HU-025: el líder indica el tipo de huerto, la cerca y las partes de su croquis (posición y medidas en metros).
  * Guardar crea una revisión; retirar una zona con cultivos activos exige reasignarlos antes (MSG-31).
  */
-export function Distribucion({ huerto, alGuardar }: { huerto: HuertoGestion; alGuardar: (h: HuertoGestion) => void }) {
+export function Distribucion({ huerto, alGuardar }: Readonly<{ huerto: HuertoGestion; alGuardar: (h: HuertoGestion) => void }>) {
   const [zonas, setZonas] = useState<Zona[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   // El configurador se vuelve a montar con la revisión nueva: el aviso de éxito vive aquí para no perderse.
@@ -56,7 +56,7 @@ export function Distribucion({ huerto, alGuardar }: { huerto: HuertoGestion; alG
   return (
     <section className="seccion" aria-labelledby="titulo-distribucion">
       <h2 id="titulo-distribucion" className="titulo-seccion">
-        <TreeStructure size={24} aria-hidden="true" />
+        <TreeStructureIcon size={24} aria-hidden="true" />
         Distribución del huerto
       </h2>
       <AvisoError>{error}</AvisoError>
@@ -75,12 +75,12 @@ export function Distribucion({ huerto, alGuardar }: { huerto: HuertoGestion; alG
   )
 }
 
-function Configurador({ huerto, zonas, alGuardar, alEditar }: {
+function Configurador({ huerto, zonas, alGuardar, alEditar }: Readonly<{
   huerto: HuertoGestion
   zonas: Zona[]
   alGuardar: (h: HuertoGestion, mensaje: string) => void
   alEditar: () => void
-}) {
+}>) {
   const [tipoHuerto, setTipoHuerto] = useState<TipoHuerto | ''>(huerto.tipoHuerto ?? '')
   const [tipoCerca, setTipoCerca] = useState<TipoCerca | ''>(huerto.tipoCerca ?? '')
   const [plantilla, setPlantilla] = useState(huerto.plantilla ?? '')
@@ -116,7 +116,7 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
     editar(clave)
   }
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     alEditar()
     let mensaje = ''
@@ -211,7 +211,7 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
                   <button type="button" className="boton boton-secundario boton-pequeno" aria-expanded={false}
                     aria-controls={`parte-${p.clave}`} onClick={() => editar(p.clave)}
                     aria-label={`Editar la parte ${p.codigo || 'sin código'}`}>
-                    <PencilSimple size={18} aria-hidden="true" />
+                    <PencilSimpleIcon size={18} aria-hidden="true" />
                     Editar
                   </button>
                 </div>
@@ -250,7 +250,7 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
                 ))}
               </div>
               <button type="button" className="boton boton-pequeno" onClick={() => setActiva(null)}>
-                <Check size={18} aria-hidden="true" />
+                <CheckIcon size={18} aria-hidden="true" />
                 Listo
               </button>
               </>
@@ -258,21 +258,21 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
               <button type="button" className="boton boton-secundario boton-pequeno"
                 onClick={() => { setPartes(partes.filter((x) => x.clave !== p.clave)); if (activa === p.clave) setActiva(null) }}
                 aria-label={`Retirar la parte ${p.codigo || 'sin código'}`}>
-                <Trash size={18} aria-hidden="true" />
+                <TrashIcon size={18} aria-hidden="true" />
                 Retirar
               </button>
             </li>
           ))}
         </ol>
         <button type="button" className="boton boton-secundario boton-pequeno" onClick={agregar}>
-          <Plus size={18} aria-hidden="true" />
+          <PlusIcon size={18} aria-hidden="true" />
           Agregar parte
         </button>
       </fieldset>
       </div>
 
       <div>
-        <BotonEnviar enviando={envio.enviando} icono={<FloppyDisk size={20} aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} icono={<FloppyDiskIcon size={20} aria-hidden="true" />}>
           Guardar distribución
         </BotonEnviar>
       </div>
@@ -281,11 +281,11 @@ function Configurador({ huerto, zonas, alGuardar, alEditar }: {
 }
 
 /** Plano del croquis visto desde arriba; la lista de partes es su alternativa textual. */
-function VistaCroquis({ partes, activa, alElegir }: {
+function VistaCroquis({ partes, activa, alElegir }: Readonly<{
   partes: ParteEditable[]
   activa: string | null
   alElegir: (clave: string) => void
-}) {
+}>) {
   const validas = useMemo(() => partes
     .map((p) => ({ ...p, nx: num(p.x), ny: num(p.y), na: num(p.ancho), nl: num(p.largo) }))
     .filter((p) => [p.nx, p.ny, p.na, p.nl].every(Number.isFinite) && p.na > 0 && p.nl > 0), [partes])

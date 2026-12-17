@@ -27,7 +27,7 @@ class Campanas {
     /** Las campañas se definen en hora de Ecuador continental (D-06). */
     static final ZoneId ZONA = ZoneId.of("America/Guayaquil");
 
-    private final CampanaRepositorio campanas;
+    private final CampanaRepositorio repositorio;
     private final MisionCampanaRepositorio misiones;
     private final JsonMapper json;
     private final Clock reloj;
@@ -35,14 +35,18 @@ class Campanas {
     /** Campaña que incluye el instante actual; si ninguna, la más reciente (consulta de resultados). */
     @Transactional(readOnly = true)
     Campana vigente() {
-        return campanas.vigentesEn(reloj.instant()).stream().findFirst()
-                .or(() -> campanas.todas().stream().findFirst())
-                .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
+        return vigenteAhora();
     }
 
     @Transactional(readOnly = true)
     Campana porId(Long id) {
-        return id == null ? vigente() : campanas.findById(id).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
+        return id == null ? vigenteAhora() : repositorio.findById(id).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
+    }
+
+    private Campana vigenteAhora() {
+        return repositorio.vigentesEn(reloj.instant()).stream().findFirst()
+                .or(() -> repositorio.todas().stream().findFirst())
+                .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
     }
 
     Criterios criterios(MisionCampana m) {

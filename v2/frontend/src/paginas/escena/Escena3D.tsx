@@ -16,6 +16,24 @@ export interface PropsEscena {
   alSeleccionar: (codigo: string) => void
 }
 
+function colorZona(tipo: Zona['tipo'], seleccionada: boolean, colores: Colores): string {
+  switch (tipo) {
+    case 'CULTIVO':
+      return seleccionada ? colores.sueloSeleccionado : colores.suelo
+    case 'CAMINO':
+      return colores.camino
+    case 'CERCA':
+      return colores.cerca
+    default:
+      return colores.bodega
+  }
+}
+
+function colorClasificacion(clasificacion: Cultivo['clasificacion'], colores: Colores): string {
+  if (clasificacion === 'CALIENTE') return colores.caliente
+  return clasificacion === 'FRIA' ? colores.fria : colores.neutro
+}
+
 interface Colores {
   terreno: string
   suelo: string
@@ -55,7 +73,7 @@ function leerColores(): Colores {
   }
 }
 
-export default function Escena3D({ zonas, cultivos, seleccionada, alSeleccionar }: PropsEscena) {
+export default function Escena3D({ zonas, cultivos, seleccionada, alSeleccionar }: Readonly<PropsEscena>) {
   const [colores] = useState(leerColores)
   const limites = useMemo(() => calcularLimites(zonas), [zonas])
   const cultivosPorZona = useMemo(() => {
@@ -100,23 +118,16 @@ export default function Escena3D({ zonas, cultivos, seleccionada, alSeleccionar 
   )
 }
 
-function ZonaMalla({ zona, cultivos, seleccionada, colores, alSeleccionar }: {
+function ZonaMalla({ zona, cultivos, seleccionada, colores, alSeleccionar }: Readonly<{
   zona: Zona
   cultivos: Cultivo[]
   seleccionada: boolean
   colores: Colores
   alSeleccionar: (codigo: string) => void
-}) {
+}>) {
   const { x, z, ancho, largo, alto } = zona.geometria
   const esCultivo = zona.tipo === 'CULTIVO'
-  const color =
-    zona.tipo === 'CULTIVO'
-      ? seleccionada ? colores.sueloSeleccionado : colores.suelo
-      : zona.tipo === 'CAMINO'
-        ? colores.camino
-        : zona.tipo === 'CERCA'
-          ? colores.cerca
-          : colores.bodega
+  const color = colorZona(zona.tipo, seleccionada, colores)
 
   function elegir(e: ThreeEvent<MouseEvent>) {
     e.stopPropagation()
@@ -150,8 +161,7 @@ function ZonaMalla({ zona, cultivos, seleccionada, colores, alSeleccionar }: {
       {esCultivo &&
         cultivos.map((c, i) => {
           const [mx, mz] = posicionMarcador(i, cultivos.length, ancho, largo)
-          const colorMarcador =
-            c.clasificacion === 'CALIENTE' ? colores.caliente : c.clasificacion === 'FRIA' ? colores.fria : colores.neutro
+          const colorMarcador = colorClasificacion(c.clasificacion, colores)
           return (
             <group key={c.id} position={[mx, alto, mz]}>
               <mesh position={[0, 0.18, 0]} onClick={elegir}>
@@ -201,7 +211,7 @@ function Controles({ cx, cz, maxDistancia }: { cx: number; cz: number; maxDistan
 }
 
 /** Rótulo de la zona dibujado en un lienzo como sprite: sin raíces de React adicionales ni fuentes externas. */
-function Rotulo({ texto, activo, colores, y }: { texto: string; activo: boolean; colores: Colores; y: number }) {
+function Rotulo({ texto, activo, colores, y }: Readonly<{ texto: string; activo: boolean; colores: Colores; y: number }>) {
   const textura = useMemo(() => {
     const lienzo = document.createElement('canvas')
     lienzo.width = 160

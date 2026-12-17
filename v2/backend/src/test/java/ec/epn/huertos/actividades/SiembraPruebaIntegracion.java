@@ -96,7 +96,10 @@ class SiembraPruebaIntegracion extends PruebaIntegracion {
         String clave = UUID.randomUUID().toString();
         String id = sembrar(mvc, l1, 1, "2026-10-10T08:00", clave, foto("F1.jpg", ImagenesPrueba.f1()))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString().replaceAll(".*?\"id\":(\\d+).*", "$1");
+                .andReturn().getResponse().getContentAsString();
+        java.util.regex.Matcher idCreado = java.util.regex.Pattern.compile("\"id\":(\\d+)").matcher(id);
+        assertThat(idCreado.find()).isTrue();
+        id = idCreado.group(1);
         sembrar(mvc, l1, 1, "2026-10-10T08:00", clave, foto("F1.jpg", ImagenesPrueba.f1()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(Long.parseLong(id)));

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Globe, PaperPlaneTilt, SealCheck, Trash, UploadSimple } from '@phosphor-icons/react'
+import { ArrowRightIcon, GlobeIcon, PaperPlaneTiltIcon, SealCheckIcon, TrashIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
 import type { EnvioHistorial, ExpedienteEnviado, HuertoGestion } from '../../api/tipos'
@@ -18,7 +18,7 @@ interface Respaldo {
 }
 
 /** Estado de la revisión vigente frente al MSP, envío con respaldos, publicación e historial (RV2-03). */
-export function RevisionFicha({ huerto, alCambiar }: { huerto: HuertoGestion; alCambiar: (h: HuertoGestion) => void }) {
+export function RevisionFicha({ huerto, alCambiar }: Readonly<{ huerto: HuertoGestion; alCambiar: (h: HuertoGestion) => void }>) {
   const [historial, setHistorial] = useState<EnvioHistorial[] | null>(null)
   const [errorHistorial, setErrorHistorial] = useState<string | null>(null)
 
@@ -35,7 +35,7 @@ export function RevisionFicha({ huerto, alCambiar }: { huerto: HuertoGestion; al
     <section className="seccion revision-ficha" aria-labelledby="titulo-revision">
       <div className="cabecera-seccion">
         <h2 id="titulo-revision" className="titulo-seccion">
-          <SealCheck size={24} aria-hidden="true" />
+          <SealCheckIcon size={24} aria-hidden="true" />
           Revisión del MSP y publicación
         </h2>
         <span className={`sello sello-ficha-${huerto.estado.toLowerCase()}`} data-testid="estado-ficha">
@@ -44,11 +44,11 @@ export function RevisionFicha({ huerto, alCambiar }: { huerto: HuertoGestion; al
       </div>
 
       {huerto.observacion && (
-        <div className="aviso aviso-info observacion-msp" role="status">
-          <p className="aviso-titulo">Observación del MSP</p>
+        <section className="aviso aviso-info observacion-msp" aria-labelledby="titulo-observacion-msp">
+          <p className="aviso-titulo" id="titulo-observacion-msp">Observación del MSP</p>
           <p>{huerto.observacion}</p>
           <p className="secundario">Corrige la ficha más abajo y vuelve a enviarla: el nuevo envío queda unido a esta observación.</p>
-        </div>
+        </section>
       )}
 
       <Explicacion huerto={huerto} />
@@ -85,7 +85,7 @@ export function RevisionFicha({ huerto, alCambiar }: { huerto: HuertoGestion; al
   )
 }
 
-function Explicacion({ huerto }: { huerto: HuertoGestion }) {
+function Explicacion({ huerto }: Readonly<{ huerto: HuertoGestion }>) {
   switch (huerto.estado) {
     case 'BORRADOR':
       return (
@@ -113,7 +113,7 @@ function Explicacion({ huerto }: { huerto: HuertoGestion }) {
     case 'PUBLICADO':
       return (
         <p className="con-icono">
-          <Globe size={20} aria-hidden="true" />
+          <GlobeIcon size={20} aria-hidden="true" />
           <span>
             Tu huerto está publicado con la revisión {huerto.revision}.{' '}
             <Link to={`/huertos/${huerto.id}`}>Ver la etiqueta pública</Link>. Si cambias un dato de la ficha, saldrá
@@ -131,7 +131,7 @@ function Explicacion({ huerto }: { huerto: HuertoGestion }) {
   }
 }
 
-function EnvioRevision({ huerto, alEnviar }: { huerto: HuertoGestion; alEnviar: (h: HuertoGestion) => void }) {
+function EnvioRevision({ huerto, alEnviar }: Readonly<{ huerto: HuertoGestion; alEnviar: (h: HuertoGestion) => void }>) {
   const [respaldos, setRespaldos] = useState<Respaldo[]>([])
   const [cargando, setCargando] = useState(false)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
@@ -174,7 +174,7 @@ function EnvioRevision({ huerto, alEnviar }: { huerto: HuertoGestion; alEnviar: 
     }
   }
 
-  async function enviar(e: FormEvent) {
+  async function enviar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(async () => {
       await api.post<ExpedienteEnviado>(`/api/huertos/${huerto.id}/expedientes`, {
@@ -226,7 +226,7 @@ function EnvioRevision({ huerto, alEnviar }: { huerto: HuertoGestion; alEnviar: 
                   onClick={() => quitar(x)}
                   aria-label={`Quitar el respaldo ${i + 1}`}
                 >
-                  <Trash size={18} aria-hidden="true" />
+                  <TrashIcon size={18} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -234,8 +234,9 @@ function EnvioRevision({ huerto, alEnviar }: { huerto: HuertoGestion; alEnviar: 
         )}
         <label className="respaldo-carga">
           <span className="con-icono">
-            <UploadSimple size={18} aria-hidden="true" />
-            {cargando ? 'Cargando la foto…' : respaldos.length === 0 ? 'Agregar respaldo' : 'Agregar otro respaldo'}
+            <UploadSimpleIcon size={18} aria-hidden="true" />
+            {cargando && 'Cargando la foto…'}
+            {!cargando && (respaldos.length === 0 ? 'Agregar respaldo' : 'Agregar otro respaldo')}
           </span>
           <input
             type="file"
@@ -254,7 +255,7 @@ function EnvioRevision({ huerto, alEnviar }: { huerto: HuertoGestion; alEnviar: 
       </div>
       <AvisoExito>{envio.exito}</AvisoExito>
       <div>
-        <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…" icono={<PaperPlaneTilt size={20} aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…" icono={<PaperPlaneTiltIcon size={20} aria-hidden="true" />}>
           {huerto.expedienteObservadoId ? 'Reenviar con la corrección' : 'Enviar a revisión'}
         </BotonEnviar>
       </div>
@@ -262,7 +263,7 @@ function EnvioRevision({ huerto, alEnviar }: { huerto: HuertoGestion; alEnviar: 
   )
 }
 
-function Publicar({ huerto, alPublicar }: { huerto: HuertoGestion; alPublicar: (h: HuertoGestion) => void }) {
+function Publicar({ huerto, alPublicar }: Readonly<{ huerto: HuertoGestion; alPublicar: (h: HuertoGestion) => void }>) {
   const envio = useEnvio()
 
   async function publicar() {
@@ -278,9 +279,9 @@ function Publicar({ huerto, alPublicar }: { huerto: HuertoGestion; alPublicar: (
       <AvisoError>{envio.error}</AvisoError>
       <AvisoExito>{envio.exito}</AvisoExito>
       <button type="button" className="boton" onClick={publicar} disabled={envio.enviando} aria-busy={envio.enviando}>
-        <Globe size={20} aria-hidden="true" />
+        <GlobeIcon size={20} aria-hidden="true" />
         Publicar en el mapa
-        <ArrowRight size={18} aria-hidden="true" />
+        <ArrowRightIcon size={18} aria-hidden="true" />
       </button>
     </div>
   )

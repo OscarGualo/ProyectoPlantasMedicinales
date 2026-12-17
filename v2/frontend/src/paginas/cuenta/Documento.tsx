@@ -1,14 +1,14 @@
 import { useId } from 'react'
-import { WarningCircle } from '@phosphor-icons/react'
+import { WarningCircleIcon } from '@phosphor-icons/react'
 import type { DocumentoVista } from '../../api/tipos'
 
 /** Texto versionado desplegable con su casilla de aceptación (RV2-02). */
-export function Documento({ documento, marcado, alCambiar, error }: {
+export function Documento({ documento, marcado, alCambiar, error }: Readonly<{
   documento: DocumentoVista
   marcado: boolean
   alCambiar: (marcado: boolean) => void
   error?: string | null
-}) {
+}>) {
   const id = useId()
   return (
     <div className="documento">
@@ -32,7 +32,7 @@ export function Documento({ documento, marcado, alCambiar, error }: {
       </label>
       {error && (
         <p className="campo-error" id={`${id}-error`}>
-          <WarningCircle size={16} weight="fill" aria-hidden="true" />
+          <WarningCircleIcon size={16} weight="fill" aria-hidden="true" />
           {error}
         </p>
       )}

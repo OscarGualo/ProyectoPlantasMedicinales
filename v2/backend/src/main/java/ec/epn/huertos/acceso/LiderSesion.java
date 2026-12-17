@@ -26,7 +26,7 @@ public final class LiderSesion implements UserDetails, CredentialsContainer {
 
     LiderSesion(Usuario u) {
         this.id = u.getId();
-        this.usuario = u.getUsuario();
+        this.usuario = u.getNombreUsuario();
         this.nombre = u.getNombre();
         this.activo = u.isActivo();
         this.hashContrasena = u.getHashContrasena();

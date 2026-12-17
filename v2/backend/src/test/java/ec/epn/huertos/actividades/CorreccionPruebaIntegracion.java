@@ -102,7 +102,7 @@ public class CorreccionPruebaIntegracion extends PruebaIntegracion {
         assertThat(versiones.get(1)).containsEntry("fecha", "11/10/2026")
                 .containsEntry("motivo", "Fecha registrada por error")
                 .containsEntry("autor_id", 1L);
-        assertThat(versiones.get(1).get("foto_id")).isEqualTo(versiones.get(0).get("foto_id"));
+        assertThat(versiones.get(1)).containsEntry("foto_id", versiones.get(0).get("foto_id"));
     }
 
     @Test
@@ -168,7 +168,7 @@ public class CorreccionPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.fechaHechoLocal").value("2026-10-10T08:00"));
         List<Map<String, Object>> versiones = versionesDe(a1);
-        assertThat(versiones.get(1).get("foto_id")).isNotEqualTo(versiones.get(0).get("foto_id"));
+        assertThat(versiones.get(1)).containsKey("foto_id").doesNotContainEntry("foto_id", versiones.get(0).get("foto_id"));
     }
 
     @Test

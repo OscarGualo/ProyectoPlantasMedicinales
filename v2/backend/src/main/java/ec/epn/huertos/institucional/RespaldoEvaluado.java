@@ -11,8 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-import java.time.Instant;
-
 /** Versión exacta de un respaldo incluida en un expediente de hito. */
 @Entity
 @Immutable

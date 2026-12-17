@@ -20,9 +20,9 @@ public class ReglaPreparacion implements ReglaLunarPorEtapa {
 
     public static final String REGLA = "La preparación de la tierra se realiza en luna oscura (RV2-12.1).";
 
-    public static final String CODIGO = "LUNA_PREPARACION";
+    public static final String CODIGO_REGLA = "LUNA_PREPARACION";
 
-    public static final int VERSION = 1;
+    public static final int VERSION_REGLA = 1;
 
     private static final String LABOR = "preparación de la tierra";
 
@@ -35,12 +35,12 @@ public class ReglaPreparacion implements ReglaLunarPorEtapa {
 
     @Override
     public String codigo() {
-        return CODIGO;
+        return CODIGO_REGLA;
     }
 
     @Override
     public int version() {
-        return VERSION;
+        return VERSION_REGLA;
     }
 
     @Override

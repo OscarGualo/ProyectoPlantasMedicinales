@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowBendDownRight, ChatsCircle, ClockCounterClockwise, Gavel, NotePencil, PencilSimple, Scroll, ShieldWarning } from '@phosphor-icons/react'
+import { ArrowBendDownRightIcon, ChatsCircleIcon, ClockCounterClockwiseIcon, GavelIcon, NotePencilIcon, PencilSimpleIcon, ScrollIcon, ShieldWarningIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { agruparHilos, CONTENIDO_MAXIMO, ESTADOS_APORTE, fechaForo, MOTIVO_MAXIMO, REGLA_MAXIMA, TITULO_MAXIMO, type Hilo } from '../../api/foro'
 import type { AporteEnviado, AportePublico, AporteVista, DecisionForoVista, DocumentoVista, MisAportes } from '../../api/tipos'
 import { tieneFacultad } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Esqueleto, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { useEnvio } from '../gestion/useEnvio'
 import { BotonEnviar } from '../gestion/BotonEnviar'
@@ -95,7 +96,7 @@ export function Foro() {
 
       {moderador && (
         <aside className="aviso-moderacion" aria-label="Moderación posterior">
-          <ShieldWarning size={24} aria-hidden="true" />
+          <ShieldWarningIcon size={24} aria-hidden="true" />
           <div>
             <p><strong>Moderas el foro público.</strong> Cada aporte ya pasó por la revisión previa del líder de su comunidad.</p>
             <p className="secundario">
@@ -107,15 +108,14 @@ export function Foro() {
 
       <Reglas reglas={mios?.reglas ?? reglas} aceptadas={mios?.reglasAceptadas ?? null} alAceptar={recargarMios} />
 
-      {sesion.autenticado && mios && (
-        mios.comunidades.length === 0 ? (
-          <AvisoInfo>
-            Para escribir en el foro necesitas pertenecer a una comunidad. Solicítalo desde{' '}
-            <Link to="/cuenta">tu cuenta</Link>.
-          </AvisoInfo>
-        ) : habilitado ? (
-          <NuevoTema comunidades={mios.comunidades} alEnviar={recargarMios} />
-        ) : null
+      {sesion.autenticado && mios?.comunidades.length === 0 && (
+        <AvisoInfo>
+          Para escribir en el foro necesitas pertenecer a una comunidad. Solicítalo desde{' '}
+          <Link to="/cuenta">tu cuenta</Link>.
+        </AvisoInfo>
+      )}
+      {sesion.autenticado && mios && mios.comunidades.length > 0 && habilitado && (
+        <NuevoTema comunidades={mios.comunidades} alEnviar={recargarMios} />
       )}
       {!sesion.autenticado && (
         <p className="secundario">
@@ -124,15 +124,15 @@ export function Foro() {
       )}
 
       <section className="seccion" aria-labelledby="titulo-hilos">
-        <h2 id="titulo-hilos" className="titulo-seccion"><ChatsCircle size={24} aria-hidden="true" /> Temas publicados</h2>
+        <h2 id="titulo-hilos" className="titulo-seccion"><ChatsCircleIcon size={24} aria-hidden="true" /> Temas publicados</h2>
         <AvisoError>{error}</AvisoError>
         {!hilos && !error && (
           <div className="hilos" aria-hidden="true">
             {[0, 1, 2].map((i) => <Esqueleto key={i} alto={96} />)}
           </div>
         )}
-        {hilos && hilos.length === 0 && (
-          <Vacio titulo="Aún no hay temas publicados" icono={<ChatsCircle size={28} aria-hidden="true" />}>
+        {hilos?.length === 0 && (
+          <Vacio titulo="Aún no hay temas publicados" icono={<ChatsCircleIcon size={28} aria-hidden="true" />}>
             Cuando el líder de una comunidad apruebe el primer tema, aparecerá aquí.
           </Vacio>
         )}
@@ -147,7 +147,7 @@ export function Foro() {
         {hayMas && (
           <button type="button" className="boton boton-secundario" onClick={verAnteriores} disabled={cargandoMas}
             aria-busy={cargandoMas}>
-            <ClockCounterClockwise size={18} aria-hidden="true" />
+            <ClockCounterClockwiseIcon size={18} aria-hidden="true" />
             {cargandoMas ? 'Cargando…' : 'Ver temas anteriores'}
           </button>
         )}
@@ -162,11 +162,11 @@ export function Foro() {
 }
 
 /** RF-081 y HU-070 CA-02: texto vigente de las reglas y quién revisa y quién modera. */
-function Reglas({ reglas, aceptadas, alAceptar }: {
+function Reglas({ reglas, aceptadas, alAceptar }: Readonly<{
   reglas: DocumentoVista | null
   aceptadas: boolean | null
   alAceptar: () => Promise<void>
-}) {
+}>) {
   const { refrescar } = useSesion()
   const envio = useEnvio()
   async function aceptar() {
@@ -182,7 +182,7 @@ function Reglas({ reglas, aceptadas, alAceptar }: {
     <section className="reglas-foro" aria-labelledby="titulo-reglas">
       <details className="documento" open={aceptadas === false}>
         <summary>
-          <Scroll size={20} aria-hidden="true" />
+          <ScrollIcon size={20} aria-hidden="true" />
           <span id="titulo-reglas">Reglas de participación</span>
           {reglas && <span className="version-reglas">versión {reglas.version}</span>}
         </summary>
@@ -206,12 +206,12 @@ function Reglas({ reglas, aceptadas, alAceptar }: {
   )
 }
 
-function SelectorComunidad({ comunidades, valor, alCambiar, error }: {
+function SelectorComunidad({ comunidades, valor, alCambiar, error }: Readonly<{
   comunidades: { id: number; nombre: string | null }[]
   valor: string
   alCambiar: (v: string) => void
   error: string | null
-}) {
+}>) {
   if (comunidades.length <= 1) return null
   return (
     <Campo etiqueta="Escribes como integrante de" obligatorio error={error}
@@ -226,14 +226,14 @@ function SelectorComunidad({ comunidades, valor, alCambiar, error }: {
 }
 
 /** HU-038: tema nuevo, pendiente del líder de la comunidad elegida (MSG-40). */
-function NuevoTema({ comunidades, alEnviar }: { comunidades: { id: number; nombre: string | null }[]; alEnviar: () => Promise<void> }) {
+function NuevoTema({ comunidades, alEnviar }: Readonly<{ comunidades: { id: number; nombre: string | null }[]; alEnviar: () => Promise<void> }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [comunidad, setComunidad] = useState(String(comunidades[0].id))
   const [titulo, setTitulo] = useState('')
   const [contenido, setContenido] = useState('')
 
-  async function enviar(e: FormEvent) {
+  async function enviar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<AporteEnviado>('/api/foro/temas',
       { comunidadId: Number(comunidad), titulo, contenido }), '')
@@ -247,7 +247,7 @@ function NuevoTema({ comunidades, alEnviar }: { comunidades: { id: number; nombr
 
   return (
     <section className="seccion" aria-labelledby="titulo-nuevo-tema">
-      <h2 id="titulo-nuevo-tema" className="titulo-seccion"><NotePencil size={24} aria-hidden="true" /> Proponer un tema</h2>
+      <h2 id="titulo-nuevo-tema" className="titulo-seccion"><NotePencilIcon size={24} aria-hidden="true" /> Proponer un tema</h2>
       <form ref={formulario} className="formulario" onSubmit={enviar} noValidate>
         <AvisoError>{envio.errorGeneral}</AvisoError>
         <SelectorComunidad comunidades={comunidades} valor={comunidad} alCambiar={setComunidad} error={envio.errorDe('comunidadId')} />
@@ -261,7 +261,7 @@ function NuevoTema({ comunidades, alEnviar }: { comunidades: { id: number; nombr
             value={contenido} onChange={(e) => setContenido(e.target.value)} />}
         </Campo>
         <div className="acciones-fila">
-          <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…" icono={<NotePencil size={18} aria-hidden="true" />}>
+          <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…" icono={<NotePencilIcon size={18} aria-hidden="true" />}>
             Enviar a revisión
           </BotonEnviar>
           <AvisoExito>{envio.exito}</AvisoExito>
@@ -271,7 +271,7 @@ function NuevoTema({ comunidades, alEnviar }: { comunidades: { id: number; nombr
   )
 }
 
-function Autoria({ aporte }: { aporte: AportePublico }) {
+function Autoria({ aporte }: Readonly<{ aporte: AportePublico }>) {
   return (
     <p className="autoria-aporte">
       <strong>{aporte.autor}</strong> · {aporte.comunidad} · <time dateTime={aporte.publicadoEn}>{fechaForo(aporte.publicadoEn)}</time>
@@ -279,13 +279,13 @@ function Autoria({ aporte }: { aporte: AportePublico }) {
   )
 }
 
-function HiloForo({ hilo, comunidades, moderador, alResponder, alRetirar }: {
+function HiloForo({ hilo, comunidades, moderador, alResponder, alRetirar }: Readonly<{
   hilo: Hilo
   comunidades: { id: number; nombre: string | null }[]
   moderador: boolean
   alResponder: () => Promise<void>
   alRetirar: () => Promise<void>
-}) {
+}>) {
   const { tema, respuestas } = hilo
   return (
     <li className="hilo">
@@ -299,7 +299,7 @@ function HiloForo({ hilo, comunidades, moderador, alResponder, alRetirar }: {
         <ol className="respuestas" aria-label={`Respuestas a «${tema.tema}»`}>
           {respuestas.map((r) => (
             <li key={r.id} className="respuesta">
-              <ArrowBendDownRight size={18} aria-hidden="true" className="respuesta-marca" />
+              <ArrowBendDownRightIcon size={18} aria-hidden="true" className="respuesta-marca" />
               <div>
                 <Autoria aporte={r} />
                 <p className="texto-aporte">{r.texto}</p>
@@ -315,18 +315,18 @@ function HiloForo({ hilo, comunidades, moderador, alResponder, alRetirar }: {
 }
 
 /** HU-071: respuesta pendiente del líder de la comunidad de quien responde. */
-function Responder({ temaId, comunidades, alEnviar }: {
+function Responder({ temaId, comunidades, alEnviar }: Readonly<{
   temaId: number
   comunidades: { id: number; nombre: string | null }[]
   alEnviar: () => Promise<void>
-}) {
+}>) {
   const [abierto, setAbierto] = useState(false)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [comunidad, setComunidad] = useState(String(comunidades[0].id))
   const [contenido, setContenido] = useState('')
 
-  async function enviar(e: FormEvent) {
+  async function enviar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<AporteEnviado>(`/api/foro/temas/${temaId}/respuestas`,
       { comunidadId: Number(comunidad), contenido }), '')
@@ -342,7 +342,7 @@ function Responder({ temaId, comunidades, alEnviar }: {
     return (
       <div className="acciones-fila">
         <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setAbierto(true)}>
-          <ArrowBendDownRight size={18} aria-hidden="true" /> Responder
+          <ArrowBendDownRightIcon size={18} aria-hidden="true" /> Responder
         </button>
         <AvisoExito>{envio.exito}</AvisoExito>
       </div>
@@ -354,7 +354,7 @@ function Responder({ temaId, comunidades, alEnviar }: {
       <SelectorComunidad comunidades={comunidades} valor={comunidad} alCambiar={setComunidad} error={envio.errorDe('comunidadId')} />
       <Campo etiqueta="Tu respuesta" obligatorio error={envio.errorDe('contenido')}>
         {(p) => <textarea {...p} data-campo="contenido" className="control" rows={3} maxLength={CONTENIDO_MAXIMO}
-          value={contenido} onChange={(e) => setContenido(e.target.value)} autoFocus />}
+          value={contenido} onChange={(e) => setContenido(e.target.value)} ref={enfocarAlAparecer} />}
       </Campo>
       <div className="acciones-fila">
         <BotonEnviar enviando={envio.enviando} textoEnviando="Enviando…">Enviar a revisión</BotonEnviar>
@@ -365,14 +365,14 @@ function Responder({ temaId, comunidades, alEnviar }: {
 }
 
 /** HU-075: retiro del moderador con la regla aplicada y su motivo; se confirma porque saca el hilo del foro. */
-function Retiro({ aporteId, esTema, alRetirar }: { aporteId: number; esTema: boolean; alRetirar: () => Promise<void> }) {
+function Retiro({ aporteId, esTema, alRetirar }: Readonly<{ aporteId: number; esTema: boolean; alRetirar: () => Promise<void> }>) {
   const [abierto, setAbierto] = useState(false)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [regla, setRegla] = useState('')
   const [motivo, setMotivo] = useState('')
 
-  async function retirar(e: FormEvent) {
+  async function retirar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<DecisionForoVista>(`/api/foro/aportes/${aporteId}/retiro`,
       { reglaAplicada: regla, motivo }), 'Aporte retirado del foro público.')
@@ -382,7 +382,7 @@ function Retiro({ aporteId, esTema, alRetirar }: { aporteId: number; esTema: boo
   if (!abierto) {
     return (
       <button type="button" className="boton boton-tenue boton-pequeno boton-retiro" onClick={() => setAbierto(true)}>
-        <ShieldWarning size={18} aria-hidden="true" /> Retirar {esTema ? 'tema' : 'respuesta'}
+        <ShieldWarningIcon size={18} aria-hidden="true" /> Retirar {esTema ? 'tema' : 'respuesta'}
       </button>
     )
   }
@@ -396,7 +396,7 @@ function Retiro({ aporteId, esTema, alRetirar }: { aporteId: number; esTema: boo
       <Campo etiqueta="Regla aplicada" obligatorio error={envio.errorDe('reglaAplicada')}
         ayuda="Por ejemplo, «Indicación medicinal sin fuente autorizada».">
         {(p) => <input {...p} data-campo="reglaAplicada" className="control" maxLength={REGLA_MAXIMA} value={regla}
-          onChange={(e) => setRegla(e.target.value)} autoFocus />}
+          onChange={(e) => setRegla(e.target.value)} ref={enfocarAlAparecer} />}
       </Campo>
       <Campo etiqueta="Motivo" obligatorio error={envio.errorDe('motivo')}>
         {(p) => <textarea {...p} data-campo="motivo" className="control" rows={2} maxLength={MOTIVO_MAXIMO} value={motivo}
@@ -404,7 +404,7 @@ function Retiro({ aporteId, esTema, alRetirar }: { aporteId: number; esTema: boo
       </Campo>
       <div className="acciones-fila">
         <button type="submit" className="boton boton-peligro" disabled={envio.enviando} aria-busy={envio.enviando}>
-          <Gavel size={18} aria-hidden="true" /> {envio.enviando ? 'Retirando…' : 'Confirmar retiro'}
+          <GavelIcon size={18} aria-hidden="true" /> {envio.enviando ? 'Retirando…' : 'Confirmar retiro'}
         </button>
         <button type="button" className="boton boton-tenue" onClick={() => setAbierto(false)}>Cancelar</button>
       </div>
@@ -413,16 +413,16 @@ function Retiro({ aporteId, esTema, alRetirar }: { aporteId: number; esTema: boo
 }
 
 /** HU-072 y HU-074: estado de cada versión de mis aportes, con el motivo de un rechazo o retiro, y su edición. */
-function MisAportesSeccion({ aportes, habilitado, alEditar }: {
+function MisAportesSeccion({ aportes, habilitado, alEditar }: Readonly<{
   aportes: AporteVista[]
   habilitado: boolean
   alEditar: () => Promise<void>
-}) {
+}>) {
   return (
     <section className="seccion" aria-labelledby="titulo-mis-aportes">
-      <h2 id="titulo-mis-aportes" className="titulo-seccion"><PencilSimple size={24} aria-hidden="true" /> Mis aportes</h2>
+      <h2 id="titulo-mis-aportes" className="titulo-seccion"><PencilSimpleIcon size={24} aria-hidden="true" /> Mis aportes</h2>
       {aportes.length === 0 ? (
-        <Vacio titulo="Aún no has enviado aportes" icono={<NotePencil size={28} aria-hidden="true" />}>
+        <Vacio titulo="Aún no has enviado aportes" icono={<NotePencilIcon size={28} aria-hidden="true" />}>
           Propón un tema o responde uno publicado; aquí verás si ya se publicó o si requiere cambios.
         </Vacio>
       ) : (
@@ -434,8 +434,8 @@ function MisAportesSeccion({ aportes, habilitado, alEditar }: {
   )
 }
 
-function MiAporte({ aporte: a, habilitado, alEditar }: { aporte: AporteVista; habilitado: boolean; alEditar: () => Promise<void> }) {
-  const ultima = a.versiones[a.versiones.length - 1]
+function MiAporte({ aporte: a, habilitado, alEditar }: Readonly<{ aporte: AporteVista; habilitado: boolean; alEditar: () => Promise<void> }>) {
+  const [ultima] = a.versiones.slice(-1)
   const esRespuesta = a.temaId !== null
   const [editando, setEditando] = useState(false)
   const formulario = useRef<HTMLFormElement>(null)
@@ -443,7 +443,7 @@ function MiAporte({ aporte: a, habilitado, alEditar }: { aporte: AporteVista; ha
   const [titulo, setTitulo] = useState(ultima.titulo ?? '')
   const [contenido, setContenido] = useState(ultima.contenido)
 
-  async function editar(e: FormEvent) {
+  async function editar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.put<AporteEnviado>(`/api/foro/aportes/${a.id}`,
       { titulo: esRespuesta ? null : titulo, contenido, versionEsperada: ultima.numero }), '')
@@ -511,7 +511,7 @@ function MiAporte({ aporte: a, habilitado, alEditar }: { aporte: AporteVista; ha
         <div className="acciones-fila">
           {a.editable && habilitado && (
             <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setEditando(true)}>
-              <PencilSimple size={18} aria-hidden="true" /> {ultima.estado === 'RECHAZADA' ? 'Corregir' : 'Editar'}
+              <PencilSimpleIcon size={18} aria-hidden="true" /> {ultima.estado === 'RECHAZADA' ? 'Corregir' : 'Editar'}
             </button>
           )}
           <AvisoExito>{envio.exito}</AvisoExito>

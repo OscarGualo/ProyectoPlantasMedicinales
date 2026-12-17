@@ -1,5 +1,4 @@
-import type { IdFoto } from './medios'
-import type { VIDEOS } from './medios'
+import type { IdFoto, VIDEOS } from './medios'
 
 /**
  * Presentación visual de cada lección de Aprender (REDISENO §5): ruta propia, etapa y fotografía que distingue la
@@ -56,9 +55,9 @@ const RESPALDO: Practica = {
 }
 
 export function practicaDe(codigo: string): Practica {
-  return PRACTICAS.find((p) => p.codigo === codigo) ?? { ...RESPALDO, codigo, slug: codigo.toLowerCase().replace(/_/g, '-') }
+  return PRACTICAS.find((p) => p.codigo === codigo) ?? { ...RESPALDO, codigo, slug: codigo.toLowerCase().replaceAll('_', '-') }
 }
 
 export function practicaPorSlug(slug: string): Practica | undefined {
-  return PRACTICAS.find((p) => p.slug === slug) ?? PRACTICAS.find((p) => p.codigo.toLowerCase().replace(/_/g, '-') === slug)
+  return PRACTICAS.find((p) => p.slug === slug) ?? PRACTICAS.find((p) => p.codigo.toLowerCase().replaceAll('_', '-') === slug)
 }

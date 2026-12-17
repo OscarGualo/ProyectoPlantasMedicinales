@@ -11,9 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-import java.time.Instant;
-import java.util.UUID;
-
 /** Referencia exacta a la revisión de un hecho, su foto, su clip o un control que sustenta el respaldo. */
 @Entity
 @Immutable

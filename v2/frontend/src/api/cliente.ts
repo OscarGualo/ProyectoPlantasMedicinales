@@ -69,9 +69,8 @@ function leerCookie(nombre: string): string | null {
 
 type Cuerpo = FormData | object | undefined
 
-async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo, reintentoSesion = false): Promise<T> {
-  const generacion = generacionSesion
-  const cuenta = cuentaSesion
+/** Opciones de fetch: cuerpo JSON o multipart y, en las escrituras, el token CSRF de la cookie. */
+function opcionesDe(metodo: string, cuerpo: Cuerpo): RequestInit {
   const cabeceras: Record<string, string> = { Accept: 'application/json' }
   let body: BodyInit | undefined
   if (cuerpo instanceof FormData) {
@@ -84,46 +83,63 @@ async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo, reint
     const token = leerCookie('XSRF-TOKEN')
     if (token) cabeceras['X-XSRF-TOKEN'] = token
   }
+  return { method: metodo, headers: cabeceras, body, credentials: 'same-origin' }
+}
+
+/** Una respuesta que llega después de cambiar de sesión no se aplica a la sesión nueva. */
+function exigirMismaSesion(ruta: string, generacion: number): void {
+  if (ruta !== '/api/sesion' && generacion !== generacionSesion) {
+    throw new ErrorApi(0, 'SOLICITUD_SUPERADA', 'La sesión cambió durante esta solicitud. Vuelve a consultar la pantalla.', null)
+  }
+}
+
+/**
+ * Ante MSG-02 con una sesión que el cliente creía vigente, pregunta al servidor: si terminó, avisa a la interfaz;
+ * si sigue siendo la misma, indica que se puede repetir una sola vez la lectura.
+ */
+async function repetirTrasMsg02(error: ErrorApi, metodo: string, ruta: string, generacion: number,
+  cuenta: number | null, reintentoSesion: boolean): Promise<boolean> {
+  if (error.codigo !== 'MSG-02' || ruta === '/api/sesion' || cuenta === null || transicionSesion
+    || generacion !== generacionSesion) return false
+  const activa = await comprobarSesion(generacion, cuenta)
+  if (generacion !== generacionSesion) return false
+  if (activa === false) {
+    window.dispatchEvent(new CustomEvent(SESION_FINALIZADA, { detail: generacion }))
+    return false
+  }
+  return activa === true && metodo === 'GET' && !reintentoSesion
+}
+
+async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo, reintentoSesion = false): Promise<T> {
+  const generacion = generacionSesion
+  const cuenta = cuentaSesion
 
   let respuesta: Response
   try {
-    respuesta = await fetch(ruta, { method: metodo, headers: cabeceras, body, credentials: 'same-origin' })
+    respuesta = await fetch(ruta, opcionesDe(metodo, cuerpo))
   } catch {
     // Una lectura fallida no cambia nada; una escritura pudo llegar al servidor sin que veamos la respuesta.
     if (metodo === 'GET') throw new ErrorApi(0, 'SIN_CONEXION', MENSAJE_SIN_CONEXION, null)
     throw new ErrorApi(0, 'MSG-44', MSG_44, null)
   }
 
-  if (ruta !== '/api/sesion' && generacion !== generacionSesion) {
-    throw new ErrorApi(0, 'SOLICITUD_SUPERADA', 'La sesión cambió durante esta solicitud. Vuelve a consultar la pantalla.', null)
-  }
+  exigirMismaSesion(ruta, generacion)
   if (respuesta.status === 204) return undefined as T
   const datos = await respuesta.json().catch(() => null)
-  if (ruta !== '/api/sesion' && generacion !== generacionSesion) {
-    throw new ErrorApi(0, 'SOLICITUD_SUPERADA', 'La sesión cambió durante esta solicitud. Vuelve a consultar la pantalla.', null)
+  exigirMismaSesion(ruta, generacion)
+  if (respuesta.ok) return datos as T
+
+  const error = new ErrorApi(
+    respuesta.status,
+    datos?.codigo ?? 'ERROR',
+    datos?.mensaje ?? 'Ocurrió un error inesperado. Inténtalo nuevamente.',
+    datos?.campo ?? null,
+  )
+  if (await repetirTrasMsg02(error, metodo, ruta, generacion, cuenta, reintentoSesion)) {
+    // Repite una sola lectura cuando el servidor confirma que sigue existiendo la misma sesión.
+    return solicitar<T>(metodo, ruta, cuerpo, true)
   }
-  if (!respuesta.ok) {
-    const error = new ErrorApi(
-      respuesta.status,
-      datos?.codigo ?? 'ERROR',
-      datos?.mensaje ?? 'Ocurrió un error inesperado. Inténtalo nuevamente.',
-      datos?.campo ?? null,
-    )
-    if (error.codigo === 'MSG-02' && ruta !== '/api/sesion' && cuenta !== null && !transicionSesion
-      && generacion === generacionSesion) {
-      const activa = await comprobarSesion(generacion, cuenta)
-      if (generacion === generacionSesion) {
-        if (activa === false) {
-          window.dispatchEvent(new CustomEvent(SESION_FINALIZADA, { detail: generacion }))
-        } else if (activa === true && metodo === 'GET' && !reintentoSesion) {
-          // Repite una sola lectura cuando el servidor confirma que sigue existiendo la misma sesión.
-          return solicitar<T>(metodo, ruta, cuerpo, true)
-        }
-      }
-    }
-    throw error
-  }
-  return datos as T
+  throw error
 }
 
 export const api = {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { ArrowDown, ArrowUp, ListNumbers, Trophy, UsersThree } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowUpIcon, ListNumbersIcon, TrophyIcon, UsersThreeIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { etiquetaCausa, useLeccionesPorVersion } from '../../api/juego'
 import type { AjustePublico, CampanaPublica, FilaRanking, RankingVista } from '../../api/tipos'
@@ -56,11 +56,11 @@ export function Ranking() {
         <>
           <section className="seccion" aria-labelledby="titulo-huertos-ranking">
             <h2 id="titulo-huertos-ranking" className="titulo-seccion">
-              <Trophy size={24} aria-hidden="true" /> Huertos
+              <TrophyIcon size={24} aria-hidden="true" /> Huertos
             </h2>
             <p className="secundario criterio-ranking">{ranking.criterio}</p>
             {ranking.huertos.length === 0 ? (
-              <Vacio titulo="Aún no hay huertos con puntos verificados" icono={<Trophy size={28} aria-hidden="true" />}>
+              <Vacio titulo="Aún no hay huertos con puntos verificados" icono={<TrophyIcon size={28} aria-hidden="true" />}>
                 Cuando el MSP verifique el primer hito de un huerto publicado, aparecerá aquí.
               </Vacio>
             ) : (
@@ -72,11 +72,11 @@ export function Ranking() {
 
           <section className="seccion" aria-labelledby="titulo-comunidades-ranking">
             <h2 id="titulo-comunidades-ranking" className="titulo-seccion">
-              <UsersThree size={24} aria-hidden="true" /> Comunidades
+              <UsersThreeIcon size={24} aria-hidden="true" /> Comunidades
             </h2>
             <p className="secundario criterio-ranking">{ranking.criterioComunidades}</p>
             {ranking.comunidades.length === 0 ? (
-              <Vacio titulo="Aún no hay comunidades en el ranking" icono={<UsersThree size={28} aria-hidden="true" />} />
+              <Vacio titulo="Aún no hay comunidades en el ranking" icono={<UsersThreeIcon size={28} aria-hidden="true" />} />
             ) : (
               <ol className="ranking ranking-comunidades">
                 {ranking.comunidades.map((x) => (
@@ -98,7 +98,7 @@ export function Ranking() {
       {campana && campana.misiones.length > 0 && (
         <section className="seccion" aria-labelledby="titulo-misiones-campana">
           <h2 id="titulo-misiones-campana" className="titulo-seccion">
-            <ListNumbers size={24} aria-hidden="true" /> Misiones de la campaña
+            <ListNumbersIcon size={24} aria-hidden="true" /> Misiones de la campaña
           </h2>
           <ol className="misiones-campana">
             {campana.misiones.map((m) => {
@@ -124,7 +124,7 @@ export function Ranking() {
   )
 }
 
-function FilaHuerto({ fila: h, orden }: { fila: FilaRanking; orden: number }) {
+function FilaHuerto({ fila: h, orden }: Readonly<{ fila: FilaRanking; orden: number }>) {
   return (
     <li className="revelar" style={{ '--orden': orden } as CSSProperties}>
       <div className="ranking-fila">
@@ -139,7 +139,7 @@ function FilaHuerto({ fila: h, orden }: { fila: FilaRanking; orden: number }) {
         <details className="ajustes-publicos">
           <summary>Cambios de puntaje ({h.ajustes.length})</summary>
           <ul>
-            {h.ajustes.map((a, i) => <FilaAjuste key={i} ajuste={a} />)}
+            {h.ajustes.map((a) => <FilaAjuste key={`${a.instante}-${a.mision}-${a.causa}`} ajuste={a} />)}
           </ul>
         </details>
       )}
@@ -147,12 +147,12 @@ function FilaHuerto({ fila: h, orden }: { fila: FilaRanking; orden: number }) {
   )
 }
 
-function FilaAjuste({ ajuste: a }: { ajuste: AjustePublico }) {
+function FilaAjuste({ ajuste: a }: Readonly<{ ajuste: AjustePublico }>) {
   const sube = a.variacion > 0
   return (
     <li>
       <span className={`variacion ${sube ? 'variacion-sube' : 'variacion-baja'}`}>
-        {sube ? <ArrowUp size={16} aria-hidden="true" /> : <ArrowDown size={16} aria-hidden="true" />}
+        {sube ? <ArrowUpIcon size={16} aria-hidden="true" /> : <ArrowDownIcon size={16} aria-hidden="true" />}
         {sube ? '+' : '−'}{Math.abs(a.variacion)}
       </span>
       <span>

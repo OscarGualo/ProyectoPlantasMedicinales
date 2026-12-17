@@ -69,7 +69,7 @@ public class ServicioAsignaciones {
     @Transactional(readOnly = true)
     public Optional<Long> idDeCuenta(String usuario) {
         return usuario == null ? Optional.empty()
-                : usuarios.findByUsuario(usuario.trim().toLowerCase(java.util.Locale.ROOT)).map(Usuario::getId);
+                : usuarios.findByNombreUsuario(usuario.trim().toLowerCase(java.util.Locale.ROOT)).map(Usuario::getId);
     }
 
     /** Nombre de presentación de una cuenta (bandejas de solicitudes y asignaciones). */
@@ -88,7 +88,7 @@ public class ServicioAsignaciones {
 
     public AsignacionVista vista(Asignacion a) {
         Usuario u = usuarios.findById(a.getUsuarioId()).orElseThrow();
-        return new AsignacionVista(a.getId(), a.getUsuarioId(), u.getUsuario(), u.getNombre(), a.getPermiso(),
+        return new AsignacionVista(a.getId(), a.getUsuarioId(), u.getNombreUsuario(), u.getNombre(), a.getPermiso(),
                 a.getHuertoId(), a.getComunidadId(), a.getAmbitoTerritorial(), a.getReferencia(),
                 a.getRegistradaPor(), a.getDesde(), a.getHasta(), a.getRevocadaEn(), a.getRevocadaPor(),
                 a.getMotivoRevocacion(), a.vigenteEn(reloj.instant()));

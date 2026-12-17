@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ClosedCaptioning, Play } from '@phosphor-icons/react'
+import { ClosedCaptioningIcon, PlayIcon } from '@phosphor-icons/react'
 import { VIDEOS } from '../datos/medios'
 
 interface Props {
@@ -17,7 +17,7 @@ function duracion(s: number) {
  * pulsar, el reproductor nativo con subtítulos en español; la transcripción y la descripción de lo que se ve quedan
  * junto al video. Sin reproducción automática al cargar la página.
  */
-export function VideoBajoDemanda({ video, nivelTitulo: Titulo = 'h3' }: Props) {
+export function VideoBajoDemanda({ video, nivelTitulo: Titulo = 'h3' }: Readonly<Props>) {
   const v = VIDEOS[video]
   const [activo, setActivo] = useState(false)
   // Pista de subtítulos con tipo text/vtt explícito: el servidor de la aplicación no declara ese tipo para .vtt y
@@ -74,7 +74,7 @@ export function VideoBajoDemanda({ video, nivelTitulo: Titulo = 'h3' }: Props) {
               <img src={`/medios/videos/${v.portada}.jpg`} alt="" width={960} height={540} loading="lazy" decoding="async" />
             </picture>
             <span className="video-boton">
-              <Play size={22} weight="fill" aria-hidden="true" />
+              <PlayIcon size={22} weight="fill" aria-hidden="true" />
               <span>
                 Ver video · <span className="cifra">{duracion(v.duracion)}</span>
               </span>
@@ -85,7 +85,7 @@ export function VideoBajoDemanda({ video, nivelTitulo: Titulo = 'h3' }: Props) {
       </div>
       <figcaption className="video-pie">
         <span className="con-icono">
-          <ClosedCaptioning size={18} aria-hidden="true" />
+          <ClosedCaptioningIcon size={18} aria-hidden="true" />
           Sin sonido · subtítulos en español · {v.credito}
         </span>
         <details className="video-transcripcion">

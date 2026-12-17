@@ -1,7 +1,6 @@
 package ec.epn.huertos.bodega;
 
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,21 +12,31 @@ import java.util.Set;
 public enum FinalidadEspacio {
     BODEGA("Bodega", EnumSet.of(Categoria.HERRAMIENTA, Categoria.IMPLEMENTO, Categoria.SEMILLA, Categoria.ESTACA,
             Categoria.ESQUEJE, Categoria.PLANTULA, Categoria.ABONO),
-            List.of("seguridad", "humedad", "techo", "ventilacion")),
-    SECADO("Área de secado", EnumSet.noneOf(Categoria.class), List.of("techo", "luz", "ventilacion", "humedad")),
+            List.of(Condicion.SEGURIDAD, Condicion.HUMEDAD, Condicion.TECHO, Condicion.VENTILACION)),
+    SECADO("Área de secado", EnumSet.noneOf(Categoria.class),
+            List.of(Condicion.TECHO, Condicion.LUZ, Condicion.VENTILACION, Condicion.HUMEDAD)),
     CONSERVACION("Conservación", EnumSet.of(Categoria.LOTE_EMPACADO, Categoria.SEMILLA),
-            List.of("seguridad", "humedad", "luz", "ventilacion"));
+            List.of(Condicion.SEGURIDAD, Condicion.HUMEDAD, Condicion.LUZ, Condicion.VENTILACION));
 
-    /** Enunciado de cada condición declarable. */
-    public static final Map<String, String> CONDICIONES = new LinkedHashMap<>();
+    /** Códigos de las condiciones declarables (los guarda el espacio y los envía la API). */
+    private static final class Condicion {
+        static final String SEGURIDAD = "seguridad";
+        static final String HUMEDAD = "humedad";
+        static final String LUZ = "luz";
+        static final String TECHO = "techo";
+        static final String VENTILACION = "ventilacion";
 
-    static {
-        CONDICIONES.put("seguridad", "Con seguridad: bajo llave o con acceso controlado");
-        CONDICIONES.put("humedad", "Seco y sin humedad");
-        CONDICIONES.put("luz", "Protegido de la luz directa del sol");
-        CONDICIONES.put("techo", "Bajo techo");
-        CONDICIONES.put("ventilacion", "Con ventilación");
+        private Condicion() {
+        }
     }
+
+    /** Enunciado de cada condición declarable (inmutable: lo comparten todas las solicitudes). */
+    private static final Map<String, String> ENUNCIADOS = Map.of(
+            Condicion.SEGURIDAD, "Con seguridad: bajo llave o con acceso controlado",
+            Condicion.HUMEDAD, "Seco y sin humedad",
+            Condicion.LUZ, "Protegido de la luz directa del sol",
+            Condicion.TECHO, "Bajo techo",
+            Condicion.VENTILACION, "Con ventilación");
 
     private final String etiqueta;
     private final Set<Categoria> admisibles;
@@ -49,5 +58,10 @@ public enum FinalidadEspacio {
 
     public List<String> condiciones() {
         return condiciones;
+    }
+
+    /** Enunciado de una condición declarable; {@code null} si el código no existe. */
+    public static String enunciado(String condicion) {
+        return condicion == null ? null : ENUNCIADOS.get(condicion);
     }
 }

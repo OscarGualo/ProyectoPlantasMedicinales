@@ -26,9 +26,9 @@ public class ReglaCosecha implements ReglaLunarPorEtapa {
     public static final String REGLA = "La cosecha de hojas, flores y frutos se realiza en luna creciente o luna "
             + "llena; la de semillas y raíces, en luna menguante (RV2-12.2 y RV2-12.3).";
 
-    public static final String CODIGO = "LUNA_COSECHA";
+    public static final String CODIGO_REGLA = "LUNA_COSECHA";
 
-    public static final int VERSION = 1;
+    public static final int VERSION_REGLA = 1;
 
     private static final Set<String> PARTES_AEREAS = Set.of("HOJAS", "FLORES", "FRUTOS");
 
@@ -49,12 +49,12 @@ public class ReglaCosecha implements ReglaLunarPorEtapa {
 
     @Override
     public String codigo() {
-        return CODIGO;
+        return CODIGO_REGLA;
     }
 
     @Override
     public int version() {
-        return VERSION;
+        return VERSION_REGLA;
     }
 
     @Override

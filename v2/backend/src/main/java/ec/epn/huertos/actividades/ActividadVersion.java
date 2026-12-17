@@ -77,12 +77,15 @@ public class ActividadVersion {
         return v;
     }
 
+    /** Quién envía la corrección, cuándo, y la clave y huella que la hacen idempotente (RV2-03.3). */
+    record Envio(UUID clave, String huella, Long autorId, Instant ahora) {
+    }
+
     /**
      * Corrección (RN-07, HU-016): versión siguiente con los datos indicados y el motivo; la anterior no se toca.
      */
     static ActividadVersion correccion(ActividadVersion vigente, Instant fechaHecho, Tecnica tecnica,
-                                       String descripcion, Long fotoId, String motivo, UUID clave, String huella,
-                                       Long autorId, Instant ahora) {
+                                       String descripcion, Long fotoId, String motivo, Envio envio) {
         ActividadVersion v = new ActividadVersion();
         v.actividadId = vigente.actividadId;
         v.numero = vigente.numero + 1;
@@ -91,10 +94,10 @@ public class ActividadVersion {
         v.descripcion = descripcion;
         v.fotoId = fotoId;
         v.motivo = motivo;
-        v.claveCorreccion = clave;
-        v.huellaCorreccion = huella;
-        v.autorId = autorId;
-        v.creadaEn = ahora;
+        v.claveCorreccion = envio.clave();
+        v.huellaCorreccion = envio.huella();
+        v.autorId = envio.autorId();
+        v.creadaEn = envio.ahora();
         return v;
     }
 }

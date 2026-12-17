@@ -33,6 +33,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicioCatalogo implements ConsultaCatalogo {
 
+    private static final String CAMPO_FUENTE_ID = "fuenteId";
+
     private static final Pattern CODIGO = Pattern.compile("[A-Z0-9][A-Z0-9-]{2,39}");
     private static final Set<String> CICLOS = Set.of("CORTO", "LARGO");
     private static final Set<String> CLASIFICACIONES = Set.of("CALIENTE", "FRIA");
@@ -72,6 +74,10 @@ public class ServicioCatalogo implements ConsultaCatalogo {
     @Override
     @Transactional(readOnly = true)
     public Optional<FichaCatalogoVersion> version(Long fichaVersionId) {
+        return versionDe(fichaVersionId);
+    }
+
+    private Optional<FichaCatalogoVersion> versionDe(Long fichaVersionId) {
         return fichaVersionId == null ? Optional.empty() : versiones.findById(fichaVersionId);
     }
 
@@ -85,7 +91,7 @@ public class ServicioCatalogo implements ConsultaCatalogo {
     @Override
     @Transactional(readOnly = true)
     public Optional<FichaVista> vistaVersion(Long fichaVersionId) {
-        return version(fichaVersionId).map(v -> FichaVista.de(raices.findById(v.getCatalogoCodigo()).orElseThrow(), v,
+        return versionDe(fichaVersionId).map(v -> FichaVista.de(raices.findById(v.getCatalogoCodigo()).orElseThrow(), v,
                 fuentes.findById(v.getFuenteId()).orElse(null), null));
     }
 
@@ -193,12 +199,12 @@ public class ServicioCatalogo implements ConsultaCatalogo {
     private Fuente fuenteDe(NuevaFicha f) {
         if (f.fuenteId() != null) {
             return fuentes.findById(f.fuenteId())
-                    .orElseThrow(() -> ErrorNegocio.campoObligatorio("Fuente registrada", "fuenteId"));
+                    .orElseThrow(() -> ErrorNegocio.campoObligatorio("Fuente registrada", CAMPO_FUENTE_ID));
         }
         FuenteNueva n = f.fuenteNueva();
-        String titulo = n == null ? null : texto(n.titulo(), 300, "Título de la fuente", "fuenteId", false);
+        String titulo = n == null ? null : texto(n.titulo(), 300, "Título de la fuente", CAMPO_FUENTE_ID, false);
         if (titulo == null) {
-            throw ErrorNegocio.campoObligatorio("Fuente", "fuenteId");
+            throw ErrorNegocio.campoObligatorio("Fuente", CAMPO_FUENTE_ID);
         }
         String url = limpio(n.url());
         if (url != null && !(url.startsWith("https://") || url.startsWith("http://") || url.startsWith("/"))) {
@@ -207,9 +213,9 @@ public class ServicioCatalogo implements ConsultaCatalogo {
         if (n.anio() != null && (n.anio() < 1 || n.anio() > 9999)) {
             throw ErrorNegocio.campoObligatorio("Año de la fuente", "fuenteAnio");
         }
-        return fuentes.save(new Fuente(titulo, texto(n.institucion(), 150, "Institución", "fuenteId", false),
+        return fuentes.save(new Fuente(titulo, texto(n.institucion(), 150, "Institución", CAMPO_FUENTE_ID, false),
                 n.anio() == null ? null : n.anio().shortValue(),
-                texto(n.localizador(), 250, "Localizador de la fuente", "fuenteId", false), url));
+                texto(n.localizador(), 250, "Localizador de la fuente", CAMPO_FUENTE_ID, false), url));
     }
 
     private static String citaDe(Fuente f, Contenido c) {

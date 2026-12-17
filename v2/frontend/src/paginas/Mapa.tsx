@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { ArrowRight, CalendarDots, ListBullets, MapPin, MapTrifold, PlayCircle } from '@phosphor-icons/react'
+import { ArrowRightIcon, CalendarDotsIcon, ListBulletsIcon, MapPinIcon, MapTrifoldIcon, PlayCircleIcon } from '@phosphor-icons/react'
 import type { Map as MapaLeaflet, Marker as MarcadorLeaflet } from 'leaflet'
 import { Foto } from '../componentes/Foto'
 import { VideoBajoDemanda } from '../componentes/VideoBajoDemanda'
@@ -94,11 +94,11 @@ export function Mapa() {
           </p>
           <div className="acciones portada-acciones">
             <a className="boton" href="#explorar">
-              <MapTrifold size={20} aria-hidden="true" />
+              <MapTrifoldIcon size={20} aria-hidden="true" />
               Explorar huertos
             </a>
             <a className="boton boton-secundario" href="#conocer">
-              <PlayCircle size={20} aria-hidden="true" />
+              <PlayCircleIcon size={20} aria-hidden="true" />
               Conocer el proyecto <span className="cifra">· 0:{String(VIDEOS.presentacion.duracion).padStart(2, '0')}</span>
             </a>
           </div>
@@ -131,16 +131,16 @@ export function Mapa() {
       <section id="explorar" className="explorar" aria-labelledby="titulo-lista">
         <div className="explorar-cabeza">
           <h2 id="titulo-lista" tabIndex={-1}>Huertos publicados</h2>
-          <div className="conmutador-vista" role="group" aria-label="Forma de ver los huertos">
+          <fieldset className="conmutador-vista" aria-label="Forma de ver los huertos">
             <button type="button" aria-pressed={vista === 'mapa'} onClick={() => cambiarVista('mapa')}>
-              <MapTrifold size={18} aria-hidden="true" />
+              <MapTrifoldIcon size={18} aria-hidden="true" />
               Ver mapa
             </button>
             <button type="button" aria-pressed={vista === 'lista'} onClick={() => cambiarVista('lista')}>
-              <ListBullets size={18} aria-hidden="true" />
+              <ListBulletsIcon size={18} aria-hidden="true" />
               Ver lista{huertos ? ` (${huertos.length})` : ''}
             </button>
-          </div>
+          </fieldset>
         </div>
 
         {/* HU-010 CA-03: sin teselas, MSG-43 y la lista enlazada sigue disponible. */}
@@ -215,7 +215,7 @@ export function Mapa() {
                     </h3>
                     <p className="secundario">{h.comunidad}</p>
                     <p className="tarjeta-huerto-lugar">
-                      <MapPin size={16} aria-hidden="true" />
+                      <MapPinIcon size={16} aria-hidden="true" />
                       {[h.parroquia, h.provincia].filter(Boolean).join(', ') || 'Ubicación sin registrar'}
                     </p>
                     <p className="tarjeta-huerto-cifras">
@@ -225,11 +225,11 @@ export function Mapa() {
                     <div className="tarjeta-huerto-acciones">
                       <Link className="enlace-accion" to={`/huertos/${h.id}`} aria-hidden="true" tabIndex={-1}>
                         Leer la etiqueta
-                        <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                        <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
                       </Link>
                       {!falloMapa && (
                         <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => verEnMapa(h)}>
-                          <MapPin size={18} aria-hidden="true" />
+                          <MapPinIcon size={18} aria-hidden="true" />
                           <span>Ver en el mapa<span className="solo-lectores">: {h.nombre}</span></span>
                         </button>
                       )}
@@ -247,7 +247,7 @@ export function Mapa() {
           <h2 id="titulo-practicas">Qué se hace en un huerto medicinal</h2>
           <Link className="enlace-accion" to="/aprender">
             Todas las prácticas
-            <ArrowRight size={18} weight="bold" aria-hidden="true" />
+            <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
           </Link>
         </div>
         <ul className="indice-practicas" role="list">
@@ -272,7 +272,7 @@ export function Mapa() {
             separado.
           </p>
           <Link className="boton boton-claro" to="/calendario">
-            <CalendarDots size={20} aria-hidden="true" />
+            <CalendarDotsIcon size={20} aria-hidden="true" />
             Abrir el calendario lunar
           </Link>
         </div>

@@ -12,7 +12,7 @@ export interface Apartado {
  * Índice de los apartados de un módulo de trabajo (REDISENO §3): orienta en pantallas largas sin ocultar ningún
  * formulario detrás de pestañas. Los enlaces son anclas; el destino recibe el foco del navegador.
  */
-export function EnEstaPagina({ apartados, children }: { apartados: Apartado[]; children?: ReactNode }) {
+export function EnEstaPagina({ apartados, children }: Readonly<{ apartados: Apartado[]; children?: ReactNode }>) {
   return (
     <nav className="en-esta-pagina" aria-label="En esta página">
       <ul role="list">

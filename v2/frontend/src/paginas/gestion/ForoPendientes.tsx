@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { Check, ChatsCircle, Tray, X } from '@phosphor-icons/react'
+import { CheckIcon, ChatsCircleIcon, TrayIcon, XIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { fechaForo, MOTIVO_MAXIMO } from '../../api/foro'
 import type { DecisionForoVista, PendienteForo } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { useEnvio } from './useEnvio'
 
 /**
@@ -38,7 +39,7 @@ export function ForoPendientes() {
 
   return (
     <section className="seccion" aria-labelledby="titulo-bandeja-foro">
-      <h2 id="titulo-bandeja-foro" className="titulo-seccion"><Tray size={24} aria-hidden="true" /> Aportes por revisar</h2>
+      <h2 id="titulo-bandeja-foro" className="titulo-seccion"><TrayIcon size={24} aria-hidden="true" /> Aportes por revisar</h2>
       <p className="tipo-moderacion">
         <strong>Revisión previa</strong> · nada se publica sin tu aprobación.
         {pendientes && <> <span className="cifra">{pendientes.length}</span> {pendientes.length === 1 ? 'aporte espera' : 'aportes esperan'} tu decisión.</>}
@@ -51,8 +52,8 @@ export function ForoPendientes() {
       <AvisoError>{error}</AvisoError>
       <AvisoExito>{aviso}</AvisoExito>
       {pendientes === null && !error && <Cargando texto="Cargando la bandeja…" />}
-      {pendientes && pendientes.length === 0 && (
-        <Vacio titulo="No hay aportes por revisar" icono={<ChatsCircle size={28} aria-hidden="true" />}>
+      {pendientes?.length === 0 && (
+        <Vacio titulo="No hay aportes por revisar" icono={<ChatsCircleIcon size={28} aria-hidden="true" />}>
           Cuando alguien de tu comunidad envíe un tema, una respuesta o una edición, aparecerá aquí.
         </Vacio>
       )}
@@ -65,14 +66,14 @@ export function ForoPendientes() {
   )
 }
 
-function Pendiente({ pendiente: p, alDecidir }: { pendiente: PendienteForo; alDecidir: (m: string) => Promise<void> }) {
+function Pendiente({ pendiente: p, alDecidir }: Readonly<{ pendiente: PendienteForo; alDecidir: (m: string) => Promise<void> }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [rechazando, setRechazando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const edicion = p.numero > 1 && p.contenidoPublicado !== null
 
-  async function decidir(tipo: 'APROBADA' | 'RECHAZADA', e?: FormEvent) {
+  async function decidir(tipo: 'APROBADA' | 'RECHAZADA', e?: SubmitEvent) {
     e?.preventDefault()
     const r = await envio.enviar(() => api.post<DecisionForoVista>(`/api/foro/aportes/${p.aporteId}/decision`,
       tipo === 'APROBADA' ? { tipo } : { tipo, motivo }), '')
@@ -83,7 +84,8 @@ function Pendiente({ pendiente: p, alDecidir }: { pendiente: PendienteForo; alDe
     <li className="pendiente-foro">
       <div className="fila-labor-cabecera">
         <span className="secundario">
-          {p.esRespuesta ? `Respuesta a «${p.tema ?? 'tema'}»` : edicion ? 'Edición de un tema' : 'Tema nuevo'}
+          {p.esRespuesta && `Respuesta a «${p.tema ?? 'tema'}»`}
+          {!p.esRespuesta && (edicion ? 'Edición de un tema' : 'Tema nuevo')}
           {' · '}{p.autor} · {p.comunidad}
         </span>
         <span className="sello sello-aporte-pendiente">{edicion ? `Versión ${p.numero}` : 'Pendiente'}</span>
@@ -104,11 +106,11 @@ function Pendiente({ pendiente: p, alDecidir }: { pendiente: PendienteForo; alDe
           <Campo etiqueta="Qué debe cambiar" obligatorio error={envio.errorDe('motivo')}
             ayuda="Su autor verá este motivo y podrá enviar una versión corregida.">
             {(c) => <textarea {...c} data-campo="motivo" className="control" rows={2} maxLength={MOTIVO_MAXIMO}
-              value={motivo} onChange={(e) => setMotivo(e.target.value)} autoFocus />}
+              value={motivo} onChange={(e) => setMotivo(e.target.value)} ref={enfocarAlAparecer} />}
           </Campo>
           <div className="acciones-fila">
             <button type="submit" className="boton boton-peligro" disabled={envio.enviando} aria-busy={envio.enviando}>
-              <X size={18} aria-hidden="true" /> {envio.enviando ? 'Guardando…' : 'Pedir cambios'}
+              <XIcon size={18} aria-hidden="true" /> {envio.enviando ? 'Guardando…' : 'Pedir cambios'}
             </button>
             <button type="button" className="boton boton-tenue" onClick={() => setRechazando(false)}>Cancelar</button>
           </div>
@@ -117,7 +119,7 @@ function Pendiente({ pendiente: p, alDecidir }: { pendiente: PendienteForo; alDe
         <div className="acciones-fila">
           <button type="button" className="boton" onClick={() => decidir('APROBADA')} disabled={envio.enviando}
             aria-busy={envio.enviando}>
-            <Check size={18} aria-hidden="true" /> {envio.enviando ? 'Publicando…' : 'Aprobar y publicar'}
+            <CheckIcon size={18} aria-hidden="true" /> {envio.enviando ? 'Publicando…' : 'Aprobar y publicar'}
           </button>
           <button type="button" className="boton boton-secundario" onClick={() => setRechazando(true)} disabled={envio.enviando}>
             Pedir cambios

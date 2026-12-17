@@ -11,9 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-import java.time.Instant;
-import java.util.UUID;
-
 /** Misión de una campaña con su lección, criterios versionados y recompensas (D-06). */
 @Entity
 @Immutable

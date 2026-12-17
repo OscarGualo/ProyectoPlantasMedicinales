@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft } from '@phosphor-icons/react'
+import { ArrowLeftIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../api/cliente'
 import type { Cultivo, FichaPublica, Zona } from '../api/tipos'
 import { AvisoError, Cargando, Esqueleto } from '../componentes/Estado'
@@ -47,7 +47,7 @@ export function Recorrido3D() {
         </section>
         <AvisoError>{error}</AvisoError>
         <Link className="boton boton-secundario" to="/">
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeftIcon size={18} aria-hidden="true" />
           Volver al mapa
         </Link>
       </>
@@ -75,7 +75,7 @@ export function Recorrido3D() {
         </p>
         <div className="acciones">
           <Link className="boton boton-secundario boton-pequeno" to={`/huertos/${ficha.id}`}>
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeftIcon size={18} aria-hidden="true" />
             Volver a la etiqueta del huerto
           </Link>
         </div>
@@ -101,7 +101,7 @@ export function Recorrido3D() {
 
         <aside className="recorrido-panel" aria-label="Zonas del huerto">
           <h2 id="titulo-zonas">Zonas de cultivo</h2>
-          <div className="zonas-botones" role="group" aria-labelledby="titulo-zonas">
+          <fieldset className="zonas-botones" aria-labelledby="titulo-zonas">
             {zonasCultivo.map((z) => (
               <button
                 key={z.id}
@@ -114,7 +114,7 @@ export function Recorrido3D() {
                 {z.nombre && <span>{z.nombre}</span>}
               </button>
             ))}
-          </div>
+          </fieldset>
 
           <section className="panel-zona" aria-live="polite" aria-label="Cultivos de la zona elegida">
             {zona ? (
@@ -154,7 +154,7 @@ export function Recorrido3D() {
   )
 }
 
-function CultivosZona({ cultivos, zonaHoraria }: { cultivos: Cultivo[]; zonaHoraria: string }) {
+function CultivosZona({ cultivos, zonaHoraria }: Readonly<{ cultivos: Cultivo[]; zonaHoraria: string }>) {
   if (cultivos.length === 0) return <p className="aviso aviso-info">{MSG_22}</p>
   const formato = new Intl.DateTimeFormat('es-EC', { dateStyle: 'short', timeStyle: 'short', timeZone: zonaHoraria })
   return (
@@ -172,7 +172,7 @@ function CultivosZona({ cultivos, zonaHoraria }: { cultivos: Cultivo[]; zonaHora
 }
 
 /** Alternativa en lista cuando la escena no puede cargarse (HU-012 CA-02). */
-function FalloEscena({ children }: { children: ReactNode }) {
+function FalloEscena({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="escena-fallo">
       <AvisoError>{MSG_13}</AvisoError>
@@ -181,9 +181,9 @@ function FalloEscena({ children }: { children: ReactNode }) {
   )
 }
 
-function ListaZonas({ zonas, cultivosDe, zonaHoraria }: {
+function ListaZonas({ zonas, cultivosDe, zonaHoraria }: Readonly<{
   zonas: Zona[]; cultivosDe: (codigo: string) => Cultivo[]; zonaHoraria: string
-}) {
+}>) {
   return (
     <ul className="lista-zonas" aria-label="Zonas y cultivos del huerto">
       {zonas.map((z) => (

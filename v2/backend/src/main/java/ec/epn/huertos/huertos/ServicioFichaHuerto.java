@@ -48,6 +48,11 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ServicioFichaHuerto {
 
+    private static final String CAMPO_NOMBRE = "nombre";
+    private static final String ETIQUETA_NOMBRE = "Nombre";
+    private static final String CAMPO_PARTES = "partes";
+    private static final String CAMPO_FOTOS = "fotos";
+
     private static final BigDecimal LAT_MAX = BigDecimal.valueOf(90);
     private static final BigDecimal LON_MAX = BigDecimal.valueOf(180);
     static final String ZONA_CONTINENTAL = "America/Guayaquil";
@@ -121,7 +126,7 @@ public class ServicioFichaHuerto {
     public HuertoGestion guardarCambio(Long huertoId, DatosFicha d) {
         Asignacion a = acceso.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_03);
         if (d == null) {
-            throw ErrorNegocio.campoObligatorio("Nombre", "nombre");
+            throw ErrorNegocio.campoObligatorio(ETIQUETA_NOMBRE, CAMPO_NOMBRE);
         }
         Valores nuevos = validar(d);
         List<Parte> partes = d.partes() == null ? null : validarPartes(d.partes());
@@ -210,7 +215,7 @@ public class ServicioFichaHuerto {
             throw ErrorNegocio.de(Mensaje.MSG_21);
         }
         if (limpio(r.getNombre()) == null) {
-            throw ErrorNegocio.campoObligatorio("Nombre", "nombre");
+            throw ErrorNegocio.campoObligatorio(ETIQUETA_NOMBRE, CAMPO_NOMBRE);
         }
         ValidacionVigente v = revisionInstitucional.validacionVigente(r.getId())
                 .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_32));
@@ -261,7 +266,7 @@ public class ServicioFichaHuerto {
     private Valores validar(DatosFicha d) {
         String nombre = limpio(d.nombre());
         if (nombre == null) {
-            throw ErrorNegocio.campoObligatorio("Nombre", "nombre");
+            throw ErrorNegocio.campoObligatorio(ETIQUETA_NOMBRE, CAMPO_NOMBRE);
         }
         if (d.superficieM2() != null && d.superficieM2().signum() < 0) {
             throw ErrorNegocio.enCampo(Mensaje.MSG_05, "superficieM2");
@@ -300,20 +305,8 @@ public class ServicioFichaHuerto {
         List<Parte> partes = new ArrayList<>();
         Set<String> codigos = new HashSet<>();
         for (ParteSolicitud p : solicitadas) {
-            String codigo = limpio(p == null ? null : p.codigo());
-            if (codigo == null || codigo.length() > 20) {
-                throw ErrorNegocio.campoObligatorio("Código de la parte (hasta 20 caracteres)", "partes");
-            }
-            if (!codigos.add(codigo)) {
-                throw ErrorNegocio.campoObligatorio("Código de la parte sin repetir (" + codigo + ")", "partes");
-            }
-            if (p.tipo() == null || !TIPOS_ZONA.contains(p.tipo())) {
-                throw ErrorNegocio.campoObligatorio("Tipo de la parte " + codigo, "partes");
-            }
-            if (p.x() == null || p.y() == null || !positivo(p.ancho()) || !positivo(p.largo())
-                    || (p.alto() != null && !positivo(p.alto()))) {
-                throw ErrorNegocio.campoObligatorio("Posición y medidas mayores que 0 de la parte " + codigo, "partes");
-            }
+            String codigo = codigoValido(p, codigos);
+            validarTipoYMedidas(p, codigo);
             String nombre = limpio(p.nombre());
             if (nombre != null && nombre.length() > 120) {
                 nombre = nombre.substring(0, 120);
@@ -322,6 +315,28 @@ public class ServicioFichaHuerto {
                     new Geometria(p.x(), p.y(), p.ancho(), p.largo(), p.alto())));
         }
         return partes;
+    }
+
+    /** Código presente, de hasta 20 caracteres y no repetido en la distribución. */
+    private static String codigoValido(ParteSolicitud p, Set<String> usados) {
+        String codigo = limpio(p == null ? null : p.codigo());
+        if (codigo == null || codigo.length() > 20) {
+            throw ErrorNegocio.campoObligatorio("Código de la parte (hasta 20 caracteres)", CAMPO_PARTES);
+        }
+        if (!usados.add(codigo)) {
+            throw ErrorNegocio.campoObligatorio("Código de la parte sin repetir (" + codigo + ")", CAMPO_PARTES);
+        }
+        return codigo;
+    }
+
+    private static void validarTipoYMedidas(ParteSolicitud p, String codigo) {
+        if (p.tipo() == null || !TIPOS_ZONA.contains(p.tipo())) {
+            throw ErrorNegocio.campoObligatorio("Tipo de la parte " + codigo, CAMPO_PARTES);
+        }
+        if (p.x() == null || p.y() == null || !positivo(p.ancho()) || !positivo(p.largo())
+                || (p.alto() != null && !positivo(p.alto()))) {
+            throw ErrorNegocio.campoObligatorio("Posición y medidas mayores que 0 de la parte " + codigo, CAMPO_PARTES);
+        }
     }
 
     /**
@@ -333,32 +348,11 @@ public class ServicioFichaHuerto {
         zonas.findByHuertoIdOrderByCodigo(huertoId).forEach(z -> porCodigo.put(z.getCodigo(), z));
         Set<String> pedidas = new LinkedHashSet<>();
         partes.forEach(p -> pedidas.add(p.codigo()));
-
-        for (Zona z : porCodigo.values()) {
-            if (!z.isActiva()) {
-                continue;
-            }
-            Parte p = partes.stream().filter(x -> x.codigo().equals(z.getCodigo())).findFirst().orElse(null);
-            boolean dejaDeSerCultivable = p == null || (Zona.CULTIVO.equals(z.getTipo()) && !Zona.CULTIVO.equals(p.tipo()));
-            if (dejaDeSerCultivable && tieneCultivosActivos(z.getId())) {
-                throw ErrorNegocio.enCampo(Mensaje.MSG_31, "partes");
-            }
-        }
+        exigirSinCultivosAfectados(porCodigo.values(), partes);
 
         boolean cambio = false;
         for (Parte p : partes) {
-            Zona z = porCodigo.get(p.codigo());
-            Geometria g = conAlto(p, z);
-            if (z != null && z.isActiva() && Objects.equals(z.getNombre(), p.nombre())
-                    && z.getTipo().equals(p.tipo()) && geometria(z).equals(g.normalizada())) {
-                continue;
-            }
-            if (z == null) {
-                z = new Zona(huertoId, p.codigo());
-            }
-            z.configurar(p.nombre(), p.tipo(), json.writeValueAsString(g));
-            zonas.save(z);
-            cambio = true;
+            cambio |= aplicar(huertoId, porCodigo.get(p.codigo()), p);
         }
         for (Zona z : porCodigo.values()) {
             if (z.isActiva() && !pedidas.contains(z.getCodigo())) {
@@ -368,6 +362,34 @@ public class ServicioFichaHuerto {
         }
         zonas.flush();
         return cambio;
+    }
+
+    /** MSG-31: una zona activa con cultivos activos no se retira ni deja de ser cultivable. */
+    private void exigirSinCultivosAfectados(java.util.Collection<Zona> actuales, List<Parte> partes) {
+        for (Zona z : actuales) {
+            if (!z.isActiva()) {
+                continue;
+            }
+            Parte p = partes.stream().filter(x -> x.codigo().equals(z.getCodigo())).findFirst().orElse(null);
+            boolean dejaDeSerCultivable = p == null
+                    || (Zona.CULTIVO.equals(z.getTipo()) && !Zona.CULTIVO.equals(p.tipo()));
+            if (dejaDeSerCultivable && tieneCultivosActivos(z.getId())) {
+                throw ErrorNegocio.enCampo(Mensaje.MSG_31, CAMPO_PARTES);
+            }
+        }
+    }
+
+    /** Crea, modifica o reactiva la zona de la parte; devuelve si cambió algo. */
+    private boolean aplicar(Long huertoId, Zona actual, Parte p) {
+        Geometria g = conAlto(p, actual);
+        if (actual != null && actual.isActiva() && Objects.equals(actual.getNombre(), p.nombre())
+                && actual.getTipo().equals(p.tipo()) && geometria(actual).equals(g.normalizada())) {
+            return false;
+        }
+        Zona z = actual == null ? new Zona(huertoId, p.codigo()) : actual;
+        z.configurar(p.nombre(), p.tipo(), json.writeValueAsString(g));
+        zonas.save(z);
+        return true;
     }
 
     private Geometria conAlto(Parte p, Zona actual) {
@@ -401,7 +423,7 @@ public class ServicioFichaHuerto {
 
     private static void exigirPresentable(RevisionHuerto r) {
         if (limpio(r.getNombre()) == null) {
-            throw ErrorNegocio.campoObligatorio("Nombre", "nombre");
+            throw ErrorNegocio.campoObligatorio(ETIQUETA_NOMBRE, CAMPO_NOMBRE);
         }
         if (limpio(r.getProvincia()) == null) {
             throw ErrorNegocio.campoObligatorio("Provincia", "provincia");
@@ -416,13 +438,13 @@ public class ServicioFichaHuerto {
 
     private static List<FotoRespaldo> respaldos(List<FotoExpediente> fotos) {
         if (fotos == null || fotos.isEmpty()) {
-            throw ErrorNegocio.campoObligatorio("Respaldo fotográfico", "fotos");
+            throw ErrorNegocio.campoObligatorio("Respaldo fotográfico", CAMPO_FOTOS);
         }
         Map<Long, FotoRespaldo> porFoto = new java.util.LinkedHashMap<>();
         for (FotoExpediente f : fotos) {
             String finalidad = limpio(f == null ? null : f.finalidad());
             if (f == null || f.fotoId() == null || finalidad == null) {
-                throw ErrorNegocio.campoObligatorio("Finalidad de cada respaldo", "fotos");
+                throw ErrorNegocio.campoObligatorio("Finalidad de cada respaldo", CAMPO_FOTOS);
             }
             porFoto.put(f.fotoId(), new FotoRespaldo(f.fotoId(),
                     finalidad.length() > 80 ? finalidad.substring(0, 80) : finalidad));
@@ -449,7 +471,7 @@ public class ServicioFichaHuerto {
                 .query(Long.class)
                 .single();
         if (disponibles != ids.size()) {
-            throw ErrorNegocio.campoObligatorio("Respaldo fotográfico cargado para esta ficha", "fotos");
+            throw ErrorNegocio.campoObligatorio("Respaldo fotográfico cargado para esta ficha", CAMPO_FOTOS);
         }
     }
 

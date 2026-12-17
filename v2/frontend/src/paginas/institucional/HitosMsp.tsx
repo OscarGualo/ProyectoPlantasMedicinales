@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, Check, Eye, ProhibitInset, SealCheck, Trophy } from '@phosphor-icons/react'
+import { CameraIcon, CheckIcon, EyeIcon, ProhibitInsetIcon, SealCheckIcon, TrophyIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { ExpedienteHitoVista, TipoDecisionHito } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { useEnvio } from '../gestion/useEnvio'
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' })
 const fechaHecho = (iso: string) =>
   new Date(iso.length > 10 ? iso : `${iso}T12:00:00`).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
+
+const RESULTADO_DECISION: Record<TipoDecisionHito, string> = {
+  VERIFICADA: 'respaldo verificado.',
+  OBSERVADA: 'observación registrada.',
+  REVOCADA: 'verificación revocada.',
+}
 
 const ETIQUETA: Record<ExpedienteHitoVista['estado'], string> = {
   PENDIENTE: 'Pendiente',
@@ -48,7 +55,7 @@ export function BandejaHitos() {
   return (
     <section className="seccion" aria-labelledby="titulo-hitos-msp">
       <h2 id="titulo-hitos-msp" className="titulo-seccion">
-        <Trophy size={24} aria-hidden="true" />
+        <TrophyIcon size={24} aria-hidden="true" />
         Hitos por verificar
         {lista && <span className="secundario">· {pendientes} {pendientes === 1 ? 'pendiente' : 'pendientes'}</span>}
       </h2>
@@ -64,7 +71,7 @@ export function BandejaHitos() {
         <>
           <h3 className="subtitulo-bandeja">Pendientes de decisión <span className="cifra-bandeja cifra">{pendientes}</span></h3>
           {pendientes === 0 ? (
-            <p className="bandeja-al-dia secundario"><Check size={18} aria-hidden="true" /> No hay hitos esperando tu verificación.</p>
+            <p className="bandeja-al-dia secundario"><CheckIcon size={18} aria-hidden="true" /> No hay hitos esperando tu verificación.</p>
           ) : (
             <ul className="lista-gestion expedientes-hito">
               {porDecidir.map((x) => <FilaExpediente key={x.id} e={x} alDecidir={decidido} />)}
@@ -84,15 +91,14 @@ export function BandejaHitos() {
   )
 }
 
-function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (mensaje: string) => void }) {
+function FilaExpediente({ e, alDecidir }: Readonly<{ e: ExpedienteHitoVista; alDecidir: (mensaje: string) => void }>) {
   const fila = useRef<HTMLLIElement>(null)
   const envio = useEnvio(fila)
   const [accion, setAccion] = useState<'OBSERVADA' | 'REVOCADA' | null>(null)
   const [motivo, setMotivo] = useState('')
 
   async function decidir(tipo: TipoDecisionHito) {
-    const mensaje = tipo === 'VERIFICADA' ? `${e.huerto} · ${e.mision}: respaldo verificado.`
-      : tipo === 'OBSERVADA' ? `${e.huerto} · ${e.mision}: observación registrada.` : `${e.huerto} · ${e.mision}: verificación revocada.`
+    const mensaje = `${e.huerto} · ${e.mision}: ${RESULTADO_DECISION[tipo]}`
     const r = await envio.enviar(() => api.post<ExpedienteHitoVista>(`/api/msp/expedientes-hito/${e.id}/decisiones`,
       { tipo, motivo: tipo === 'VERIFICADA' ? null : motivo, decisionPreviaId: e.decisionVigenteId }), '')
     if (r) {
@@ -131,7 +137,7 @@ function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (
                         <img src={ref.fotoUrl} loading="lazy" alt={`Evidencia de ${ref.finalidad}, ${ref.fechaHecho}`}
                           width={320} height={240} style={{ maxWidth: '100%', height: 'auto' }} />
                       </a>
-                      <figcaption><Camera size={14} aria-hidden="true" /> Abrir foto de respaldo</figcaption>
+                      <figcaption><CameraIcon size={14} aria-hidden="true" /> Abrir foto de respaldo</figcaption>
                     </figure>
                   )}
                   {ref.clipUrl && <video src={ref.clipUrl} controls preload="none" width={320} height={180}
@@ -148,24 +154,24 @@ function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (
         <div className="acciones-fila">
           {e.estado === 'PENDIENTE' && (
             <button type="button" className="boton boton-pequeno" disabled={envio.enviando} onClick={() => decidir('VERIFICADA')}>
-              <SealCheck size={18} aria-hidden="true" /> Verificar
+              <SealCheckIcon size={18} aria-hidden="true" /> Verificar
             </button>
           )}
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setAccion('OBSERVADA')}>
-            <Eye size={18} aria-hidden="true" /> Observar…
+            <EyeIcon size={18} aria-hidden="true" /> Observar…
           </button>
           {e.estado === 'VERIFICADA' && (
             <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setAccion('REVOCADA')}>
-              <ProhibitInset size={18} aria-hidden="true" /> Revocar…
+              <ProhibitInsetIcon size={18} aria-hidden="true" /> Revocar…
             </button>
           )}
         </div>
       )}
       {accion && (
-        <div className="acciones-fila" role="group" aria-label={accion === 'OBSERVADA' ? 'Observar el respaldo' : 'Revocar la verificación'}>
+        <fieldset className="acciones-fila" aria-label={accion === 'OBSERVADA' ? 'Observar el respaldo' : 'Revocar la verificación'}>
           <Campo etiqueta={accion === 'OBSERVADA' ? 'Motivo de la observación' : 'Motivo de la revocación'} obligatorio
             error={envio.errorDe('motivo')} ayuda="El líder lo verá en el tablero del huerto.">
-            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} autoFocus
+            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} ref={enfocarAlAparecer}
               onChange={(ev) => setMotivo(ev.target.value)} />}
           </Campo>
           <button type="button" className={`boton boton-pequeno ${accion === 'REVOCADA' ? 'boton-peligro' : ''}`}
@@ -173,7 +179,7 @@ function FilaExpediente({ e, alDecidir }: { e: ExpedienteHitoVista; alDecidir: (
             {accion === 'OBSERVADA' ? 'Registrar observación' : 'Confirmar revocación'}
           </button>
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setAccion(null)}>Cancelar</button>
-        </div>
+        </fieldset>
       )}
     </li>
   )

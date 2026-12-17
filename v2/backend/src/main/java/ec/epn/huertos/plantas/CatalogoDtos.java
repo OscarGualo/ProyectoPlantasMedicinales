@@ -36,8 +36,11 @@ public final class CatalogoDtos {
                               String url) {
 
         public static FuenteVista de(Fuente f) {
-            return f == null ? null : new FuenteVista(f.getId(), f.getTitulo(), f.getInstitucion(),
-                    f.getAnio() == null ? null : f.getAnio().intValue(), f.getLocalizador(), f.getUrl());
+            if (f == null) {
+                return null;
+            }
+            Integer anio = f.getAnio() == null ? null : f.getAnio().intValue();
+            return new FuenteVista(f.getId(), f.getTitulo(), f.getInstitucion(), anio, f.getLocalizador(), f.getUrl());
         }
     }
 

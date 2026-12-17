@@ -16,7 +16,7 @@ class ServicioUsuarios implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String usuario) {
-        return usuarios.findByUsuario(usuario)
+        return usuarios.findByNombreUsuario(usuario)
                 .map(LiderSesion::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     }

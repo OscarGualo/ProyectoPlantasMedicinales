@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, ClockCounterClockwise, PencilSimple, Plant } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ClockCounterClockwiseIcon, PencilSimpleIcon, PlantIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
 import {
@@ -50,7 +50,7 @@ export function Bitacora() {
         <div className="cabecera-seccion">
           <div>
             <h2 className="titulo-seccion" style={{ margin: 0 }}>
-              <Plant size={24} aria-hidden="true" />
+              <PlantIcon size={24} aria-hidden="true" />
               Bitácora de {cultivo.planta}
             </h2>
             <p className="secundario" style={{ margin: '6px 0 0' }}>
@@ -59,7 +59,7 @@ export function Bitacora() {
             </p>
           </div>
           <Link className="boton boton-secundario boton-pequeno" to="/gestion/cultivos">
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeftIcon size={18} aria-hidden="true" />
             Volver a cultivos
           </Link>
         </div>
@@ -100,7 +100,7 @@ export function Bitacora() {
 }
 
 /** HU-082: avance del cultivo con las fotos vigentes de todas sus etapas, por fecha, sin registros de otros cultivos. */
-function FotosCultivo({ cultivoId, recarga }: { cultivoId: number; recarga: number }) {
+function FotosCultivo({ cultivoId, recarga }: Readonly<{ cultivoId: number; recarga: number }>) {
   const [fotos, setFotos] = useState<FotoEvidencia[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -133,7 +133,7 @@ function FotosCultivo({ cultivoId, recarga }: { cultivoId: number; recarga: numb
   )
 }
 
-function FormularioSiembra({ cultivoId, alRegistrar }: { cultivoId: number; alRegistrar: () => void }) {
+function FormularioSiembra({ cultivoId, alRegistrar }: Readonly<{ cultivoId: number; alRegistrar: () => void }>) {
   const ahora = new Date()
   const [fecha, setFecha] = useState(aFechaLocal(ahora))
   const [hora, setHora] = useState(aHoraLocal(ahora))
@@ -148,7 +148,7 @@ function FormularioSiembra({ cultivoId, alRegistrar }: { cultivoId: number; alRe
   const envio = useEnvio(formulario)
   const fotoGrande = foto !== null && foto.size > TAMANO_MAXIMO
 
-  async function registrar(e: FormEvent) {
+  async function registrar(e: SubmitEvent) {
     e.preventDefault()
     const datos = new FormData()
     datos.append('fechaHecho', fecha && hora ? `${fecha}T${hora}` : '')
@@ -249,7 +249,7 @@ const ETIQUETA_RESULTADO: Record<CondicionLunar['resultado'], string> = {
   NO_APLICA: 'No aplica',
 }
 
-function SelloLunar({ condicion }: { condicion: CondicionLunar }) {
+function SelloLunar({ condicion }: Readonly<{ condicion: CondicionLunar }>) {
   return (
     <span className={`sello sello-redondo sello-lunar-${condicion.resultado.toLowerCase()}`}>
       {ETIQUETA_RESULTADO[condicion.resultado]}
@@ -263,13 +263,13 @@ function EtiquetaSiembra({
   modo,
   alCambiarModo,
   alCorregir,
-}: {
+}: Readonly<{
   siembra: Siembra
   zonaHoraria: string
   modo: 'corregir' | 'historial' | null
   alCambiarModo: (modo: 'corregir' | 'historial' | null) => void
   alCorregir: () => void
-}) {
+}>) {
   const c = siembra.condicion
   const idPanel = `panel-siembra-${siembra.id}`
   return (
@@ -309,7 +309,7 @@ function EtiquetaSiembra({
             aria-controls={idPanel}
             onClick={() => alCambiarModo(modo === 'corregir' ? null : 'corregir')}
           >
-            <PencilSimple size={18} aria-hidden="true" />
+            <PencilSimpleIcon size={18} aria-hidden="true" />
             Corregir
           </button>
           <button
@@ -319,7 +319,7 @@ function EtiquetaSiembra({
             aria-controls={idPanel}
             onClick={() => alCambiarModo(modo === 'historial' ? null : 'historial')}
           >
-            <ClockCounterClockwise size={18} aria-hidden="true" />
+            <ClockCounterClockwiseIcon size={18} aria-hidden="true" />
             Historial{siembra.corregida ? ` (versión ${siembra.version})` : ''}
           </button>
         </div>
@@ -346,11 +346,11 @@ function FormularioCorreccion({
   siembra,
   alCancelar,
   alCorregir,
-}: {
+}: Readonly<{
   siembra: Siembra
   alCancelar: () => void
   alCorregir: () => void
-}) {
+}>) {
   const [fechaInicial, horaInicial] = siembra.fechaHechoLocal.split('T')
   const [clave] = useState(nuevaClave)
   const [fecha, setFecha] = useState(fechaInicial)
@@ -366,7 +366,7 @@ function FormularioCorreccion({
     formulario.current?.querySelector<HTMLElement>('[data-campo="motivo"]')?.focus()
   }, [])
 
-  async function corregir(e: FormEvent) {
+  async function corregir(e: SubmitEvent) {
     e.preventDefault()
     const datos = new FormData()
     datos.append('fechaHecho', fecha && hora ? `${fecha}T${hora}` : '')
@@ -435,7 +435,7 @@ function FormularioCorreccion({
 }
 
 /** HU-017: versiones de la más reciente a la más antigua, o MSG-23 si nunca se corrigió. */
-function HistorialSiembra({ siembraId, version }: { siembraId: number; version: number }) {
+function HistorialSiembra({ siembraId, version }: Readonly<{ siembraId: number; version: number }>) {
   const [datos, setDatos] = useState<Historial | null>(null)
   const [error, setError] = useState<string | null>(null)
 

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Check, ProhibitInset, WarningCircle } from '@phosphor-icons/react'
+import { ArrowLeftIcon, CheckIcon, ProhibitInsetIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { DecisionVista, ExpedienteVista } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { useEnvio } from '../gestion/useEnvio'
 import { BotonEnviar } from '../gestion/BotonEnviar'
 import { ETIQUETA_EXPEDIENTE, fechaHora } from './etiquetas'
@@ -181,7 +182,7 @@ export function ExpedienteMsp() {
 const legible = (t: string) => (t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase().replaceAll('_', ' ') : t)
 
 /** Expediente ya decidido: se abre en lectura con la decisión vigente a la vista (REDISENO §5, institucional). */
-function DecisionRegistrada({ vista }: { vista: ExpedienteVista }) {
+function DecisionRegistrada({ vista }: Readonly<{ vista: ExpedienteVista }>) {
   const { resumen } = vista
   const propio = vista.historial.find((e) => e.expedienteId === resumen.id)
   const ultima = propio?.decisiones[propio.decisiones.length - 1]
@@ -200,16 +201,16 @@ function DecisionRegistrada({ vista }: { vista: ExpedienteVista }) {
 }
 
 /** Sobre el campo verde usa el estilo claro de la bolsa; fuera de él, el de un enlace de acción. */
-function Volver({ enBolsa }: { enBolsa: boolean }) {
+function Volver({ enBolsa }: Readonly<{ enBolsa: boolean }>) {
   return (
     <Link className={enBolsa ? 'volver' : 'enlace-accion'} to="/msp">
-      <ArrowLeft size={18} aria-hidden="true" />
+      <ArrowLeftIcon size={18} aria-hidden="true" />
       Volver al panel MSP
     </Link>
   )
 }
 
-function Decision({ decision: d }: { decision: DecisionVista }) {
+function Decision({ decision: d }: Readonly<{ decision: DecisionVista }>) {
   return (
     <p className="envio-motivo">
       <span className="secundario">
@@ -222,13 +223,13 @@ function Decision({ decision: d }: { decision: DecisionVista }) {
 }
 
 /** Validar u observar la revisión vigente; observar exige motivo (MSG-04). */
-function Decidir({ vista, alDecidir }: { vista: ExpedienteVista; alDecidir: (mensaje: string) => void }) {
+function Decidir({ vista, alDecidir }: Readonly<{ vista: ExpedienteVista; alDecidir: (mensaje: string) => void }>) {
   const [resultado, setResultado] = useState<'VALIDADA' | 'OBSERVADA'>('VALIDADA')
   const [motivo, setMotivo] = useState('')
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
 
-  async function decidir(e: FormEvent) {
+  async function decidir(e: SubmitEvent) {
     e.preventDefault()
     const exito = resultado === 'VALIDADA' ? 'Revisión validada. El líder ya puede publicarla.' : 'Observación registrada.'
     const r = await envio.enviar(
@@ -267,7 +268,7 @@ function Decidir({ vista, alDecidir }: { vista: ExpedienteVista; alDecidir: (men
       </Campo>
       <div>
         <BotonEnviar enviando={envio.enviando} textoEnviando="Registrando…"
-          icono={resultado === 'VALIDADA' ? <Check size={20} aria-hidden="true" /> : <WarningCircle size={20} aria-hidden="true" />}>
+          icono={resultado === 'VALIDADA' ? <CheckIcon size={20} aria-hidden="true" /> : <WarningCircleIcon size={20} aria-hidden="true" />}>
           {resultado === 'VALIDADA' ? 'Validar revisión' : 'Registrar observación'}
         </BotonEnviar>
       </div>
@@ -276,11 +277,11 @@ function Decidir({ vista, alDecidir }: { vista: ExpedienteVista; alDecidir: (men
 }
 
 /** HU-051: revocación en dos pasos; el huerto sale de las vistas públicas en la misma operación. */
-function Revocar({ huertoId, validacionId, alRevocar }: {
+function Revocar({ huertoId, validacionId, alRevocar }: Readonly<{
   huertoId: number
   validacionId: number
   alRevocar: (mensaje: string) => void
-}) {
+}>) {
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
   const bloque = useRef<HTMLElement>(null)
@@ -298,7 +299,7 @@ function Revocar({ huertoId, validacionId, alRevocar }: {
   return (
     <section ref={bloque} className="seccion" aria-labelledby="titulo-revocar">
       <h2 id="titulo-revocar" className="titulo-seccion">
-        <ProhibitInset size={24} aria-hidden="true" />
+        <ProhibitInsetIcon size={24} aria-hidden="true" />
         Validación vigente
       </h2>
       <p className="secundario">
@@ -311,9 +312,9 @@ function Revocar({ huertoId, validacionId, alRevocar }: {
           Revocar validación…
         </button>
       ) : (
-        <div className="acciones-fila" role="group" aria-label="Revocar la validación">
+        <fieldset className="acciones-fila" aria-label="Revocar la validación">
           <Campo etiqueta="Motivo de la revocación" obligatorio error={envio.errorDe('motivo')}>
-            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} autoFocus
+            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} ref={enfocarAlAparecer}
               onChange={(e) => setMotivo(e.target.value)} />}
           </Campo>
           <button type="button" className="boton boton-peligro boton-pequeno" disabled={envio.enviando} onClick={revocar}>
@@ -322,7 +323,7 @@ function Revocar({ huertoId, validacionId, alRevocar }: {
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setAbierto(false)}>
             Cancelar
           </button>
-        </div>
+        </fieldset>
       )}
     </section>
   )

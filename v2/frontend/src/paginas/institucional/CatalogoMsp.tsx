@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, BookBookmark, Leaf, MagnifyingGlass, Plus, ProhibitInset } from '@phosphor-icons/react'
+import { ArrowLeftIcon, BookBookmarkIcon, LeafIcon, MagnifyingGlassIcon, PlusIcon, ProhibitInsetIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { FichaMsp, FuenteUso } from '../../api/tipos'
 import { tieneFacultad } from '../../api/tipos'
@@ -91,7 +91,7 @@ export function CatalogoMsp() {
       <header className="cabeza-gestion">
         {tieneFacultad(sesion, 'REVISION_MSP') && (
           <Link className="volver" to="/msp">
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeftIcon size={18} aria-hidden="true" />
             Volver al panel MSP
           </Link>
         )}
@@ -108,7 +108,7 @@ export function CatalogoMsp() {
       <AvisoExito>{aviso}</AvisoExito>
       {editando === null && fichas && (
         <button type="button" className="boton" onClick={() => { setAviso(null); setEditando('nueva') }}>
-          <Plus size={20} aria-hidden="true" />
+          <PlusIcon size={20} aria-hidden="true" />
           Incorporar ficha
         </button>
       )}
@@ -119,7 +119,7 @@ export function CatalogoMsp() {
 
       <section className="seccion" aria-labelledby="titulo-fichas">
         <h2 id="titulo-fichas" className="titulo-seccion">
-          <BookBookmark size={24} aria-hidden="true" />
+          <BookBookmarkIcon size={24} aria-hidden="true" />
           Fichas del catálogo
         </h2>
         {fichas === null && !error && <Cargando lineas={3} />}
@@ -129,7 +129,7 @@ export function CatalogoMsp() {
             <label className="campo-busqueda">
               <span>Buscar por nombre o código</span>
               <span className="control-con-icono">
-                <MagnifyingGlass size={18} aria-hidden="true" />
+                <MagnifyingGlassIcon size={18} aria-hidden="true" />
                 <input className="control" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
               </span>
             </label>
@@ -141,8 +141,10 @@ export function CatalogoMsp() {
                 <option value="desactivadas">Desactivadas</option>
               </select>
             </label>
-            <p className="secundario" role="status">
-              {visibles.length === fichas.length ? `${fichas.length} fichas` : `${visibles.length} de ${fichas.length} fichas`}
+            <p className="secundario">
+              <output>
+                {visibles.length === fichas.length ? `${fichas.length} fichas` : `${visibles.length} de ${fichas.length} fichas`}
+              </output>
             </p>
           </div>
         )}
@@ -162,11 +164,11 @@ export function CatalogoMsp() {
   )
 }
 
-function FilaFicha({ ficha: f, alVersionar, alDesactivar }: {
+function FilaFicha({ ficha: f, alVersionar, alDesactivar }: Readonly<{
   ficha: FichaMsp
   alVersionar: () => void
   alDesactivar: (mensaje: string) => void
-}) {
+}>) {
   const [confirmando, setConfirmando] = useState(false)
   const fila = useRef<HTMLLIElement>(null)
   const envio = useEnvio(fila)
@@ -196,12 +198,12 @@ function FilaFicha({ ficha: f, alVersionar, alDesactivar }: {
       {f.activo && !confirmando && (
         <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setConfirmando(true)}
           aria-label={`Desactivar ${f.nombreComun}`}>
-          <ProhibitInset size={18} aria-hidden="true" />
+          <ProhibitInsetIcon size={18} aria-hidden="true" />
           Desactivar…
         </button>
       )}
       {confirmando && (
-        <div className="acciones-fila" role="group" aria-label={`Desactivar ${f.nombreComun}`}>
+        <fieldset className="acciones-fila" aria-label={`Desactivar ${f.nombreComun}`}>
           <p className="secundario">Los líderes ya no podrán seleccionarla. Las plantas que la usan conservan su versión.</p>
           <button type="button" className="boton boton-peligro boton-pequeno" onClick={desactivar} disabled={envio.enviando}>
             Confirmar desactivación
@@ -209,14 +211,14 @@ function FilaFicha({ ficha: f, alVersionar, alDesactivar }: {
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setConfirmando(false)}>
             Cancelar
           </button>
-        </div>
+        </fieldset>
       )}
     </li>
   )
 }
 
 /** Imagen de la especie (foto ilustrativa o lámina botánica) solo como apoyo visual; el nombre ya la identifica. */
-function MiniaturaEspecie({ ficha: f }: { ficha: FichaMsp }) {
+function MiniaturaEspecie({ ficha: f }: Readonly<{ ficha: FichaMsp }>) {
   const clave = claveEspecie(f.nombreCientifico)
   const foto = clave ? FOTO_ESPECIE[clave] : undefined
   const lamina = foto ? null : laminaDe(f.nombreCientifico)
@@ -228,21 +230,21 @@ function MiniaturaEspecie({ ficha: f }: { ficha: FichaMsp }) {
       </span>
     )
   }
-  return <span className="miniatura miniatura-vacia" aria-hidden="true"><Leaf size={24} weight="duotone" /></span>
+  return <span className="miniatura miniatura-vacia" aria-hidden="true"><LeafIcon size={24} weight="duotone" /></span>
 }
 
-function FormularioFicha({ ficha, fuentes, alTerminar }: {
+function FormularioFicha({ ficha, fuentes, alTerminar }: Readonly<{
   ficha: FichaMsp | null
   fuentes: FuenteUso[]
   alTerminar: (mensaje: string | null) => void
-}) {
+}>) {
   const [v, setV] = useState<Valores>(ficha ? desde(ficha) : vacia)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const cambiar = (k: string) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
   const nuevaFuente = v.fuenteId === 'nueva'
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const cuerpo = {
       codigo: nulo(v.codigo),

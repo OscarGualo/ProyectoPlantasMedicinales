@@ -18,11 +18,11 @@ export function citaDe(f: FuenteVista) {
  * Procedencia de un contenido institucional: fuente, pasaje y versión, con acceso a la referencia cuando existe
  * (RF-023, RV2-06).
  */
-export function Procedencia({ fuente, referencia, version }: {
+export function Procedencia({ fuente, referencia, version }: Readonly<{
   fuente: FuenteVista | null
   referencia?: string | null
   version?: string | null
-}) {
+}>) {
   if (!fuente) return <p className="fuente">Fuente: {MSG_41}</p>
   return (
     <p className="fuente">

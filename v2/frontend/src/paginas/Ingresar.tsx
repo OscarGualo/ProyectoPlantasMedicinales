@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { CircleNotch, Eye, EyeSlash, SignIn } from '@phosphor-icons/react'
+import { CircleNotchIcon, EyeIcon, EyeSlashIcon, SignInIcon } from '@phosphor-icons/react'
 import { mensajeDe } from '../api/cliente'
 import { inicioDe, puedeAbrir, useSesion } from '../sesion/ContextoSesion'
 import { AvisoError, AvisoInfo } from '../componentes/Estado'
@@ -19,14 +19,14 @@ export function Ingresar() {
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  async function enviar(e: FormEvent) {
+  async function enviar(e: SubmitEvent) {
     e.preventDefault()
     setError(null)
     setEnviando(true)
     try {
       const nueva = await iniciar(usuario, contrasena)
       const desde = (ubicacion.state as { desde?: string } | null)?.desde
-      navegar(desde && puedeAbrir(nueva, desde) ? desde : inicioDe(nueva), { replace: true })
+      await navegar(desde && puedeAbrir(nueva, desde) ? desde : inicioDe(nueva), { replace: true })
     } catch (err) {
       setError(mensajeDe(err)) // MSG-01 sin indicar cuál dato es incorrecto, o MSG-49 con la espera
     } finally {
@@ -80,16 +80,16 @@ export function Ingresar() {
                   aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={visible}
                 >
-                  {visible ? <EyeSlash size={22} aria-hidden="true" /> : <Eye size={22} aria-hidden="true" />}
+                  {visible ? <EyeSlashIcon size={22} aria-hidden="true" /> : <EyeIcon size={22} aria-hidden="true" />}
                 </button>
               </div>
             )}
           </Campo>
           <button type="submit" className="boton boton-ancho" disabled={enviando || !usuario || !contrasena}>
             {enviando ? (
-              <CircleNotch size={20} className="girando" aria-hidden="true" />
+              <CircleNotchIcon size={20} className="girando" aria-hidden="true" />
             ) : (
-              <SignIn size={20} aria-hidden="true" />
+              <SignInIcon size={20} aria-hidden="true" />
             )}
             {enviando ? 'Ingresando…' : 'Iniciar sesión'}
           </button>

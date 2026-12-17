@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { FloppyDisk, MapPin, SquaresFour } from '@phosphor-icons/react'
+import { useRef, useState, type SubmitEvent } from 'react'
+import { FloppyDiskIcon, MapPinIcon, SquaresFourIcon } from '@phosphor-icons/react'
 import type { HuertoGestion } from '../../api/tipos'
 import { AvisoError, AvisoExito } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
@@ -48,7 +48,7 @@ interface PropsSeccion {
   alGuardar: (h: HuertoGestion) => void
 }
 
-function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
+function Ubicacion({ huerto, alGuardar }: Readonly<PropsSeccion>) {
   const [v, setV] = useState<Valores>({
     provincia: texto(huerto.provincia),
     parroquia: texto(huerto.parroquia),
@@ -60,7 +60,7 @@ function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
   const envio = useEnvio(formulario)
   const cambiar = (k: string) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     let mensaje = ''
     const r = await envio.enviar(async () => {
@@ -86,7 +86,7 @@ function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={guardar} aria-labelledby="titulo-ubicacion" noValidate>
       <h2 id="titulo-ubicacion" className="titulo-seccion">
-        <MapPin size={24} aria-hidden="true" />
+        <MapPinIcon size={24} aria-hidden="true" />
         Ubicación
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -133,7 +133,7 @@ function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
       </div>
       <AvisoExito>{envio.exito}</AvisoExito>
       <div>
-        <BotonEnviar enviando={envio.enviando} icono={<FloppyDisk size={20} aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} icono={<FloppyDiskIcon size={20} aria-hidden="true" />}>
           Guardar ubicación
         </BotonEnviar>
       </div>
@@ -141,7 +141,7 @@ function Ubicacion({ huerto, alGuardar }: PropsSeccion) {
   )
 }
 
-function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
+function Caracteristicas({ huerto, alGuardar }: Readonly<PropsSeccion>) {
   const [v, setV] = useState<Valores>({
     nombre: texto(huerto.nombre),
     descripcion: texto(huerto.descripcion),
@@ -155,7 +155,7 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
   const envio = useEnvio(formulario)
   const cambiar = (k: string) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     let mensaje = ''
     const r = await envio.enviar(async () => {
@@ -195,7 +195,7 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={guardar} aria-labelledby="titulo-caracteristicas" noValidate>
       <h2 id="titulo-caracteristicas" className="titulo-seccion">
-        <SquaresFour size={24} aria-hidden="true" />
+        <SquaresFourIcon size={24} aria-hidden="true" />
         Características
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -225,7 +225,7 @@ function Caracteristicas({ huerto, alGuardar }: PropsSeccion) {
       </div>
       <AvisoExito>{envio.exito}</AvisoExito>
       <div>
-        <BotonEnviar enviando={envio.enviando} icono={<FloppyDisk size={20} aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} icono={<FloppyDiskIcon size={20} aria-hidden="true" />}>
           Guardar características
         </BotonEnviar>
       </div>

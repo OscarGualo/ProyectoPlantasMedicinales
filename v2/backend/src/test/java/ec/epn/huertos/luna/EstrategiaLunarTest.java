@@ -211,8 +211,9 @@ class EstrategiaLunarTest {
 
         @Test
         void rechazaDosReglasParaLaMismaEtapa() {
-            assertThatThrownBy(() -> new EvaluadorLunar(calculadora,
-                    List.of(new ReglaSiembra(), new ReglaSiembra()), Clock.systemUTC()))
+            List<ReglaLunarPorEtapa> repetidas = List.of(new ReglaSiembra(), new ReglaSiembra());
+            Clock reloj = Clock.systemUTC();
+            assertThatThrownBy(() -> new EvaluadorLunar(calculadora, repetidas, reloj))
                     .isInstanceOf(IllegalStateException.class);
         }
     }

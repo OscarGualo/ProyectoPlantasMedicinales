@@ -1,6 +1,8 @@
 # Diseño de la V2 · Documento de resumen
 
 **Huertos Medicinales Comunitarios · techmOS**  
+Escuela Politécnica Nacional · Ingeniería de Software · ISWD652 Calidad de Software · Período 2026B\
+Mauricio López · Dhalin Avila · Oscar Gualotuña · Christian Yanchatipan · Jean Espinosa · Gabriel Vinueza\
 **Versión 2 · 10 de diciembre de 2026**
 
 ## Índice

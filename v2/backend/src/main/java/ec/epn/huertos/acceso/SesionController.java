@@ -66,7 +66,8 @@ class SesionController {
     /** Estado de la sesión; también entrega la cookie XSRF-TOKEN a la SPA antes del primer envío. */
     @GetMapping
     Sesion actual() {
-        return UsuarioActual.opcional().map(this::sesionDe).orElseGet(Sesion::anonima);
+        return UsuarioActual.opcional().filter(cuenta -> autorizacion.cuentaActiva(cuenta.id()))
+                .map(this::sesionDe).orElseGet(Sesion::anonima);
     }
 
     @PostMapping

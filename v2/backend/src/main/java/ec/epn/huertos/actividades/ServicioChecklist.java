@@ -35,7 +35,7 @@ class ServicioChecklist {
 
     /** Datos de una versión que usan los controles automáticos. {@code diasEspera} es nulo sin preparación. */
     record Contexto(Long versionId, Long listaVersionId, CondicionLunar.Resultado lunar, String mensajeLunar,
-                    Long diasEspera) {
+                    Long diasEspera, Long evidenciaPreviaVersionId) {
     }
 
     record Control(ListaChequeoItem item, ResultadoControl resultado, String motivo) {
@@ -65,6 +65,12 @@ class ServicioChecklist {
         List<Control> controles = new ArrayList<>();
         for (ListaChequeoItem i : deLista) {
             ResultadoItem g = guardados.get(i.getId());
+            if ("FOTO_COMPARA_AVANCE".equals(i.getCodigo()) && g != null
+                    && !java.util.Objects.equals(ultima.orElseThrow().getEvidenciaPreviaVersionId(),
+                    c.evidenciaPreviaVersionId())) {
+                controles.add(new Control(i, ResultadoControl.PENDIENTE, "La evidencia anterior cambió; revisa las dos fotos."));
+                continue;
+            }
             controles.add(g != null ? new Control(i, g.getResultado(), g.getMotivo())
                     : i.automatico() ? automatico(i, c) : new Control(i, ResultadoControl.PENDIENTE, null));
         }
@@ -109,11 +115,19 @@ class ServicioChecklist {
                 continue;
             }
             ResultadoControl r = resultadoDe(p.resultado(), i);
+            if ("FOTO_COMPARA_AVANCE".equals(i.getCodigo()) && r == ResultadoControl.CUMPLE
+                    && c.evidenciaPreviaVersionId() == null) {
+                throw ErrorNegocio.campoObligatorio("Otra evidencia anterior del mismo cultivo", "item-" + i.getCodigo());
+            }
             String motivo = p.motivo() == null || p.motivo().isBlank() ? null : p.motivo().trim();
             if (r.exigeMotivo() && motivo == null) {
                 throw ErrorNegocio.enCampo(Mensaje.MSG_54, "item-" + i.getCodigo(), r.etiqueta(), i.getEnunciado());
             }
             nuevos.add(new Control(i, r, motivo));
+        }
+        if (actual.revision() != null && nuevos.equals(actual.controles())
+                && java.util.Objects.equals(actual.revision().getEvidenciaPreviaVersionId(), c.evidenciaPreviaVersionId())) {
+            return actual.revision();
         }
         return guardar(c, actual.lista(), nuevos, actor, t);
     }
@@ -129,18 +143,24 @@ class ServicioChecklist {
         if (previo.isEmpty() || previo.get().revision() == null || nuevo.listaVersionId() == null) {
             return;
         }
+        ListaChequeoVersion lista = listas.findById(nuevo.listaVersionId()).orElseThrow();
+        Map<String, Control> anteriores = previo.get().controles().stream()
+                .collect(Collectors.toMap(c -> c.item().getCodigo(), Function.identity()));
         List<Control> controles = new ArrayList<>();
-        for (Control c : previo.get().controles()) {
-            ListaChequeoItem i = c.item();
+        for (ListaChequeoItem i : items.findByListaVersionIdOrderByOrden(lista.getId())) {
+            Control c = anteriores.get(i.getCodigo());
             if (i.automatico()) {
                 controles.add(automatico(i, nuevo));
-            } else if (afectados.stream().anyMatch(p -> i.getCodigo().startsWith(p))) {
+            } else if (c == null || !i.getEnunciado().equals(c.item().getEnunciado())
+                    || ("FOTO_COMPARA_AVANCE".equals(i.getCodigo())
+                    && !java.util.Objects.equals(anterior.evidenciaPreviaVersionId(), nuevo.evidenciaPreviaVersionId()))
+                    || afectados.stream().anyMatch(p -> i.getCodigo().startsWith(p))) {
                 controles.add(new Control(i, ResultadoControl.PENDIENTE, null));
             } else {
-                controles.add(c);
+                controles.add(new Control(i, c.resultado(), c.motivo()));
             }
         }
-        guardar(nuevo, previo.get().lista(), controles, actor, t);
+        guardar(nuevo, lista, controles, actor, t);
     }
 
     private RevisionChecklist guardar(Contexto c, ListaChequeoVersion lista, List<Control> controles, Long actor,
@@ -148,7 +168,7 @@ class ServicioChecklist {
         int numero = revisiones.findFirstByActividadVersionIdOrderByNumeroDesc(c.versionId())
                 .map(RevisionChecklist::getNumero).orElse(0) + 1;
         RevisionChecklist r = revisiones.saveAndFlush(new RevisionChecklist(c.versionId(), lista.getId(), numero,
-                actor, t));
+                actor, t, c.evidenciaPreviaVersionId()));
         for (Control control : controles) {
             resultados.save(new ResultadoItem(r, control.item(), control.resultado(), control.motivo(), actor, t));
         }

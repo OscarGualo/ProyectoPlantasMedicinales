@@ -232,6 +232,11 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
         {etapa === 'SIEMBRA' && <>
           {opciones('tecnica', 'Técnica', TECNICAS.map((t) => [t.valor, t.etiqueta]), true, 'tecnica')}
           {texto('ritual', 'Ritual de producción', { ayuda: 'Lo que se hizo al salir el sol, si se realizó.' })}
+          {texto('origenMaterial', 'Origen del material de propagación')}
+          <Campo etiqueta="Hora del ritual" error={envio.errorDe('datos.horaRitual')}>
+            {(p) => <input {...p} data-campo="datos.horaRitual" type="time" className="control"
+              value={v['d.horaRitual'] ?? ''} onChange={cambiar('d.horaRitual')} />}
+          </Campo>
           {antecedente('preparacionId', 'Preparación de la zona', preparaciones, false)}
           {casilla('senaleticaColocada', 'Se colocó la señalética del cultivo')}
         </>}

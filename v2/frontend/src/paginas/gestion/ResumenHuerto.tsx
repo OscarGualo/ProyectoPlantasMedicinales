@@ -1,17 +1,37 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { CalendarCheck, CalendarPlus, Notebook, Plant } from '@phosphor-icons/react'
-import { api } from '../../api/cliente'
+import { api, mensajeDe } from '../../api/cliente'
 import type { Cultivo, HuertoGestion, LaborPlanificada, Zona } from '../../api/tipos'
+import { AvisoError } from '../../componentes/Estado'
 import { ESTADOS_FICHA } from './ficha'
 
 const fechaLarga = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })
 
-interface Datos {
-  labores: LaborPlanificada[]
-  cultivos: Cultivo[]
-  zonas: Zona[]
+type Estado<T> = { estado: 'cargando' } | { estado: 'correcto'; datos: T } | { estado: 'error'; mensaje: string }
+
+function useConsulta<T>(ruta: string) {
+  const [estado, setEstado] = useState<Estado<T>>({ estado: 'cargando' })
+  const [intento, setIntento] = useState(0)
+  useEffect(() => {
+    let vigente = true
+    setEstado({ estado: 'cargando' })
+    api.get<T>(ruta)
+      .then((datos) => { if (vigente) setEstado({ estado: 'correcto', datos }) })
+      .catch((e) => { if (vigente) setEstado({ estado: 'error', mensaje: mensajeDe(e) }) })
+    return () => { vigente = false }
+  }, [ruta, intento])
+  return { estado, reintentar: () => setIntento((n) => n + 1) }
+}
+
+function ErrorConsulta({ mensaje, seccion, reintentar }: { mensaje: string; seccion: string; reintentar: () => void }) {
+  return <>
+    <AvisoError titulo={seccion}>{mensaje}</AvisoError>
+    <button type="button" className="boton boton-secundario boton-pequeno" onClick={reintentar}>
+      Reintentar {seccion.toLowerCase()}
+    </button>
+  </>
 }
 
 /**
@@ -19,22 +39,17 @@ interface Datos {
  * con su acción y lo que crece, antes de los formularios de la ficha. Un dato que no carga no bloquea la pantalla.
  */
 export function ResumenHuerto({ huerto }: { huerto: HuertoGestion }) {
-  const [datos, setDatos] = useState<Datos | null>(null)
+  return <ResumenDatos key={huerto.id} huerto={huerto} />
+}
 
-  useEffect(() => {
-    let vigente = true
-    Promise.all([
-      api.get<LaborPlanificada[]>(`/api/huertos/${huerto.id}/agenda`).catch(() => []),
-      api.get<Cultivo[]>(`/api/huertos/${huerto.id}/cultivos`).catch(() => []),
-      api.get<Zona[]>(`/api/huertos/${huerto.id}/zonas`).catch(() => []),
-    ]).then(([labores, cultivos, zonas]) => {
-      if (vigente) setDatos({ labores, cultivos, zonas })
-    })
-    return () => { vigente = false }
-  }, [huerto.id])
-
-  const proxima = datos?.labores.slice().sort((a, b) => a.fechaPrevista.localeCompare(b.fechaPrevista))[0]
-  const zonasCultivo = datos?.zonas.filter((z) => z.tipo === 'CULTIVO').length ?? 0
+function ResumenDatos({ huerto }: { huerto: HuertoGestion }) {
+  const agenda = useConsulta<LaborPlanificada[]>(`/api/huertos/${huerto.id}/agenda`)
+  const cultivos = useConsulta<Cultivo[]>(`/api/huertos/${huerto.id}/cultivos`)
+  const zonas = useConsulta<Zona[]>(`/api/huertos/${huerto.id}/zonas`)
+  const proxima = agenda.estado.estado === 'correcto'
+    ? agenda.estado.datos.slice().sort((a, b) => a.fechaPrevista.localeCompare(b.fechaPrevista))[0] : undefined
+  const zonasCultivo = zonas.estado.estado === 'correcto' ? zonas.estado.datos.filter((z) => z.tipo === 'CULTIVO').length : null
+  const cantidad = cultivos.estado.estado === 'correcto' ? cultivos.estado.datos.length : null
 
   return (
     <section className="resumen-huerto" aria-labelledby="titulo-resumen">
@@ -53,7 +68,9 @@ export function ResumenHuerto({ huerto }: { huerto: HuertoGestion }) {
 
         <article className="resumen-tarjeta">
           <p className="resumen-rotulo">Próxima labor</p>
-          {datos === null ? (
+          {agenda.estado.estado === 'error' ? (
+            <ErrorConsulta mensaje={agenda.estado.mensaje} seccion="Agenda" reintentar={agenda.reintentar} />
+          ) : agenda.estado.estado === 'cargando' ? (
             <p className="resumen-valor secundario">Cargando…</p>
           ) : proxima ? (
             <>
@@ -67,16 +84,18 @@ export function ResumenHuerto({ huerto }: { huerto: HuertoGestion }) {
             <p className="resumen-valor">Sin labores planificadas</p>
           )}
           <Link className="enlace-accion" to="/gestion/agenda">
-            {proxima ? 'Ver la agenda' : 'Planificar una labor'}
+            {agenda.estado.estado !== 'correcto' || proxima ? 'Ver la agenda' : 'Planificar una labor'}
           </Link>
         </article>
 
         <article className="resumen-tarjeta">
           <p className="resumen-rotulo">Lo que crece</p>
           <p className="resumen-valor">
-            <span className="cifra">{datos?.cultivos.length ?? '–'}</span> {datos?.cultivos.length === 1 ? 'cultivo' : 'cultivos'}
-            {' '}en <span className="cifra">{datos ? zonasCultivo : '–'}</span> {zonasCultivo === 1 ? 'zona' : 'zonas'}
+            <span className="cifra">{cantidad ?? '–'}</span> {cantidad === 1 ? 'cultivo' : 'cultivos'}
+            {' '}en <span className="cifra">{zonasCultivo ?? '–'}</span> {zonasCultivo === 1 ? 'zona' : 'zonas'}
           </p>
+          {cultivos.estado.estado === 'error' && <ErrorConsulta mensaje={cultivos.estado.mensaje} seccion="Cultivos" reintentar={cultivos.reintentar} />}
+          {zonas.estado.estado === 'error' && <ErrorConsulta mensaje={zonas.estado.mensaje} seccion="Zonas" reintentar={zonas.reintentar} />}
           <p className="secundario">Cada cultivo lleva su bitácora de siembras.</p>
           <Link className="enlace-accion" to="/gestion/cultivos">Ver cultivos</Link>
         </article>

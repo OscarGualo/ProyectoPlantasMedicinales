@@ -34,10 +34,15 @@ public class AutorizacionAmbito {
     @Transactional(readOnly = true)
     public LiderSesion actor() {
         LiderSesion actor = UsuarioActual.requerido();
-        if (!usuarios.findById(actor.id()).map(Usuario::isActivo).orElse(false)) {
+        if (!cuentaActiva(actor.id())) {
             throw ErrorNegocio.de(Mensaje.MSG_02);
         }
         return actor;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean cuentaActiva(Long usuarioId) {
+        return usuarios.findById(usuarioId).map(Usuario::isActivo).orElse(false);
     }
 
     /** Asignaciones vigentes de una cuenta en este instante. */

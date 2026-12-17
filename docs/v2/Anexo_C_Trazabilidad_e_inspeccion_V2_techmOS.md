@@ -1,6 +1,6 @@
 # Anexo C · Trazabilidad, verificación e inspección de la ERS
 
-**Huertos Medicinales Comunitarios · techmOS · Edición 2.2 · 9 de diciembre de 2026**  
+**Huertos Medicinales Comunitarios · techmOS · Edición 2.3 · 15 de diciembre de 2026**  
 [Índice de la ERS](README.md) · [Historias y criterios](Anexo_A_Historias_y_criterios_V2_techmOS.md)
 
 ## 1. Cobertura de la entrega
@@ -51,10 +51,10 @@ La matriz enlaza las 15 obligaciones funcionales de la retroalimentación, las s
 
 | ID | Obligación | Paquete y salida verificable |
 | --- | --- | --- |
-| CG-1 | Planificar V2 y especificar calidad en los formatos del curso. | I2-00 e I2-10. Plan V2.1, ERS, selección de 40 subcaracterísticas, historias y CA. Inspección de los anexos A y B. |
+| CG-1 | Planificar V2 y especificar calidad en los formatos del curso. | I2-00 e I2-10. Plan V2.2, ERS, selección de 40 subcaracterísticas, historias y CA. Inspección de los anexos A y B. |
 | CG-2 | Actualizar la documentación a partir de los requisitos y retroalimentación. | I2-10. Versiones documentales coherentes con el commit y sus reglas. Revisión contra la matriz OB y RP. |
 | CG-3 | Ejecutar garantía de calidad por roles, actualizar diseño y herramientas, refactorizar y repetir las pruebas. | I2-09 e I2-10. Revisión independiente de criterios, cambios y su resultado. Casos nuevos y P-001 a P-082 con estado. Reportes de suites y revisión del código. |
-| CG-4 | Repositorio con código y documentos V2 y README para desarrolladores. | I2-00 e I2-10. Inspeccionar carpeta de código, `docs/v2/`, etiquetas y README. Reconstrucción HU-Q-16/CA-01 y migración HU-040/CA-01. |
+| CG-4 | Repositorio con código y documentos V2 y README para desarrolladores. | I2-00 e I2-10. Inspeccionar `v2/backend/`, `v2/frontend/`, `docs/v2/`, referencia de entrega y README de desarrolladores. Reconstrucción HU-Q-16/CA-01 y migración HU-040/CA-01. |
 | CG-5 | Desplegar y permitir evaluación externa por perfiles y dispositivos. | I2-11. URL HTTPS, datos por perfil, disponibilidad, dispositivo y prueba de recuperación. RC-I2-11, RC-I2-13, RC-I2-21 y HU-Q-18. P-V2-14, P-V2-17 y P-V2-19. |
 | CG-6 | Producir video de 5 a 10 minutos. | I2-11. Revisar duración, primera parte con todos los perfiles y segunda parte con documentación y ambiente de desarrollo. P-V2-19. |
 | CG-7 | Presentar informe en la plantilla del curso. | I2-11. `Proyecto-Version2-techmOS.pdf` con aprendizajes, declaración de IA por herramienta y propósito, GitHub, producto desplegado, video y referencias. El gestor comprueba el acceso y registra la entrega. P-V2-19. |
@@ -74,7 +74,7 @@ El anexo A contiene los resultados esperados y un caso previsto por CA. La ficha
 | P-V2-05 | Catálogo, ficha de especie, referencias, fotografías y desactivación. |
 | P-V2-06 | Etapas, reglas lunares, fronteras, secuencia y hechos desfavorables. |
 | P-V2-07 | Fotografía, checklist, avance, correcciones y reenvíos. |
-| P-V2-08 | Calendario lunar, calendario de hechos, galería y alcance opcional. |
+| P-V2-08 | Calendario lunar, calendario de hechos, galería, clips, agenda y avisos internos. |
 | P-V2-09 | Bodega, existencias, movimientos, lotes y etiqueta. |
 | P-V2-10 | Misiones, aprendizaje aplicado, puntajes, ranking y rectificaciones. |
 | P-V2-11 | Temas, respuestas, revisión, moderación y reglas. |
@@ -123,92 +123,94 @@ El caso registra las revisiones exactas de las actividades, las fotos, los contr
 
 Se mantienen los 82 identificadores P-001 a P-082, sus precondiciones y la relación con el nuevo comportamiento. Las pruebas de V2 se ejecutan contra el candidato identificado e incluyen la regresión completa y las suites automatizadas. Una decisión acordada que cambie el resultado esperado actualiza el protocolo, conserva el anterior como historial y registra la revisión aplicada. Las ejecuciones físicas, emuladas y de servicios se distinguen al informar.
 
+La auditoría localizó **64 de 82** IDs de V1 en nombres de casos aprobados de la CI del candidato. 48 tienen referencia Java, 19 Chromium y 3 aparecen en ambos. La columna de CI indica el tipo de evidencia. QA contrasta por caso el resultado, los pasos y las condiciones manuales y de entorno. «Cotejo pendiente» indica que se requiere vincular un caso equivalente o ejecutar el protocolo y registrar su veredicto. [Ejecución Java](https://github.com/OscarGualo/ProyectoPlantasMedicinales/actions/runs/49429985578/job/152152278193) · [Ejecución de navegador](https://github.com/OscarGualo/ProyectoPlantasMedicinales/actions/runs/49429985578/job/152152278319).
+
 <!-- INICIO-REGRESION -->
 
-| Caso V1 | Propósito original | Criterios de continuidad V2 | Tratamiento para la repetición |
-| --- | --- | --- | --- |
-| P-001 | Inicio de sesión con credenciales válidas | [HU-001/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-001-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-002 | Inicio de sesión con credenciales incorrectas | [HU-001/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-001-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-003 | Modificación de un huerto no asignado | [HU-041/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-041-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-004 | Cierre de sesión | [HU-002/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-005 | Modificación después de cerrar sesión | [HU-002/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-006 | Actualización de la ubicación del huerto | [HU-003/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-003-ca-01) | Preparar revisión nueva si se modifica un dato de publicación. |
-| P-007 | Coordenadas fuera de rango | [HU-003/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-003-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-008 | Actualización de las características del huerto | [HU-004/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-009 | Huerto sin nombre | [HU-004/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-010 | Superficie negativa | [HU-004/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-011 | Publicación de un huerto con ubicación | [HU-005/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-005-ca-01), [HU-005/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-005-ca-03) | Usar una revisión vigente validada por el MSP. Agregar la variante sin validación. |
-| P-012 | Publicación de un huerto sin ubicación | [HU-005/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-005-ca-02) | Mantener la regla de ubicación y comprobar el rechazo sin exposición. |
-| P-013 | Incorporación desde catálogo | [HU-006/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-014 | Ficha de catálogo no seleccionada | [HU-006/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-02) | Mantener el selector obligatorio. La ficha inexistente o inactiva usa el mensaje de selección de V2. |
-| P-015 | Imagen no admitida y límite exacto | [HU-007/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-02) | Preservar el límite exacto en bytes. Ajustar la unidad en el mensaje. |
-| P-016 | Cambio de fotografía con contenido protegido | [HU-007/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-017 | Independencia de fotografías entre huertos | [HU-007/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-018 | Rechazo de edición de usos | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) | Verificar el texto MSG-28 de V2 y el estado anterior conservado. |
-| P-019 | Registro de cultivos de una misma planta | [HU-008/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-008-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-020 | Cultivo en una zona de otro huerto | [HU-008/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-008-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-021 | Cambio de estado de un cultivo | [HU-009/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-009-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-022 | Estado fuera del catálogo | [HU-009/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-009-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-023 | Marcadores de los huertos publicados | [HU-010/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-01) | Preparar marcadores solo de huertos elegibles bajo RV2-03. |
-| P-024 | Huerto no publicado en el mapa | [HU-010/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-01) | Agregar un huerto validado sin confirmación de publicación. |
-| P-025 | Consulta de la ficha pública de un huerto | [HU-011/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-026 | Enlace directo a un huerto no publicado | [HU-011/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-027 | Recorrido de la escena 3D | [HU-012/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-01), [HU-012/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-02), [HU-Q-14/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-14-ca-01) | Preparar croquis de referencia identificado y repetir en el dispositivo físico acordado. |
-| P-028 | Fallo de carga de la escena | [HU-012/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-03) | Conservar la expectativa y verificar en el candidato V2. |
-| P-029 | Cultivos de una zona | [HU-013/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-013-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-030 | Señalética caliente y fría | [HU-042/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-042-ca-01) | Mantener texto equivalente al color de la clasificación. |
-| P-031 | Zona sin cultivos | [HU-013/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-013-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-032 | Registro de una siembra con fotografía | [HU-014/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-033 | Envío repetido de una siembra | [HU-014/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-034 | Siembra con fotografía no válida | [HU-014/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-03) | Preservar variantes de formato y contenido y el límite en bytes. |
-| P-035 | Siembra con fecha futura | [HU-014/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-04) | Conservar la expectativa y verificar en el candidato V2. |
-| P-036 | Siembra en un cultivo de otro huerto | [HU-014/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-05) | Conservar la expectativa y verificar en el candidato V2. |
-| P-037 | Falla al guardar la fotografía | [HU-014/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-06) | Usar el texto V2 del mensaje que corresponda al punto de fallo. |
-| P-038 | Siembra conforme con la condición lunar | [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-039 | Siembra no conforme con la condición lunar | [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-040 | Siembra sin información de fase | [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-041 | Corrección de una siembra con motivo | [HU-016/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-01) | Verificar revisión vigente e historial y repetir efectos derivados cuando apliquen. |
-| P-042 | Corrección sin motivo | [HU-016/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-043 | Corrección por el líder de otro huerto | [HU-016/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-03) | Conservar la expectativa y verificar en el candidato V2. |
-| P-044 | Fotografía no válida en una corrección | [HU-016/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-04) | Conservar la expectativa y verificar en el candidato V2. |
-| P-045 | Historial de una siembra corregida | [HU-017/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-017-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-046 | Historial de una siembra sin correcciones | [HU-017/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-017-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-047 | Insignia obtenida por la comunidad | [HU-018/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-01) | Usar siembra conforme en huerto publicado con validación vigente. |
-| P-048 | Insignia única con varias siembras elegibles | [HU-018/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-01), [HU-018/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-049 | Comunidad sin siembras elegibles | [HU-018/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-04) | Conservar el caso sin siembras elegibles y MSG-18. |
-| P-050 | Calendario lunar de los próximos 30 días | [HU-019/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-01) | Conservar los 30 días, los eventos de referencia y el contraste astronómico. |
-| P-051 | Fecha fuera del rango del calendario | [HU-019/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-052 | Filtro de días de siembra | [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-053 | Filtro de días de cosecha de raíces | [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-054 | Retiro del filtro | [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-055 | Recorrido integrado de la primera iteración | [HU-010/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-01), [HU-012/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-01), [HU-014/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-01), [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02), [HU-016/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-01), [HU-018/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-02), [HU-019/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-01) | Recorrido heredado con huerto elegible. El recorrido completo del ranking V2 es un caso adicional. |
-| P-056 | Gestión privada de un huerto no publicado | [HU-041/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-041-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-057 | Corrección con fecha futura | [HU-016/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-05) | Conservar la expectativa y verificar en el candidato V2. |
-| P-058 | Reintentos simultáneos de siembra | [HU-014/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-059 | Reutilización de clave con otros datos | [HU-014/CA-08](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-08) | Conservar la expectativa y verificar en el candidato V2. |
-| P-060 | Conflicto entre correcciones | [HU-016/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-06) | Conservar la expectativa y verificar en el candidato V2. |
-| P-061 | Insignia sin revelar huertos privados | [HU-018/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-03) | Conservar la expectativa y verificar en el candidato V2. |
-| P-062 | Continuidad y límites de los intervalos lunares | [HU-015/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-01) | Comprobar la frontera y zona acordadas. Registrar la versión de la regla. |
-| P-063 | Ciclo de sesión y protección CSRF | [HU-Q-08/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-01), [HU-Q-08/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-06) | Repetir en HTTPS con atributos de sesión y protección de cambios. |
-| P-064 | Acceso directo a fotografías privadas | [HU-011/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-02), [HU-055/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-055-ca-01), [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-065 | Reversión después de guardar evidencia | [HU-014/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-06), [HU-Q-09/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-09-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-066 | Carga y navegación 3D en el perfil Q1-I1 | [HU-Q-02/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-02-ca-01) | Conservar Q1-I1 y 9 de 10 aperturas en hasta 8 s. Ejecutar aparte p95 de Q2. |
-| P-067 | Tiempo de consulta de información | [HU-Q-01/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-01-ca-01) | Conservar Q1-I1, 100 consultas tras 10 de preparación, p95 ≤ 3 s y cero errores funcionales. |
-| P-068 | Recuperación de datos y evidencias | [HU-Q-05/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-05-ca-02) | Verificar una restauración independiente, las relaciones y las operaciones posteriores. |
-| P-069 | Reintento de corrección confirmada | [HU-016/CA-08](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-08) | Conservar la expectativa y verificar en el candidato V2. |
-| P-070 | Rechazo de zonas no cultivables | [HU-008/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-008-ca-03) | Conservar la expectativa y verificar en el candidato V2. |
-| P-071 | Cierre de sesión interrumpido | [HU-002/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-072 | Respuestas de filtro desordenadas | [HU-020/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-073 | Campos institucionales disponibles en ficha | [HU-011/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-03) | Conservar la expectativa y verificar en el candidato V2. |
-| P-074 | Hora de gestión de Galápagos | [HU-015/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-01) | Conservar la expectativa y verificar en el candidato V2. |
-| P-075 | Rechazo de nombre libre largo | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) | Mantener rechazo de escritura ajena al catálogo y actualizar texto MSG-28. |
-| P-076 | Indisponibilidad cartográfica | [HU-010/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-03) | Conservar la expectativa y verificar en el candidato V2. |
-| P-077 | Mapa sin huertos publicados | [HU-010/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-078 | Catálogo inexistente | [HU-006/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-02) | La selección inexistente pasa a MSG-36 en la expectativa V2. |
-| P-079 | Contenido anterior sin referencia | [HU-006/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-04) | Conservar la expectativa y verificar en el candidato V2. |
-| P-080 | Catálogo sin escritura por líder | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03), [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) | Existe escritura para el rol MSP. El líder sigue sin facultad y se comprueba el estado del catálogo. |
-| P-081 | Permiso sobre fotografía ajena | [HU-007/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-03), [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) | Conservar la expectativa y verificar en el candidato V2. |
-| P-082 | Selección de ficha en interfaz | [HU-006/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-01), [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) | La consulta pública requiere validación y publicación del huerto. |
+| Caso V1 | Propósito original | Criterios de continuidad V2 | Tratamiento para la repetición | Enlace directo con CI |
+| --- | --- | --- | --- | --- |
+| P-001 | Inicio de sesión con credenciales válidas | [HU-001/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-001-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-002 | Inicio de sesión con credenciales incorrectas | [HU-001/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-001-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-003 | Modificación de un huerto no asignado | [HU-041/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-041-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-004 | Cierre de sesión | [HU-002/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-005 | Modificación después de cerrar sesión | [HU-002/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-006 | Actualización de la ubicación del huerto | [HU-003/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-003-ca-01) | Preparar revisión nueva si se modifica un dato de publicación. | Java |
+| P-007 | Coordenadas fuera de rango | [HU-003/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-003-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-008 | Actualización de las características del huerto | [HU-004/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-009 | Huerto sin nombre | [HU-004/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-010 | Superficie negativa | [HU-004/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-004-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-011 | Publicación de un huerto con ubicación | [HU-005/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-005-ca-01), [HU-005/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-005-ca-03) | Usar una revisión vigente validada por el MSP. Agregar la variante sin validación. | Java |
+| P-012 | Publicación de un huerto sin ubicación | [HU-005/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-005-ca-02) | Mantener la regla de ubicación y comprobar el rechazo sin exposición. | Java |
+| P-013 | Incorporación desde catálogo | [HU-006/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-014 | Ficha de catálogo no seleccionada | [HU-006/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-02) | Mantener el selector obligatorio. La ficha inexistente o inactiva usa el mensaje de selección de V2. | Cotejo pendiente |
+| P-015 | Imagen no admitida y límite exacto | [HU-007/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-02) | Preservar el límite exacto en bytes. Ajustar la unidad en el mensaje. | Cotejo pendiente |
+| P-016 | Cambio de fotografía con contenido protegido | [HU-007/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-017 | Independencia de fotografías entre huertos | [HU-007/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-018 | Rechazo de edición de usos | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) | Verificar el texto MSG-28 de V2 y el estado anterior conservado. | Cotejo pendiente |
+| P-019 | Registro de cultivos de una misma planta | [HU-008/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-008-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-020 | Cultivo en una zona de otro huerto | [HU-008/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-008-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-021 | Cambio de estado de un cultivo | [HU-009/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-009-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-022 | Estado fuera del catálogo | [HU-009/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-009-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-023 | Marcadores de los huertos publicados | [HU-010/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-01) | Preparar marcadores solo de huertos elegibles bajo RV2-03. | Chromium |
+| P-024 | Huerto no publicado en el mapa | [HU-010/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-01) | Agregar un huerto validado sin confirmación de publicación. | Chromium |
+| P-025 | Consulta de la ficha pública de un huerto | [HU-011/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-026 | Enlace directo a un huerto no publicado | [HU-011/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-027 | Recorrido de la escena 3D | [HU-012/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-01), [HU-012/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-02), [HU-Q-14/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-14-ca-01) | Preparar croquis de referencia identificado y repetir en el dispositivo físico acordado. | Cotejo pendiente |
+| P-028 | Fallo de carga de la escena | [HU-012/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-03) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-029 | Cultivos de una zona | [HU-013/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-013-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-030 | Señalética caliente y fría | [HU-042/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-042-ca-01) | Mantener texto equivalente al color de la clasificación. | Chromium |
+| P-031 | Zona sin cultivos | [HU-013/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-013-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-032 | Registro de una siembra con fotografía | [HU-014/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-033 | Envío repetido de una siembra | [HU-014/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-034 | Siembra con fotografía no válida | [HU-014/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-03) | Preservar variantes de formato y contenido y el límite en bytes. | Java |
+| P-035 | Siembra con fecha futura | [HU-014/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-04) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-036 | Siembra en un cultivo de otro huerto | [HU-014/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-05) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-037 | Falla al guardar la fotografía | [HU-014/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-06) | Usar el texto V2 del mensaje que corresponda al punto de fallo. | Java |
+| P-038 | Siembra conforme con la condición lunar | [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-039 | Siembra no conforme con la condición lunar | [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-040 | Siembra sin información de fase | [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-041 | Corrección de una siembra con motivo | [HU-016/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-01) | Verificar revisión vigente e historial y repetir efectos derivados cuando apliquen. | Java |
+| P-042 | Corrección sin motivo | [HU-016/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-043 | Corrección por el líder de otro huerto | [HU-016/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-03) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-044 | Fotografía no válida en una corrección | [HU-016/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-04) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-045 | Historial de una siembra corregida | [HU-017/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-017-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-046 | Historial de una siembra sin correcciones | [HU-017/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-017-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-047 | Insignia obtenida por la comunidad | [HU-018/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-01) | Usar siembra conforme en huerto publicado con validación vigente. | Java |
+| P-048 | Insignia única con varias siembras elegibles | [HU-018/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-01), [HU-018/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-049 | Comunidad sin siembras elegibles | [HU-018/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-04) | Conservar el caso sin siembras elegibles y MSG-18. | Java |
+| P-050 | Calendario lunar de los próximos 30 días | [HU-019/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-01) | Conservar los 30 días, los eventos de referencia y el contraste astronómico. | Java |
+| P-051 | Fecha fuera del rango del calendario | [HU-019/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-052 | Filtro de días de siembra | [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java y Chromium |
+| P-053 | Filtro de días de cosecha de raíces | [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java y Chromium |
+| P-054 | Retiro del filtro | [HU-020/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java y Chromium |
+| P-055 | Recorrido integrado de la primera iteración | [HU-010/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-01), [HU-012/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-012-ca-01), [HU-014/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-01), [HU-015/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-02), [HU-016/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-01), [HU-018/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-02), [HU-019/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-019-ca-01) | Recorrido heredado con huerto elegible. El recorrido completo del ranking V2 es un caso adicional. | Chromium |
+| P-056 | Gestión privada de un huerto no publicado | [HU-041/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-041-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-057 | Corrección con fecha futura | [HU-016/CA-05](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-05) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-058 | Reintentos simultáneos de siembra | [HU-014/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-059 | Reutilización de clave con otros datos | [HU-014/CA-08](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-08) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-060 | Conflicto entre correcciones | [HU-016/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-06) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-061 | Insignia sin revelar huertos privados | [HU-018/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-018-ca-03) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-062 | Continuidad y límites de los intervalos lunares | [HU-015/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-01) | Comprobar la frontera y zona acordadas. Registrar la versión de la regla. | Java |
+| P-063 | Ciclo de sesión y protección CSRF | [HU-Q-08/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-01), [HU-Q-08/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-06) | Repetir en HTTPS con atributos de sesión y protección de cambios. | Chromium |
+| P-064 | Acceso directo a fotografías privadas | [HU-011/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-02), [HU-055/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-055-ca-01), [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-065 | Reversión después de guardar evidencia | [HU-014/CA-06](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-014-ca-06), [HU-Q-09/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-09-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-066 | Carga y navegación 3D en el perfil Q1-I1 | [HU-Q-02/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-02-ca-01) | Conservar Q1-I1 y 9 de 10 aperturas en hasta 8 s. Ejecutar aparte p95 de Q2. | Cotejo pendiente |
+| P-067 | Tiempo de consulta de información | [HU-Q-01/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-01-ca-01) | Conservar Q1-I1, 100 consultas tras 10 de preparación, p95 ≤ 3 s y cero errores funcionales. | Cotejo pendiente |
+| P-068 | Recuperación de datos y evidencias | [HU-Q-05/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-05-ca-02) | Verificar una restauración independiente, las relaciones y las operaciones posteriores. | Cotejo pendiente |
+| P-069 | Reintento de corrección confirmada | [HU-016/CA-08](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-016-ca-08) | Conservar la expectativa y verificar en el candidato V2. | Java |
+| P-070 | Rechazo de zonas no cultivables | [HU-008/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-008-ca-03) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-071 | Cierre de sesión interrumpido | [HU-002/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-002-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-072 | Respuestas de filtro desordenadas | [HU-020/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-020-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-073 | Campos institucionales disponibles en ficha | [HU-011/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-011-ca-03) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-074 | Hora de gestión de Galápagos | [HU-015/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-015-ca-01) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-075 | Rechazo de nombre libre largo | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) | Mantener rechazo de escritura ajena al catálogo y actualizar texto MSG-28. | Cotejo pendiente |
+| P-076 | Indisponibilidad cartográfica | [HU-010/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-03) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-077 | Mapa sin huertos publicados | [HU-010/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-010-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Chromium |
+| P-078 | Catálogo inexistente | [HU-006/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-02) | La selección inexistente pasa a MSG-36 en la expectativa V2. | Cotejo pendiente |
+| P-079 | Contenido anterior sin referencia | [HU-006/CA-04](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-04) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-080 | Catálogo sin escritura por líder | [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03), [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) | Existe escritura para el rol MSP. El líder sigue sin facultad y se comprueba el estado del catálogo. | Cotejo pendiente |
+| P-081 | Permiso sobre fotografía ajena | [HU-007/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-007-ca-03), [HU-Q-08/CA-02](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-08-ca-02) | Conservar la expectativa y verificar en el candidato V2. | Cotejo pendiente |
+| P-082 | Selección de ficha en interfaz | [HU-006/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-01), [HU-006/CA-03](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-006-ca-03) | La consulta pública requiere validación y publicación del huerto. | Cotejo pendiente |
 
 <!-- FIN-REGRESION -->
 
@@ -229,7 +231,7 @@ La inspección se inspira en las características individuales y del conjunto de
 
 ### 3.1 Responsabilidades y cierre de revisión
 
-1. **Análisis** redacta y coteja cada obligación con el plan y la fuente. Distingue obligaciones establecidas, especificación de trabajo y opciones condicionadas.
+1. **Análisis** redacta y coteja cada obligación con el plan y la fuente. Distingue obligaciones establecidas, decisiones de diseño y evidencia de aceptación.
 2. **Diseño y desarrollo** revisan el nivel de abstracción, dependencias y factibilidad. Comprueban especialmente permisos, estados y versiones que comparten módulos.
 3. **Pruebas**, con una persona distinta del autor del cambio, valida que se puedan definir datos, condiciones, acciones y resultados. Registra el ID del hallazgo y del requisito o criterio, tipo, severidad, inspector, cambio, evidencia y la persona que verificó el cierre.
 4. **El gestor y análisis** validan con la profesora el alcance y las decisiones abiertas. El equipo versiona la línea base documental al acordarla y vincula sus cambios a historias, diseño y pruebas.
@@ -255,11 +257,11 @@ El 9 de diciembre de 2026 se contrastaron los dos veredictos de Claude aportados
 | ID | Tipo y severidad | Hallazgo | Inspector | Corrección y verificación documental | Quién verificó el cierre |
 | --- | --- | --- | --- | --- | --- |
 | INS-01 | Inconsistencia · Alta | Faltaba el puntaje privado entre la corrección del único respaldo y su reconfirmación. | Claude · primera revisión | Codex contrastó RF-046, RF-074, RF-145 y RF-159 con RV2-13.3 y RV2-17.1 a RV2-17.5. §2.1 muestra los resultados tras cada acción, con variantes de respaldo alternativo. | Pendiente en D-03. |
-| INS-02 | Omisión · Alta | Faltaba el efecto público de observar o revocar un respaldo verificado. | Claude · primera revisión | Codex cotejó RF-094, RF-095 y RF-154 con los casos de HU-053 y HU-054. Se registran la evidencia de la decisión y el puntaje esperado en las dos vistas. | Pendiente en D-03 y ratificación de D-04. |
+| INS-02 | Omisión · Alta | Faltaba el efecto público de observar o revocar un respaldo verificado. | Claude · primera revisión | Codex cotejó RF-094, RF-095 y RF-154 con los casos de HU-053 y HU-054. Se registran la evidencia de la decisión y el puntaje esperado en las dos vistas. | Pendiente de cierre humano en D-03. D-04 está definida en diseño. |
 | INS-03 | Cobertura de RP-02 · Alta | La explicación del ranking quedaba limitada a personas autorizadas. | Claude · primera revisión | Codex cruzó RF-128 y RF-155 con RV2-17.6 y HU-067. El resumen es público para huertos elegibles y el motivo completo se consulta en gestión. | Pendiente en D-03. |
-| INS-04 | Verificabilidad · Alta | Preparación y cosecha carecían de expectativas concretas según fase. | Claude · primera revisión | Codex cotejó RF-052, RF-156, RF-157 y RF-160 y MSG-51 a MSG-54 con los CA de etapas y lista de chequeo. | Pendiente en D-03 y ratificación de D-05. |
+| INS-04 | Verificabilidad · Alta | Preparación y cosecha carecían de expectativas concretas según fase. | Claude · primera revisión | Codex cotejó RF-052, RF-156, RF-157 y RF-160 y MSG-51 a MSG-54 con los CA de etapas y lista de chequeo. | Pendiente de cierre humano en D-03. D-05 está definida para la evaluación académica. |
 | INS-05 | Granularidad y formato · Media | Varias historias mezclaban perfiles y objetivos, y faltaban campos de la plantilla. | Claude · primera revisión | Codex contrastó actores, escenarios y tareas del Anexo A con los criterios trasladados en §4.2. INS-11 registra el tratamiento de las horas tras la segunda revisión. | Pendiente en D-03. |
-| INS-06 | Priorización y gestión de decisiones · Media | La prioridad se confundía con el alcance y D-07 agrupaba cinco asuntos. | Claude · primera revisión | Codex revisó alcance, prioridad y dependencias de cada ficha y el registro de decisiones de ERS §10.1. | Pendiente en D-03 y ratificación según cada decisión. |
+| INS-06 | Priorización y gestión de decisiones · Media | La prioridad se confundía con el alcance y D-07 agrupaba cinco asuntos. | Claude · primera revisión | Codex revisó alcance, prioridad y dependencias de cada ficha y el registro de decisiones de ERS §10.1. | Pendiente de cierre humano en D-03. Consultar el estado de cada decisión de la ERS §10.1. |
 | INS-07 | Trazabilidad · Media | Faltaban casos explícitos para MSG-26 y MSG-49, y la equivalencia de los RNF-I1. | Claude · primera revisión | Codex comprobó los criterios de HU-Q-08 y las diez correspondencias de RNF-I1 del Anexo B §6. | Pendiente en D-03. |
 | INS-08 | Ambigüedad · Media | El rango numérico de coordenadas podía confundirse con pertenencia a Ecuador. | Claude · primera revisión | Codex verificó la distinción entre rango y jurisdicción documentada en ERS §5 y D-09. | Pendiente en D-03 y decisión territorial D-09. |
 | INS-09 | Precisión y trazabilidad · Media | Había problemas de vocabulario, revisión de RF-131, continuidad de RF-066, moderación y caso P-049. | Claude · primera revisión | Codex cotejó el glosario, las revisiones de RF, las facultades del foro y la traza del caso sin siembras elegibles. | Pendiente en D-03. |
@@ -291,16 +293,16 @@ En la segunda revisión se comprobó además la atribución de las explicaciones
 | Clasificación ISO/IEC 25010:2023 | 9 características, 40 subcaracterísticas y 15 exigidas |
 | Historias con prioridad, tareas propias, paquete y formato de escenario | 89 funcionales y 21 de calidad |
 | Criterios en el Anexo A | 228 en 20 familias, con numeración consecutiva en cada historia. 19 cambiaron de número desde la edición 2.1 y tienen equivalencia. |
-| Enlaces internos y anclas | 1848/1848 referencias internas válidas |
-| Prioridad de requisitos funcionales | Alta 102, Media 55, Baja 3 |
-| Opciones de alcance identificadas | 3, condicionadas a D-02 |
-| RF con alguna condición por confirmar | 83/160. Incluye opciones y dependencias de negocio o entorno. |
+| Enlaces internos y anclas | 1905/1905 referencias internas válidas en ERS, anexos, plan, índice y auditoría. |
+| Prioridad de requisitos funcionales | Alta 102, Media 58. |
+| Incorporaciones confirmadas de D-02 | RF-058, RF-083 y RF-144, incluidos en la V2. |
+| RF alineados con decisiones de diseño | 83/160 citan las decisiones que antes condicionaban su especificación. El estado del diseño se distingue del resultado de aceptación. |
 | Estimación de esfuerzo | Rangos por paquete tomados del plan V2.1. El equipo estima por historia y tarea en D-03. |
-| Ejecución funcional y medición de calidad de la V2 | Se registran contra el candidato integrado, su ambiente y su commit. |
+| Ejecución funcional y medición de calidad de la V2 | 226 pruebas Java y 55 recorridos Chromium aprobados en CI. Ver alcance y evidencia restante en la [Auditoría del candidato](Auditoria_V2_techmOS.md). |
 
 <!-- FIN-MEDICIONES -->
 
-La línea base se cierra tras registrar la revisión por otra persona del equipo en D-03 y ratificar las decisiones de negocio que afecten la aceptación. Los resultados de ejecución corresponden al candidato de V2 cuando esté disponible.
+La revisión cruzada del equipo y su estimación se registran en D-03. La evidencia de entrega registra la aceptación aplicable. El estado de los hallazgos anteriores y la medición por candidato se documentan aquí y en la auditoría.
 
 ## 4. Control de cambios
 
@@ -308,7 +310,7 @@ La trazabilidad conserva las obligaciones del proyecto y la continuidad de V1. L
 
 ### 4.1 Historial por requisito
 
-«Continuidad» conserva la obligación anterior. «Revisado para V2» identifica un cambio de alcance o precisión. «Nuevo o explicitado en V2» conserva sus vínculos a fuentes y requisitos anteriores cuando proviene de una descomposición. Las opciones de alcance se identifican en la ficha correspondiente.
+«Continuidad» conserva la obligación anterior. «Revisado para V2» identifica un cambio de alcance o precisión. «Nuevo o explicitado en V2» conserva sus vínculos a fuentes y requisitos anteriores cuando proviene de una descomposición. Los cambios de alcance se registran en la ficha de cada requisito.
 
 <!-- INICIO-CAMBIOS -->
 
@@ -371,7 +373,7 @@ La trazabilidad conserva las obligaciones del proyecto y la continuidad de V1. L
 | [RF-055](07_ERS_V2_techmOS.md#rf-055) | Registrar empaquetado y etiqueta | Revisado para V2 | Registrar un lote empacado |
 | [RF-056](07_ERS_V2_techmOS.md#rf-056) | Consultar el calendario de actividades | Revisado para V2 | Consultar el calendario de hechos |
 | [RF-057](07_ERS_V2_techmOS.md#rf-057) | Consultar la historia visual publicada | Revisado para V2 | Consultar la historia visual publicada |
-| [RF-058](07_ERS_V2_techmOS.md#rf-058) | Adjuntar videos al seguimiento | Opción condicionada | Adjuntar un clip a una actividad |
+| [RF-058](07_ERS_V2_techmOS.md#rf-058) | Adjuntar videos al seguimiento | Requisito incluido | Adjuntar un clip a una actividad |
 | [RF-059](07_ERS_V2_techmOS.md#rf-059) | Describir los espacios de almacenamiento | Revisado para V2 | Registrar un espacio de bodega |
 | [RF-060](07_ERS_V2_techmOS.md#rf-060) | Registrar los recursos guardados | Revisado para V2 | Registrar un recurso almacenado |
 | [RF-061](07_ERS_V2_techmOS.md#rf-061) | Registrar condiciones de conservación | Revisado para V2 | Registrar condiciones declaradas del espacio |
@@ -396,7 +398,7 @@ La trazabilidad conserva las obligaciones del proyecto y la continuidad de V1. L
 | [RF-080](07_ERS_V2_techmOS.md#rf-080) | Moderar una contribución publicada | Revisado para V2 | Retirar un aporte del foro |
 | [RF-081](07_ERS_V2_techmOS.md#rf-081) | Consultar las reglas de participación | Revisado para V2 | Mostrar las reglas del foro |
 | [RF-082](07_ERS_V2_techmOS.md#rf-082) | Revisar cambios en contenido aprobado | Revisado para V2 | Enviar a revisión una edición del foro |
-| [RF-083](07_ERS_V2_techmOS.md#rf-083) | Emitir avisos de actividades | Opción condicionada | Mostrar un aviso de actividad planificada |
+| [RF-083](07_ERS_V2_techmOS.md#rf-083) | Emitir avisos de actividades | Requisito incluido | Mostrar un aviso de actividad planificada |
 | [RF-084](07_ERS_V2_techmOS.md#rf-084) | Consultar el calendario lunar | Revisado para V2 | Consultar el calendario lunar |
 | [RF-085](07_ERS_V2_techmOS.md#rf-085) | Filtrar el calendario por actividad | Revisado para V2 | Resaltar fechas para una labor |
 | [RF-086](07_ERS_V2_techmOS.md#rf-086) | Consultar la gestión privada | Revisado para V2 | Consultar la gestión del huerto asignado |
@@ -584,3 +586,7 @@ Las primeras columnas identifican el criterio y el caso de la edición anterior.
 | HU-Q-06/CA-04 | P-V2-17-Q0604 | [HU-Q-20/CA-01](Anexo_A_Historias_y_criterios_V2_techmOS.md#hu-q-20-ca-01) | [P-V2-17-Q2001](Anexo_A_Historias_y_criterios_V2_techmOS.md#p-v2-17-q2001) |
 
 <!-- FIN-EQUIVALENCIAS -->
+
+## Actualización de integración y verificación
+
+La revisión del candidato del 16 de diciembre de 2026 actualiza las condiciones de las misiones, sus evidencias, la privacidad y los criterios de recuperación. Véase [Correcciones V2](Correcciones_V2_techmOS.md), con su trazabilidad a los requisitos y observaciones.

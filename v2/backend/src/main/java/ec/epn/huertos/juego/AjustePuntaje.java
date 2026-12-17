@@ -54,7 +54,7 @@ public class AjustePuntaje {
     @Column(name = "motivo_privado")
     private String motivoPrivado;
 
-    @Column(name = "actor_id", nullable = false)
+    @Column(name = "actor_id")
     private Long actorId;
 
     @Column(name = "operacion_id", nullable = false)

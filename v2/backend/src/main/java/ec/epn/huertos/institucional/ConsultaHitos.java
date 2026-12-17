@@ -32,7 +32,8 @@ public interface ConsultaHitos {
     }
 
     record ReferenciaRevisable(int posicion, String finalidad, Long actividadVersionId, boolean conFoto,
-                               String resultado) {
+                               String resultado, String fotoUrl, String clipUrl, String etapa,
+                               String fechaHecho, Integer versionHecho, Long cultivoId, String planta, String zona) {
     }
 
     record RespaldoRevisable(Long versionId, Long respaldoId, int numero, String condicion, String etapa,

@@ -5,7 +5,7 @@ Escuela Politécnica Nacional · Ingeniería de Software · ISWD652 Calidad de S
 Mauricio López · Dhalin Avila · Oscar Gualotuña · Christian Yanchatipan · Jean Espinosa · Gabriel Vinueza\
 **Matriz de trazabilidad · Versión 2 · 12 de diciembre de 2026**
 
-Fuentes: ERS 2.2 (RF, RV2, RNF y RT-V2), Anexo A (HU, HU-Q, CA y P-V2), Anexo B (RC-I2) y el documento detallado de diseño de la V2 (Partes I, II y IV).
+Fuentes: ERS 2.3.1 (RF, RV2, RNF y RT-V2), Anexo A (HU, HU-Q, CA y P-V2), Anexo B (RC-I2) y el documento detallado de diseño de la V2 (Partes I, II y IV).
 
 **Contenido**
 
@@ -445,3 +445,7 @@ Fuentes: ERS 2.2 (RF, RV2, RNF y RT-V2), Anexo A (HU, HU-Q, CA y P-V2), Anexo B 
 | RT-V2-02 | Cada una de las tres aceptaciones tiene identidad propia. | Tabla `aceptacion` con una fila por cuenta y versión de documento, registrada por `ServicioCuentas`. | Registrar una cuenta y publicar una versión nueva de un documento (RF-087 a RF-089, RF-125, HU-021). |
 | RT-V2-03 | El contenido medicinal es educativo, atribuido y sin diagnósticos, recetas ni dosis. | Contenido institucional de solo lectura y atribuido en `FichaCatalogoVersion` (RC-I2-24). | Intentar editar contenido medicinal como líder y revisar la fuente visible (RF-023, RF-024). |
 | RT-V2-04 | La versión se entrega como aplicación web y la arquitectura registra sus decisiones. | Monolito modular con interfaz web y decisiones AD-V2-01 a AD-V2-12 en la [arquitectura detallada](Diseno_V2_detalle_techmOS.md#parte-ii--arquitectura-detallada-de-huertos-medicinales-comunitarios-v2). | Construir la imagen y abrir la URL del candidato (P-V2-19). |
+
+## Actualización de integración V2
+
+La revisión del candidato del 16 de diciembre de 2026 actualiza las condiciones de las misiones, sus evidencias, la privacidad y los criterios de recuperación. Véase [Correcciones V2](Correcciones_V2_techmOS.md), con su trazabilidad a los requisitos y observaciones.

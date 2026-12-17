@@ -43,7 +43,7 @@ public class ServicioRetos {
     }
 
     private static Sustento sustentoDe(SiembraVigente s) {
-        return new Sustento(s.actividadId(), s.planta(), s.zona(), s.fechaHechoLocal(), "/api/fotos/" + s.fotoId(),
+        return new Sustento(s.actividadId(), s.planta(), s.zona(), s.fechaHechoLocal(), s.fotoPublica() ? "/api/fotos/" + s.fotoId() : null,
                 s.condicion().fase() == null ? null : s.condicion().fase().etiqueta(), s.condicion().mensaje());
     }
 }

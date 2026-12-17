@@ -11,6 +11,7 @@ import ec.epn.huertos.actividades.ConsultaRespaldos;
 import ec.epn.huertos.actividades.ConsultaRespaldos.RevisionHecho;
 import ec.epn.huertos.actividades.HechoActualizado;
 import ec.epn.huertos.actividades.HechoRespaldo;
+import ec.epn.huertos.comun.BloqueoHuerto;
 import ec.epn.huertos.comun.ErrorNegocio;
 import ec.epn.huertos.comun.Mensaje;
 import ec.epn.huertos.comun.SolicitudInvalida;
@@ -90,6 +91,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
     private final ConsultaAmbitoHuerto ambito;
     private final ConsultaPertenencia pertenencias;
     private final Clock reloj;
+    private final BloqueoHuerto bloqueo;
 
     /** Datos de la operación que se guardan en cada ajuste que produce. */
     private record Operacion(UUID id, Long actorId, CausaAjuste causa, String motivoPrivado, Long respaldoVersionId,
@@ -110,6 +112,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
     public TableroVista registrarRespaldo(Long huertoId, NuevoRespaldo s) {
         acceso.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_47);
         LiderSesion lider = acceso.actor();
+        bloqueo.ciclo(huertoId);
         if (s == null || s.misionId() == null) {
             throw ErrorNegocio.campoObligatorio("Misión", "misionId");
         }
@@ -162,8 +165,10 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      */
     @Transactional
     public ResultadoConfirmacion confirmarRespaldo(Long hitoId, Long respaldoId) {
+        HitoHuerto previo = hitos.findById(hitoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+        acceso.exigirLiderazgoHuerto(previo.getHuertoId(), Mensaje.MSG_47);
+        bloqueo.ciclo(previo.getHuertoId());
         HitoHuerto hito = hitos.bloquear(hitoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
-        acceso.exigirLiderazgoHuerto(hito.getHuertoId(), Mensaje.MSG_47);
         LiderSesion lider = acceso.actor();
         Respaldo r = respaldos.findById(respaldoId).filter(x -> x.getHitoId().equals(hitoId))
                 .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
@@ -196,11 +201,26 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      */
     @EventListener
     public void alActualizarHecho(HechoActualizado ev) {
-        List<Long> respaldoIds = versiones.respaldosQueUsan(ciclo.revisionesDe(ev.actividadId()));
-        if (respaldoIds.isEmpty()) {
-            return;
+        Set<Long> ids = new HashSet<>(versiones.respaldosQueUsan(ciclo.revisionesDe(ev.actividadId())));
+        if (ev.cultivoId() != null) {
+            ids.addAll(versiones.respaldosDelCiclo(ev.huertoId(), ev.cultivoId()));
         }
-        Map<Long, List<Respaldo>> porHito = respaldos.findAllById(respaldoIds).stream()
+        actualizarRespaldos(respaldos.findAllById(ids), ev.actorId(), ev.motivo());
+    }
+
+    /** Reevalúa los respaldos persistidos con versiones anteriores de las reglas. */
+    @Transactional
+    public void revalidarHuerto(Long huertoId) {
+        bloqueo.ciclo(huertoId);
+        List<Long> ids = hitos.findByHuertoIdOrderByIdAsc(huertoId).stream().map(HitoHuerto::getId).toList();
+        if (!ids.isEmpty()) {
+            actualizarRespaldos(respaldos.findByHitoIdInOrderByIdAsc(ids), null,
+                    "Revalidación automática de evidencias V2: comprobación de la regla corregida.");
+        }
+    }
+
+    private void actualizarRespaldos(List<Respaldo> afectados, Long actor, String motivo) {
+        Map<Long, List<Respaldo>> porHito = afectados.stream()
                 .collect(Collectors.groupingBy(Respaldo::getHitoId, TreeMap::new, Collectors.toList()));
         for (Map.Entry<Long, List<Respaldo>> e : porHito.entrySet()) {
             HitoHuerto hito = hitos.bloquear(e.getKey()).orElseThrow();
@@ -214,18 +234,33 @@ public class ServicioPuntaje implements ConsultaPuntaje {
                         .get(v.getHechoCompletitudId()).actividadId()).orElseThrow();
                 ReglaMision.Evaluacion nueva = ReglaMision.evaluar(c, m, campanasVistas.criterios(m), h,
                         acceso.zonaHorariaHuerto(hito.getHuertoId()));
-                if (!nueva.huella().equals(v.getHuellaDeterminante())) {
+                if (!mismaEvaluacion(v, nueva)) {
                     ultima = crearVersion(r, v.getNumero() + 1, c, m, h).getId();
                 }
             }
             if (ultima == null) {
                 continue;
             }
-            Operacion op = new Operacion(UUID.randomUUID(), ev.actorId(), CausaAjuste.EVIDENCIA_CORREGIDA,
-                    ev.motivo(), ultima, null);
+            Operacion op = new Operacion(UUID.randomUUID(), actor, CausaAjuste.EVIDENCIA_CORREGIDA,
+                    motivo, ultima, null);
             Recalculo x = recalcular(c, hito.getHuertoId(), antes, op);
-            progreso.revisarContribuciones(x.despues(), List.of(hito.getId()), ev.actorId(), ev.motivo(), op.id());
+            progreso.revisarContribuciones(x.despues(), List.of(hito.getId()), actor, motivo, op.id());
         }
+    }
+
+    /** Una versión válida de una regla anterior puede conservarse si conserva condición y referencias exactas. */
+    private boolean mismaEvaluacion(RespaldoVersion v, ReglaMision.Evaluacion nueva) {
+        if (nueva.huella().equals(v.getHuellaDeterminante())) {
+            return true;
+        }
+        if (nueva.condicion() != v.getCondicionCalculada()) {
+            return false;
+        }
+        List<ReglaMision.Referencia> guardadas = referencias
+                .findByRespaldoVersionIdInOrderByRespaldoVersionIdAscPosicionAsc(List.of(v.getId())).stream()
+                .map(x -> new ReglaMision.Referencia(x.getActividadVersionId(), x.getFotoId(), x.getClipId(),
+                        x.getResultadoItemId(), x.getFinalidad())).toList();
+        return guardadas.equals(nueva.referencias());
     }
 
     /** Figura 31: M4 publica la decisión del MSP y el puntaje del hito se recalcula en la misma transacción. */
@@ -373,7 +408,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
         }
         return ciclo.hechoParaRespaldo(hv.actividadId())
                 .map(h -> ReglaMision.evaluar(c, m, cr, h, acceso.zonaHorariaHuerto(huertoId)))
-                .filter(e -> e.huella().equals(v.getHuellaDeterminante()))
+                .filter(e -> mismaEvaluacion(v, e))
                 .map(ReglaMision.Evaluacion::detalle).orElse(null);
     }
 
@@ -421,7 +456,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
                 snap.misiones().get(snap.hitos().get(a.getHitoId()).getMisionCampanaId()).getNombre(),
                 a.getAmbito().name(), a.getUsuarioId() == null ? null : cuentas.nombreDeCuenta(a.getUsuarioId()),
                 a.getPuntosAntes(), a.getPuntosDespues(), a.getPuntosDespues() - a.getPuntosAntes(),
-                a.getCausaPublica(), a.getMotivoPrivado(), cuentas.nombreDeCuenta(a.getActorId()),
+                a.getCausaPublica(), a.getMotivoPrivado(), a.getActorId() == null ? "Sistema" : cuentas.nombreDeCuenta(a.getActorId()),
                 a.getRegistradoEn(), a.getRespaldoVersionId() == null ? null : numeros.get(a.getRespaldoVersionId())))
                 .toList();
     }

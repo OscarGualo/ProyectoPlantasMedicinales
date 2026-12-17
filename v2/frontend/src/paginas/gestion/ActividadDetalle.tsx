@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, ClipboardText, ClockCounterClockwise, FilmStrip, Globe, PencilSimple, Tag, UploadSimple } from '@phosphor-icons/react'
-import { api, mensajeDe } from '../../api/cliente'
+import { api, ErrorApi, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
-import type { Actividad, Checklist, CondicionHecho, HistorialActividad, ResultadoControl } from '../../api/tipos'
+import type { Actividad, Checklist, CondicionHecho, HechoCalendario, HistorialActividad, ResultadoControl } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
 import { useEnvio } from './useEnvio'
@@ -11,7 +11,7 @@ import { BotonEnviar } from './BotonEnviar'
 
 const ETIQUETA_DATO: Record<string, string> = {
   manejoMaleza: 'Manejo de la maleza', remocion: 'Remoción', abono: 'Abono', disposicion: 'Disposición',
-  tecnica: 'Técnica', ritual: 'Ritual de producción', senaleticaColocada: 'Señalética colocada', tipo: 'Tipo de cuidado',
+  tecnica: 'Técnica', ritual: 'Ritual de producción', horaRitual: 'Hora del ritual', origenMaterial: 'Origen del material de propagación', senaleticaColocada: 'Señalética colocada', tipo: 'Tipo de cuidado',
   fuenteAgua: 'Fuente de agua', medio: 'Medio de riego', preparado: 'Preparado del baño',
   ritualGratitud: 'Ritual de gratitud', sinHumedad: 'Sin humedad', procedimiento: 'Procedimiento', lugar: 'Lugar',
   inicio: 'Inicio del secado', fin: 'Fin del secado', sombra: 'A la sombra', techo: 'Bajo techo',
@@ -29,6 +29,7 @@ const CONTROLES: { valor: ResultadoControl; etiqueta: string }[] = [
 
 const fechaHora = (iso: string) => new Date(iso).toLocaleString('es-EC', { dateStyle: 'medium', timeStyle: 'short' })
 const valorDato = (v: string | number | boolean) => (v === true ? 'Sí' : v === false ? 'No' : String(v))
+type Comparacion = { actividadId: number; versionId: number; etapa: string; fechaHechoLocal: string; fotoUrl: string }
 
 /** Detalle de un hecho del ciclo (HU-015, HU-016, HU-017, HU-031, HU-056). */
 export function ActividadDetalle() {
@@ -91,7 +92,8 @@ export function ActividadDetalle() {
               <p className="secundario">
                 Vinculada a: {a.vinculos.map((x, i) => (
                   <span key={x.actividadId}>{i > 0 && ', '}<Link to={`/gestion/actividades/${x.actividadId}`}>
-                    {x.etapaEtiqueta} del {x.fechaHechoLocal.replace('T', ' a las ')}</Link></span>
+                    {x.etapaEtiqueta} del {x.fechaHechoLocal.replace('T', ' a las ')}</Link>
+                    {' · versión '}{x.version}{!x.vigente && ' (superada; actualiza el vínculo en la corrección)'}</span>
                 ))}
               </p>
             )}
@@ -106,8 +108,8 @@ export function ActividadDetalle() {
         </ul>
       </section>
 
-      <ChecklistSeccion actividad={a} />
-      <Correccion actividad={a} alCorregir={(nueva) => { setActividad(nueva); setAviso(`Corrección guardada como versión ${nueva.version}.`) }} />
+      <ChecklistSeccion key={`lista-${a.id}-${a.version}`} actividad={a} />
+      <Correccion key={`correccion-${a.id}-${a.version}`} actividad={a} alCorregir={(nueva) => { setActividad(nueva); setAviso(`Corrección guardada como versión ${nueva.version}.`) }} />
       <Historial actividadId={a.id} version={a.version} />
     </>
   )
@@ -149,7 +151,7 @@ function Evidencia({ actividad: a, alCambiar }: { actividad: Actividad; alCambia
           {a.fotoPublica ? 'Quitar de la galería pública' : 'Mostrar en la galería pública'}
         </button>
         <span className="secundario">
-          {a.fotoPublica ? 'Visible en la galería mientras el huerto esté publicado.' : 'Privada: solo la ve quien gestiona el huerto.'}
+          {a.fotoPublica ? 'Visible en la galería mientras el huerto esté publicado.' : 'Privada: la ve quien gestiona el huerto y el MSP autorizado si forma parte de un expediente.'}
         </span>
         <AvisoError>{envio.error}</AvisoError>
         <AvisoExito>{envio.exito}</AvisoExito>
@@ -170,7 +172,13 @@ function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCa
   async function adjuntar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const datos = new FormData(e.currentTarget)
-    const r = await envio.enviar(() => api.post<{ id: number; url: string }>(`/api/actividades/${a.id}/clip`, datos),
+    const r = await envio.enviar(async () => {
+      const archivo = datos.get('clip')
+      if (archivo instanceof File && archivo.size > 5 * 1024 * 1024) {
+        throw new ErrorApi(400, 'MSG-04', 'Completa el campo obligatorio: Clip MP4 con video H.264 de hasta 30 segundos y 5 MiB.', 'clip')
+      }
+      return api.post<{ id: number; url: string }>(`/api/actividades/${a.id}/clip`, datos)
+    },
       'Clip adjuntado a esta versión del hecho.')
     if (r) alCambiar({ ...a, clipId: r.id, clipUrl: r.url })
   }
@@ -202,9 +210,43 @@ function ClipActividad({ actividad: a, alCambiar }: { actividad: Actividad; alCa
   )
 }
 
+/** Muestra la evidencia anterior que usa el control de avance y la fotografía vigente del cuidado. */
+function ComparacionAvance({ actividad: a, alConsultar }: { actividad: Actividad; alConsultar: (id: number | null) => void }) {
+  const [previa, setPrevia] = useState<Comparacion | null | undefined>(undefined)
+  const [error, setError] = useState<string | null>(null)
+  const [intento, setIntento] = useState(0)
+  useEffect(() => {
+    let vigente = true
+    setError(null)
+    setPrevia(undefined)
+    alConsultar(null)
+    api.get<Comparacion | undefined>(`/api/actividades/${a.id}/comparacion`)
+      .then((r) => { if (vigente) { setPrevia(r ?? null); alConsultar(r?.versionId ?? null) } })
+      .catch((e) => { if (vigente) setError(mensajeDe(e)) })
+    return () => { vigente = false }
+  }, [a.id, a.version, intento, alConsultar])
+
+  return (
+    <section aria-labelledby="titulo-comparacion">
+      <h3 className="titulo-seccion" id="titulo-comparacion">Comparar el avance del cultivo</h3>
+      {error ? <><AvisoError>{error}</AvisoError><button className="boton boton-secundario" onClick={() => setIntento((n) => n + 1)}>Reintentar comparación</button></>
+        : previa === undefined ? <Cargando texto="Buscando evidencia anterior…" /> : previa === null
+          ? <AvisoInfo>Registra otra evidencia con fotografía de este mismo cultivo, de una fecha anterior.</AvisoInfo>
+          : <div className="rejilla">
+            <figure><img src={previa.fotoUrl} alt="Evidencia anterior del cultivo" width={320} height={240}
+              style={{ maxWidth: '100%', height: 'auto' }} /><figcaption>{previa.etapa} · {previa.fechaHechoLocal.replace('T', ' a las ')}</figcaption></figure>
+            <figure><img src={a.fotoUrl} alt="Evidencia vigente del cuidado" width={320} height={240}
+              style={{ maxWidth: '100%', height: 'auto' }} /><figcaption>{a.etapaEtiqueta} · {a.fechaHechoLocal.replace('T', ' a las ')}</figcaption></figure>
+          </div>}
+      {previa && <p className="secundario">Revisa ambas fotografías antes de confirmar el control de avance en la lista de chequeo.</p>}
+    </section>
+  )
+}
+
 /** HU-031: controles automáticos calculados y revisión humana con motivo para no cumple y no aplica (MSG-54). */
 function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
   const [lista, setLista] = useState<Checklist | null>(null)
+  const [versionComparada, setVersionComparada] = useState<number | null>(null)
   const [valores, setValores] = useState<Record<string, { resultado: ResultadoControl; motivo: string }>>({})
   const [error, setError] = useState<string | null>(null)
   const formulario = useRef<HTMLFormElement>(null)
@@ -228,6 +270,7 @@ function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
     e.preventDefault()
     const r = await envio.enviar(() => api.put<Checklist>(`/api/actividades/${actividad.id}/checklist`, {
       versionEsperada: actividad.version,
+      evidenciaPreviaVersionId: versionComparada,
       resultados: Object.entries(valores).map(([codigo, x]) => ({ codigo, resultado: x.resultado, motivo: x.motivo || null })),
     }), 'Revisión del checklist guardada.')
     if (r) aplicar(r)
@@ -240,7 +283,8 @@ function ChecklistSeccion({ actividad }: { actividad: Actividad }) {
         Lista de chequeo
       </h2>
       <AvisoError>{error ?? envio.errorGeneral}</AvisoError>
-      {!lista ? <Cargando lineas={2} /> : (
+      {actividad.etapa === 'CUIDADO' && <ComparacionAvance actividad={actividad} alConsultar={setVersionComparada} />}
+      {!lista ? (error ? <p className="secundario">Si el hecho es de una versión anterior, corrígelo para incorporar la lista vigente.</p> : <Cargando lineas={2} />) : (
         <>
           <p className="secundario">
             Práctica {lista.practica.toLowerCase()}, versión {lista.listaNumero}.{' '}
@@ -297,6 +341,27 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
   const [hora, setHora] = useState(a.fechaHechoLocal.slice(11, 16))
   const [descripcion, setDescripcion] = useState(a.descripcion ?? '')
   const [foto, setFoto] = useState<File | null>(null)
+  const [datos, setDatos] = useState(a.datos)
+  const [parte, setParte] = useState(a.parteCosechada ?? '')
+  const tipoVinculo = a.etapa === 'SIEMBRA' ? 'PREPARACION' : a.etapa === 'COSECHA' ? 'BANO_PREVIO'
+    : ['LIMPIEZA', 'SECADO', 'EMPAQUETADO'].includes(a.etapa) ? 'COSECHA' : null
+  const campoVinculo = tipoVinculo === 'PREPARACION' ? 'preparacionId' : tipoVinculo === 'BANO_PREVIO' ? 'banoId' : 'cosechaId'
+  const [antecedente, setAntecedente] = useState(String(a.vinculos.find((v) => v.etapa === tipoVinculo)?.actividadId ?? ''))
+  const [hechos, setHechos] = useState<HechoCalendario[]>([])
+  const [errorHechos, setErrorHechos] = useState<string | null>(null)
+  const [recargarHechos, setRecargarHechos] = useState(0)
+  useEffect(() => {
+    if (!abierto || !tipoVinculo || !fecha) return
+    let vigente = true
+    const fin = new Date(fecha + 'T12:00:00Z')
+    const inicio = new Date(fin.getTime() - 365 * 86_400_000).toISOString().slice(0, 10)
+    setErrorHechos(null)
+    api.get<HechoCalendario[]>(`/api/huertos/${a.huertoId}/calendario-hechos?desde=${inicio}&hasta=${fin.toISOString().slice(0, 10)}`)
+      .then((h) => { if (vigente) setHechos(h.filter((x) => x.etapa === tipoVinculo &&
+        (tipoVinculo === 'PREPARACION' ? x.zonaId === a.zonaId : x.cultivoId === a.cultivoId))) })
+      .catch((e) => { if (vigente) setErrorHechos(mensajeDe(e)) })
+    return () => { vigente = false }
+  }, [a.huertoId, fecha, a.zonaId, a.cultivoId, abierto, tipoVinculo, recargarHechos])
   const clave = useRef(nuevaClave())
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
@@ -308,6 +373,9 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
     f.append('versionBase', String(a.version))
     f.append('fechaHecho', `${fecha}T${hora}`)
     f.append('descripcion', descripcion)
+    if (JSON.stringify(datos) !== JSON.stringify(a.datos)) f.append('datos', JSON.stringify(datos))
+    if (a.etapa === 'COSECHA' && parte !== a.parteCosechada) f.append('parteCosechada', parte)
+    if (tipoVinculo && antecedente) f.append(campoVinculo, antecedente)
     f.append('claveEnvio', clave.current)
     if (foto) f.append('foto', foto)
     const r = await envio.enviar(() => api.post<Actividad>(`/api/actividades/${a.id}/correcciones`, f), 'Corrección guardada.')
@@ -347,6 +415,25 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
         <Campo etiqueta="Descripción" className="ancho-completo">
           {(p) => <textarea {...p} className="control" rows={2} maxLength={2000} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />}
         </Campo>
+        {tipoVinculo && <Campo etiqueta="Antecedente vigente" error={envio.errorDe(campoVinculo)}
+          ayuda="Selecciona el hecho que corresponde. Guardar con su ID fija la versión vigente.">
+          {(p) => <select {...p} data-campo={campoVinculo} className="control" value={antecedente}
+            onChange={(e) => setAntecedente(e.target.value)} disabled={a.etapa === 'EMPAQUETADO'}>
+            <option value="">Conservar sin cambio</option>
+            {antecedente && !hechos.some((h) => String(h.actividadId) === antecedente) &&
+              <option value={antecedente}>Antecedente {antecedente} (seleccionado)</option>}
+            {hechos.filter((h) => a.etapa !== 'EMPAQUETADO' || String(h.actividadId) === antecedente)
+              .map((h) => <option key={h.actividadId} value={h.actividadId}>{h.etapaEtiqueta} · {h.fechaHechoLocal}</option>)}
+          </select>}
+        </Campo>}
+        {errorHechos && <div className="ancho-completo"><AvisoError>{errorHechos}</AvisoError>
+          <button type="button" className="boton boton-secundario" onClick={() => setRecargarHechos((n) => n + 1)}>Reintentar antecedentes</button></div>}
+        <DatosCorreccion actividad={a} datos={datos} cambiar={setDatos} errorDe={envio.errorDe} />
+        {a.etapa === 'COSECHA' && <Campo etiqueta="Parte cosechada" error={envio.errorDe('parteCosechada')}>
+          {(p) => <select {...p} data-campo="parteCosechada" className="control" value={parte} onChange={(e) => setParte(e.target.value)}>
+            {['HOJAS', 'FLORES', 'FRUTOS', 'SEMILLAS', 'RAICES'].map((x) => <option key={x} value={x}>{x.toLowerCase()}</option>)}
+          </select>}
+        </Campo>}
         <Campo etiqueta="Nueva fotografía" className="ancho-completo" error={envio.errorDe('foto')} ayuda="Opcional. Sin foto nueva se conserva la vigente.">
           {(p) => <input {...p} data-campo="foto" type="file" accept="image/jpeg,image/png" className="control control-archivo"
             onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />}
@@ -358,6 +445,49 @@ function Correccion({ actividad: a, alCorregir }: { actividad: Actividad; alCorr
       </div>
     </form>
   )
+}
+
+const CAMPOS_ETAPA: Record<string, string[]> = {
+  PREPARACION: ['manejoMaleza', 'remocion', 'abono', 'disposicion'],
+  SIEMBRA: ['tecnica', 'ritual', 'horaRitual', 'origenMaterial', 'senaleticaColocada'],
+  CUIDADO: ['tipo', 'fuenteAgua', 'medio', 'tecnica'],
+  BANO_PREVIO: ['preparado'],
+  COSECHA: ['ritualGratitud', 'sinHumedad'],
+  LIMPIEZA: ['procedimiento', 'lugar'],
+  SECADO: ['inicio', 'fin', 'lugar', 'sombra', 'techo', 'ventilacion'],
+  EMPAQUETADO: ['ubicacion'],
+}
+const OPCIONES_DATO: Record<string, string[]> = {
+  remocion: ['MANUAL', 'YUNTA', 'TRACTOR'], disposicion: ['SURCOS', 'TERRAZAS', 'CAMELLONES'],
+  tipo: ['RIEGO', 'DESHIERBE', 'REPLANTE', 'APORQUE'], medio: ['MANGUERA', 'REGADERA'],
+}
+function DatosCorreccion({ actividad, datos, cambiar, errorDe }: {
+  actividad: Actividad; datos: Actividad['datos']; cambiar: (d: Actividad['datos']) => void;
+  errorDe: (campo: string) => string | null | undefined
+}) {
+  const campos = CAMPOS_ETAPA[actividad.etapa] ?? []
+  return <>{campos.filter((k) => actividad.etapa !== 'CUIDADO' || !['fuenteAgua', 'medio'].includes(k) || datos.tipo === 'RIEGO')
+    .map((k) => {
+      const opciones = k === 'tecnica' && actividad.etapa === 'SIEMBRA' ? ['SEMILLAS', 'ESTACAS', 'ESQUEJES', 'PLANTULAS'] : OPCIONES_DATO[k]
+      const logico = ['senaleticaColocada', 'sinHumedad', 'sombra', 'techo'].includes(k)
+      const asignar = (valor: string | boolean) => {
+        const siguiente = { ...datos }
+        if (valor === '') delete siguiente[k]
+        else siguiente[k] = valor
+        cambiar(siguiente)
+      }
+      return <Campo key={k} etiqueta={ETIQUETA_DATO[k] ?? k} error={errorDe(`datos.${k}`)}>
+        {(p) => logico ? <select {...p} data-campo={`datos.${k}`} className="control" value={String(datos[k] ?? '')}
+          onChange={(e) => asignar(e.target.value === '' ? '' : e.target.value === 'true')}>
+          <option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option>
+        </select> : opciones ? <select {...p} data-campo={`datos.${k}`} className="control" value={String(datos[k] ?? '')}
+          onChange={(e) => asignar(e.target.value)}><option value="">Sin indicar</option>
+          {opciones.map((x) => <option value={x} key={x}>{x.toLowerCase()}</option>)}
+        </select> : <input {...p} data-campo={`datos.${k}`} className="control" maxLength={500}
+          type={['inicio', 'fin'].includes(k) ? 'date' : k === 'horaRitual' ? 'time' : 'text'}
+          value={String(datos[k] ?? '')} onChange={(e) => asignar(e.target.value)} />}
+      </Campo>
+    })}</>
 }
 
 /** HU-017: revisiones de la más reciente a la más antigua, con actor, fecha, motivo y respaldo. */

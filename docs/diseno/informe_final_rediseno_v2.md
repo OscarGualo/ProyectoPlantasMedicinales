@@ -198,3 +198,7 @@ desbordamiento horizontal a 360 px en las rutas revisadas.
    - View Transitions entre vistas;
    - declarar `text/vtt` en el servidor (hoy lo resuelve el cliente);
    - recortar las miniaturas de `/fuentes`.
+
+## Integración del rediseño
+
+El rediseño se integró en develop mediante el PR 19. La referencia auditada es bf69c25a588706ceb8c7eceefa104b09aaf10df3. Las cifras originales describen las mediciones del rediseño y los criterios de calidad se verifican en el entorno de entrega definido por el Anexo B.

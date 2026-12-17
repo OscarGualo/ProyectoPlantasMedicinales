@@ -58,6 +58,11 @@ class ActividadController {
         return servicio.actividad(id);
     }
 
+    @GetMapping("/api/actividades/{id}/comparacion")
+    ResponseEntity<ActividadDtos.ComparacionVista> comparacion(@PathVariable Long id) {
+        return servicio.comparacion(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
     @GetMapping("/api/actividades/{id}/revisiones")
     HistorialActividad revisiones(@PathVariable Long id) {
         return servicio.historial(id);

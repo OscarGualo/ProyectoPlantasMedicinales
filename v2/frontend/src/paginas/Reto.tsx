@@ -65,7 +65,9 @@ export function Reto() {
                 <small>{reto.comunidad}</small>
               </p>
               <figure className="reto-sustento">
-                <img src={insignia.sustento.fotoUrl} alt={`Siembra de ${insignia.sustento.planta}`} width={320} height={240} />
+                {insignia.sustento.fotoUrl ? (
+                  <img src={insignia.sustento.fotoUrl} alt={`Siembra de ${insignia.sustento.planta}`} width={320} height={240} />
+                ) : <p className="secundario">La fotografía de respaldo es privada.</p>}
                 <figcaption>
                   <strong>
                     La sustenta la siembra de {insignia.sustento.planta} en la zona {insignia.sustento.zona}

@@ -167,4 +167,5 @@ DELETE FROM catalogo_planta_msp WHERE codigo NOT IN ('MSP-MANZANILLA', 'MSP-TORO
 UPDATE catalogo_planta_msp SET activo = TRUE;
 SELECT sembrar_contenido_inicial();
 SELECT sembrar_reglas_ciclo();
+SELECT sembrar_referencia_educativa_hierba_luisa();
 SELECT sembrar_campana_referencia();

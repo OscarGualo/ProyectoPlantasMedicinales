@@ -4,9 +4,12 @@ import ec.epn.huertos.acceso.AutorizacionAmbito;
 import ec.epn.huertos.acceso.LiderSesion;
 import ec.epn.huertos.acceso.UsuarioActual;
 import ec.epn.huertos.comun.ErrorNegocio;
+import ec.epn.huertos.comun.BloqueoHuerto;
 import ec.epn.huertos.comun.Mensaje;
+import ec.epn.huertos.fotos.ServicioFotos;
 import ec.epn.huertos.huertos.ServicioHuertos;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -30,6 +33,9 @@ public class ServicioClips {
     private final ServicioHuertos huertos;
     private final ValidadorClip validador;
     private final Clock reloj;
+    private final ServicioFotos fotos;
+    private final BloqueoHuerto bloqueo;
+    private final ApplicationEventPublisher eventos;
 
     public record ClipVista(Long id, Long actividadId, int version, int duracionMs, int tamanoBytes, String url) {
     }
@@ -53,12 +59,14 @@ public class ServicioClips {
         } catch (IOException e) {
             throw ErrorNegocio.campoObligatorio(validador.descripcionLimites(), "clip");
         }
+        bloqueo.ciclo(a.getHuertoId());
         actividades.bloquear(actividadId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_03));
         ActividadVersion v = versiones.vigente(actividadId);
         if (clips.existsByActividadVersionId(v.getId())) {
             throw ErrorNegocio.campoObligatorio("Clip nuevo en una corrección (esta versión ya tiene uno)", "clip");
         }
         Clip guardado = clips.saveAndFlush(new Clip(v.getId(), c, lider.id(), reloj.instant()));
+        eventos.publishEvent(new HechoActualizado(actividadId, a.getHuertoId(), a.getCultivoId(), lider.id(), "Clip adjuntado al hecho"));
         return new ClipVista(guardado.getId(), actividadId, v.getNumero(), guardado.getDuracionMs(),
                 guardado.getTamanoBytes(), "/api/clips/" + guardado.getId());
     }
@@ -77,7 +85,9 @@ public class ServicioClips {
         boolean publico = v.getNumero() == versiones.vigente(a.getId()).getNumero()
                 && publicaciones.findByActividadVersionIdAndRetiradaEnIsNull(v.getId()).isPresent()
                 && huertos.esPublico(a.getHuertoId());
-        if (!lider && !publico) {
+        boolean msp = UsuarioActual.opcional().map(cuenta -> fotos.evidenciaHitoVisible(cuenta.id(), clipId, true))
+                .orElse(false);
+        if (!lider && !publico && !msp) {
             throw ErrorNegocio.de(Mensaje.MSG_14);
         }
         c.getContenido(); // carga el contenido perezoso dentro de la transacción

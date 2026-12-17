@@ -15,8 +15,48 @@ export class ErrorApi extends Error {
   }
 }
 
-/** Evento que se emite cuando el servidor responde MSG-02 (la sesión terminó). */
+/** Evento que se emite cuando la sesión vigente ha terminado según el servidor. */
 export const SESION_FINALIZADA = 'huertos:sesion-finalizada'
+
+let generacionSesion = 0
+let cuentaSesion: number | null = null
+let transicionSesion = false
+let verificacion: { generacion: number; promesa: Promise<boolean | undefined> } | undefined
+
+export function generacionActual(): number {
+  return generacionSesion
+}
+
+/** Las respuestas de una cuenta anterior no pueden modificar el estado de otra sesión. */
+export function nuevaGeneracionSesion(): number {
+  cuentaSesion = null
+  transicionSesion = false
+  return ++generacionSesion
+}
+
+export function establecerTransicionSesion(activa: boolean): void {
+  transicionSesion = activa
+}
+
+export function actualizarCuentaSesion(generacion: number, id: number | null): void {
+  if (generacion === generacionSesion) cuentaSesion = id
+}
+
+async function comprobarSesion(generacion: number, cuenta: number): Promise<boolean | undefined> {
+  if (generacion !== generacionSesion) return undefined
+  if (verificacion?.generacion === generacion) return verificacion.promesa
+  const promesa = fetch('/api/sesion', {
+    headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store',
+  }).then(async (respuesta) => {
+    if (!respuesta.ok) return undefined
+    const actual = await respuesta.json()
+    return actual.autenticado === true && actual.id === cuenta
+  }).catch(() => undefined).finally(() => {
+    if (verificacion?.promesa === promesa) verificacion = undefined
+  })
+  verificacion = { generacion, promesa }
+  return promesa
+}
 
 const MENSAJE_SIN_CONEXION = 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.'
 /** MSG-44: un envío cuya respuesta se perdió pudo registrarse; se reintenta con la misma clave (HU-Q-07 CA-03). */
@@ -29,7 +69,9 @@ function leerCookie(nombre: string): string | null {
 
 type Cuerpo = FormData | object | undefined
 
-async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo): Promise<T> {
+async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo, reintentoSesion = false): Promise<T> {
+  const generacion = generacionSesion
+  const cuenta = cuentaSesion
   const cabeceras: Record<string, string> = { Accept: 'application/json' }
   let body: BodyInit | undefined
   if (cuerpo instanceof FormData) {
@@ -52,8 +94,14 @@ async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo): Prom
     throw new ErrorApi(0, 'MSG-44', MSG_44, null)
   }
 
+  if (ruta !== '/api/sesion' && generacion !== generacionSesion) {
+    throw new ErrorApi(0, 'SOLICITUD_SUPERADA', 'La sesión cambió durante esta solicitud. Vuelve a consultar la pantalla.', null)
+  }
   if (respuesta.status === 204) return undefined as T
   const datos = await respuesta.json().catch(() => null)
+  if (ruta !== '/api/sesion' && generacion !== generacionSesion) {
+    throw new ErrorApi(0, 'SOLICITUD_SUPERADA', 'La sesión cambió durante esta solicitud. Vuelve a consultar la pantalla.', null)
+  }
   if (!respuesta.ok) {
     const error = new ErrorApi(
       respuesta.status,
@@ -61,7 +109,18 @@ async function solicitar<T>(metodo: string, ruta: string, cuerpo?: Cuerpo): Prom
       datos?.mensaje ?? 'Ocurrió un error inesperado. Inténtalo nuevamente.',
       datos?.campo ?? null,
     )
-    if (error.codigo === 'MSG-02') window.dispatchEvent(new CustomEvent(SESION_FINALIZADA))
+    if (error.codigo === 'MSG-02' && ruta !== '/api/sesion' && cuenta !== null && !transicionSesion
+      && generacion === generacionSesion) {
+      const activa = await comprobarSesion(generacion, cuenta)
+      if (generacion === generacionSesion) {
+        if (activa === false) {
+          window.dispatchEvent(new CustomEvent(SESION_FINALIZADA, { detail: generacion }))
+        } else if (activa === true && metodo === 'GET' && !reintentoSesion) {
+          // Repite una sola lectura cuando el servidor confirma que sigue existiendo la misma sesión.
+          return solicitar<T>(metodo, ruta, cuerpo, true)
+        }
+      }
+    }
     throw error
   }
   return datos as T

@@ -263,18 +263,14 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
             )}
             <div><dt>Altitud</dt><dd>{dato(planta.altitud)}</dd></div>
             <div><dt>Distribución</dt><dd>{dato(planta.distribucion)}</dd></div>
-            {planta.usos && (
-              <div className="ancho-completo">
-                <dt>Información de la fuente MSP</dt>
-                <dd>{planta.usos}</dd>
-              </div>
-            )}
-            {planta.advertencias && (
-              <div className="ancho-completo">
-                <dt>Advertencias de la fuente</dt>
-                <dd>{planta.advertencias}</dd>
-              </div>
-            )}
+            <div className="ancho-completo">
+              <dt>Usos documentados en la fuente institucional</dt>
+              <dd>{dato(planta.usos)}</dd>
+            </div>
+            <div className="ancho-completo">
+              <dt>Advertencias de la fuente</dt>
+              <dd>{dato(planta.advertencias)}</dd>
+            </div>
           </dl>
           {planta.descripcion && <p style={{ margin: 0 }}>{planta.descripcion}</p>}
           {planta.procedencia ? (

@@ -59,8 +59,8 @@ public class ServicioFotos {
     }
 
     /**
-     * Foto visible para quien la solicita: de plantas o siembras vigentes de huertos publicados, o del huerto del líder
-     * de la sesión. Las demás responden como no encontradas (doc 06 §9).
+     * Las fotografías de plantas publicadas y las evidencias vigentes autorizadas se sirven al público. El líder
+     * y el MSP con ámbito acceden a los archivos de su gestión o revisión. El resto recibe MSG-14.
      */
     @Transactional(readOnly = true)
     public Foto visible(Long id) {
@@ -69,16 +69,6 @@ public class ServicioFotos {
                             SELECT 1 FROM planta p JOIN huerto h ON h.id = p.huerto_id
                              WHERE p.foto_id = :id AND p.ficha_version_id IS NOT NULL
                                AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = h.id)
-                            UNION ALL
-                            -- Siembra vigente de un huerto público: sustenta la insignia de V1 (RN-08).
-                            SELECT 1 FROM actividad_version v
-                              JOIN actividad a ON a.id = v.actividad_id
-                              JOIN cultivo c ON c.id = a.cultivo_id
-                              JOIN planta p ON p.id = c.planta_id
-                             WHERE v.foto_id = :id AND a.tipo = 'SIEMBRA' AND p.ficha_version_id IS NOT NULL
-                               AND EXISTS (SELECT 1 FROM huerto_publico hp WHERE hp.huerto_id = a.huerto_id)
-                               AND v.numero = (SELECT MAX(otra.numero)
-                                                 FROM actividad_version otra WHERE otra.actividad_id = v.actividad_id)
                             UNION ALL
                             -- Foto autorizada por el líder para la galería, de una versión vigente (HU-055, HU-056).
                             SELECT 1 FROM foto_publicacion fp
@@ -97,7 +87,8 @@ public class ServicioFotos {
         boolean visible = publica || UsuarioActual.opcional()
                 .map(cuenta -> huertosDeFoto(id).stream().anyMatch(h -> autorizacion.tieneLiderazgoHuerto(cuenta.id(), h))
                         || huertosDeExpediente(id).stream().anyMatch(h ->
-                                autorizacion.tieneTerritorialHuerto(cuenta.id(), Permiso.REVISION_MSP, h)))
+                                autorizacion.tieneTerritorialHuerto(cuenta.id(), Permiso.REVISION_MSP, h))
+                        || evidenciaHitoVisible(cuenta.id(), id, false))
                 .orElse(false);
         Optional<Foto> foto = visible ? fotos.findById(id) : Optional.empty();
         Foto f = foto.orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
@@ -129,6 +120,22 @@ public class ServicioFotos {
                 .param("id", id)
                 .query(Long.class)
                 .list();
+    }
+
+    /** El MSP territorial puede leer el archivo incluido en un expediente de hito remitido. */
+    @Transactional(readOnly = true)
+    public boolean evidenciaHitoVisible(Long cuentaId, Long archivoId, boolean clip) {
+        return jdbc.sql("""
+                        SELECT DISTINCT h.huerto_id
+                          FROM referencia_evidencia r
+                          JOIN respaldo_evaluado e ON e.respaldo_version_id = r.respaldo_version_id
+                          JOIN expediente_hito x ON x.id = e.expediente_hito_id
+                          JOIN hito_huerto h ON h.id = x.hito_id
+                          JOIN actividad_detalle_version d ON d.actividad_version_id = r.actividad_version_id
+                         WHERE d.huerto_id = h.huerto_id
+                           AND ((:clip = true AND r.clip_id = :id) OR (:clip = false AND r.foto_id = :id))
+                        """).param("id", archivoId).param("clip", clip).query(Long.class).list().stream()
+                .anyMatch(h -> autorizacion.tieneTerritorialHuerto(cuentaId, Permiso.REVISION_MSP, h));
     }
 
     /**

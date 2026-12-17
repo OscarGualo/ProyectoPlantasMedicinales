@@ -37,14 +37,19 @@ public class RevisionChecklist {
     @Column(name = "revisada_por", nullable = false)
     private Long revisadaPor;
 
+    @Column(name = "evidencia_previa_version_id")
+    private Long evidenciaPreviaVersionId;
+
     @Column(name = "revisada_en", nullable = false)
     private Instant revisadaEn;
 
-    RevisionChecklist(Long versionId, Long listaVersionId, int numero, Long revisadaPor, Instant t) {
+    RevisionChecklist(Long versionId, Long listaVersionId, int numero, Long revisadaPor, Instant t,
+                      Long evidenciaPreviaVersionId) {
         this.actividadVersionId = versionId;
         this.listaVersionId = listaVersionId;
         this.numero = numero;
         this.revisadaPor = revisadaPor;
         this.revisadaEn = t;
+        this.evidenciaPreviaVersionId = evidenciaPreviaVersionId;
     }
 }

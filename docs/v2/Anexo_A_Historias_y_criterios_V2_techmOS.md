@@ -1,15 +1,15 @@
 # Anexo A · Historias y criterios de aceptación de la V2
 
-**Huertos Medicinales Comunitarios · techmOS · Edición 2.2 · 9 de diciembre de 2026**  
+**Huertos Medicinales Comunitarios · techmOS · Edición 2.3 · 15 de diciembre de 2026**  
 [Índice de la ERS](README.md) · [Requisitos de calidad](Anexo_B_Requisitos_de_calidad_V2_techmOS.md)
 
-Cada historia identifica un actor, una meta y el valor de alcanzarla. La numeración CA corresponde a esta edición. La [equivalencia de criterios](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md#equivalencia-ca) identifica los traslados y renumeraciones y la matriz de regresión conserva los 82 protocolos de V1. Los casos están especificados para ejecutar sobre el candidato de V2.
+Cada historia identifica un actor, una meta y el valor de alcanzarla. La numeración CA corresponde a esta edición. La [equivalencia de criterios](Anexo_C_Trazabilidad_e_inspeccion_V2_techmOS.md#equivalencia-ca) identifica los traslados y renumeraciones y la matriz de regresión conserva los 82 protocolos de V1. Los casos se especifican para el candidato de V2. Los resultados localizados y sus límites están en la [Auditoría del candidato](Auditoria_V2_techmOS.md).
 
 ## Esfuerzo por paquete
 
-El plan V2.1 estima 359–489 h-persona de trabajo base y 413–563 h-persona al sumar la reserva. Cada historia identifica su paquete y las tareas que el equipo usará para estimar su esfuerzo en D-03. La estimación de cada tarea y el total de la historia se registran cuando sus responsables comparen el trabajo nuevo con la reutilización de V1, la integración y las pruebas. La suma por paquete se contrasta con los rangos del plan y la capacidad disponible de D-02.
+El plan V2.2 estima 359–489 h-persona de trabajo base y 413–563 h-persona al sumar la reserva. Cada historia identifica su paquete y las tareas que el equipo usará para estimar su esfuerzo en D-03. La estimación de cada tarea y el total de la historia se registran cuando sus responsables comparen el trabajo nuevo con la reutilización de V1, la integración y las pruebas. La suma por paquete se contrasta con los rangos del plan y la capacidad disponible de D-02.
 
-| Paquete | Trabajo según el plan V2.1 | Rango (h-persona) |
+| Paquete | Trabajo según el plan V2.2 | Rango (h-persona) |
 | --- | --- | --- |
 | I2-00 | Base y repositorio | 22–30 |
 | I2-01 | Identidad y comunidad | 30–40 |
@@ -86,9 +86,9 @@ El plan V2.1 estima 359–489 h-persona de trabajo base y 413–563 h-persona al
 | [HU-054](#hu-054) | Revocar la verificación de un hito | 1 |
 | [HU-055](#hu-055) | Consultar la galería de un huerto | 1 |
 | [HU-056](#hu-056) | Publicar una fotografía de avance | 1 |
-| [HU-057](#hu-057) | Adjuntar un clip opcional | 1 |
-| [HU-058](#hu-058) | Consultar un aviso opcional | 1 |
-| [HU-059](#hu-059) | Agendar una labor opcional | 1 |
+| [HU-057](#hu-057) | Adjuntar un clip de seguimiento | 1 |
+| [HU-058](#hu-058) | Consultar un aviso de la agenda | 1 |
+| [HU-059](#hu-059) | Agendar una labor futura | 1 |
 | [HU-060](#hu-060) | Registrar un recurso de bodega | 1 |
 | [HU-061](#hu-061) | Registrar movimientos de bodega | 5 |
 | [HU-062](#hu-062) | Ubicar un lote en bodega | 1 |
@@ -862,8 +862,8 @@ El plan V2.1 estima 359–489 h-persona de trabajo base y 413–563 h-persona al
 
 **[ESCENARIO IDEAL].**  
 **Dada** una siembra y su preparación vinculada a la misma zona,  
-**cuando** se compara el intervalo en las variantes antes, en el límite y después de 15 días según la unidad acordada,  
-**entonces** se muestra el intervalo y la condición correspondiente con su fuente y versión.  
+**cuando** se comparan los intervalos de 14, 15 y 16 días calendario según las fechas locales del huerto,  
+**entonces** se muestra el intervalo con su fuente y versión. El de 14 días queda no conforme y los de 15 y 16 quedan conformes.  
 **Verificación prevista.** Prueba · **P-V2-06-01503**.
 
 <a name="hu-015-ca-04"></a>
@@ -1724,7 +1724,7 @@ El plan V2.1 estima 359–489 h-persona de trabajo base y 413–563 h-persona al
 **Dado** un hecho con foto válida y checklist incompleto,  
 **cuando** se intenta acreditar como completado,  
 **entonces** se conserva el hecho y se muestra MSG-38 sin asignar puntos.  
-**Verificación prevista.** Prueba · **P-V2-10-03501**.
+**Verificación prevista.** Prueba · **P-V2-10-03501**. Las variantes de «Cosechar y conservar» y «Sembrar con saberes» exigen el respaldo de §4.3 de la ERS. Ver [CF-01 y CF-02](Auditoria_V2_techmOS.md#32-diferencias-funcionales-que-afectan-la-aceptación).
 
 <a name="hu-035-ca-02"></a>
 <a name="p-v2-10-03502"></a>
@@ -2379,85 +2379,79 @@ El plan V2.1 estima 359–489 h-persona de trabajo base y 413–563 h-persona al
 - **Pruebas.** Autorizar una foto vigente y comparar su galería con el estado anterior.
 
 <a name="hu-057"></a>
-### HU-057 · Adjuntar un clip opcional
+### HU-057 · Adjuntar un clip de seguimiento
 
-**Prioridad.** Baja. **Paquete.** I2-04.  
+**Prioridad.** Media. **Paquete.** I2-04.  
 **Estimación de esfuerzo por tarea y total.** Pendiente de estimación del equipo en D-03.  
 **Historia.** Como líder autorizado, quiero adjuntar un clip admitido a una actividad para ilustrar su práctica con una evidencia adicional.  
 **Trazabilidad.** [RF-058](07_ERS_V2_techmOS.md#rf-058)
 
-Historia condicionada a la inclusión de esta opción en D-02.
-
 <a name="hu-057-ca-01"></a>
 <a name="p-v2-08-05701"></a>
-#### CA-01 · Clip opcional
+#### CA-01 · Clip válido y rechazo de un archivo inválido
 
 **[ESCENARIO EXCEPCIONAL O PROBLEMÁTICO].**  
-**Dado que** la opción de clips está incluida, con formato, duración y tamaño acordados,  
-**cuando** el líder adjunta un clip admitido y otro que incumple el límite en la variante negativa,  
-**entonces** solo se conserva el clip admitido, asociado a la actividad y a su visibilidad.  
+**Dada** una actividad con foto de un huerto que el líder puede gestionar,  
+**cuando** adjunta un MP4 con video H.264 de hasta 30 s y 5 MiB y en la variante negativa intenta adjuntar un archivo inválido,  
+**entonces** el válido queda asociado a la revisión del hecho con la visibilidad de su evidencia. El archivo inválido produce MSG-04 en `clip` y se conserva la evidencia registrada.  
 **Verificación prevista.** Prueba · **P-V2-08-05701**.
 
 **Tareas de implementación y verificación**
 
-- **Diseño.** Precisar los límites de formato, duración y tamaño si se aprueba esta opción.
+- **Diseño.** Aplicar los límites de formato, duración, tamaño y visibilidad de RF-058.
 - **Implementación.** Vincular el clip admitido a la actividad conservando la visibilidad acordada.
 - **Validaciones.** Comprobar rechazo de archivos fuera de límite.
-- **Pruebas.** Probar un clip válido y cada frontera acordada si D-02 incluye la opción.
+- **Pruebas.** Probar un clip válido, contenedor o códec inválidos, fronteras de duración y tamaño y acceso público según el estado de la foto.
 
 <a name="hu-058"></a>
-### HU-058 · Consultar un aviso opcional
+### HU-058 · Consultar un aviso de la agenda
 
-**Prioridad.** Baja. **Paquete.** I2-04.  
+**Prioridad.** Media. **Paquete.** I2-04.  
 **Estimación de esfuerzo por tarea y total.** Pendiente de estimación del equipo en D-03.  
-**Historia.** Como destinatario autorizado, quiero recibir el aviso de una labor prevista para recordar la fecha sin alterar la bitácora de hechos.  
+**Historia.** Como líder autorizado, quiero consultar un aviso de la agenda de mi huerto para recordar cuándo debo realizar la labor.  
 **Trazabilidad.** [RF-083](07_ERS_V2_techmOS.md#rf-083)
-
-Historia condicionada a la inclusión de esta opción en D-02.
 
 <a name="hu-058-ca-01"></a>
 <a name="p-v2-08-05801"></a>
-#### CA-01 · Aviso opcional
+#### CA-01 · Aviso en la víspera y el día de la labor
 
 **[ESCENARIO IDEAL].**  
-**Dada** agenda y avisos incluidos y una actividad futura de su ámbito,  
-**cuando** se cumple la fecha acordada del aviso,  
-**entonces** el destinatario autorizado ve un aviso identificado sin convertir la agenda en hecho realizado.  
+**Dada** una labor registrada en la agenda de un huerto,  
+**cuando** su líder consulta los avisos el día local anterior o el día previsto,  
+**entonces** ve la labor, la fecha y un enlace a su agenda. Fuera de ese período o para un líder sin autorización en ese huerto, el aviso queda fuera de la vista.  
 **Verificación prevista.** Prueba · **P-V2-08-05801**.
 
 **Tareas de implementación y verificación**
 
-- **Diseño.** Precisar destinatario, momento y contenido del aviso si se aprueba la opción.
+- **Diseño.** Definir la ventana del aviso por fecha local del huerto y el enlace a la agenda.
 - **Implementación.** Presentar el aviso de la agenda a su destinatario autorizado.
 - **Validaciones.** Comprobar que el aviso preserve la distinción entre plan y actividad realizada.
-- **Pruebas.** Controlar el reloj y verificar el aviso de una fecha futura si D-02 lo incluye.
+- **Pruebas.** Controlar el reloj y comprobar antes, durante y después de la ventana, incluida la variante en Galápagos.
 
 <a name="hu-059"></a>
-### HU-059 · Agendar una labor opcional
+### HU-059 · Agendar una labor futura
 
-**Prioridad.** Baja. **Paquete.** I2-04.  
+**Prioridad.** Media. **Paquete.** I2-04.  
 **Estimación de esfuerzo por tarea y total.** Pendiente de estimación del equipo en D-03.  
 **Historia.** Como líder autorizado, quiero planificar una labor futura para distinguirla de los hechos realizados.  
 **Trazabilidad.** [RF-144](07_ERS_V2_techmOS.md#rf-144)
-
-Historia condicionada a la inclusión de esta opción en D-02.
 
 <a name="hu-059-ca-01"></a>
 <a name="p-v2-08-05901"></a>
 #### CA-01 · Planificación diferenciada
 
 **[ESCENARIO IDEAL].**  
-**Dada** agenda incluida y una fecha futura válida para una labor,  
-**cuando** el líder confirma la fecha prevista,  
-**entonces** la labor aparece como planificada en la agenda, sin evidencia ni efecto de un hecho realizado.  
+**Dado** un líder autorizado y una labor con nombre válido y fecha posterior al día local de su huerto,  
+**cuando** confirma la fecha prevista,  
+**entonces** la labor aparece como planificada en la agenda. La bitácora de hechos y el puntaje conservan sus valores previos.  
 **Verificación prevista.** Prueba · **P-V2-08-05901**.
 
 **Tareas de implementación y verificación**
 
-- **Diseño.** Precisar qué campos se usan en una labor futura si se aprueba la agenda.
+- **Diseño.** Precisar los campos de labor y fecha prevista y sus validaciones.
 - **Implementación.** Registrar una planificación diferenciada de la bitácora.
 - **Validaciones.** Comprobar pertenencia al huerto y ausencia de efectos en evidencias o puntaje.
-- **Pruebas.** Agendar una labor y comparar agenda, bitácora y puntaje si entra la opción.
+- **Pruebas.** Agendar una labor y comparar agenda, bitácora y puntaje. Comprobar el rechazo de la fecha de hoy y de fechas anteriores.
 
 <a name="hu-060"></a>
 ### HU-060 · Registrar un recurso de bodega
@@ -3039,15 +3033,15 @@ Historia condicionada a la inclusión de esta opción en D-02.
 **[ESCENARIO IDEAL].**  
 **Dado** un cultivo y evidencia del baño realizado,  
 **cuando** el líder confirma el registro,  
-**entonces** se guardan fecha, cultivo y foto del baño y la relación con la cosecha al registrarla, conforme a la secuencia de referencia en D-05.  
+**entonces** se guardan fecha, cultivo y foto del baño. Al vincularlo a una cosecha, se comprueban el cultivo y el orden de los hechos. El líder revisa en el checklist si el baño ocurrió antes de esa cosecha.  
 **Verificación prevista.** Prueba · **P-V2-06-07701**.
 
 **Tareas de implementación y verificación**
 
-- **Diseño.** Precisar en D-05 la condición de tiempo entre el baño y la cosecha.
+- **Diseño.** Conservar la regla de secuencia del mismo cultivo y la comprobación humana de anterioridad de D-05.
 - **Implementación.** Registrar baño, instante, foto y vínculo con su cosecha.
 - **Validaciones.** Comprobar que el hecho y su relación permitan verificar la secuencia.
-- **Pruebas.** Probar el vínculo y los casos de frontera de la regla acordada.
+- **Pruebas.** Probar un vínculo válido, un baño posterior y un baño de otro cultivo. Comprobar la revisión humana de anterioridad.
 
 <a name="hu-078"></a>
 ### HU-078 · Registrar el ritual de gratitud
@@ -3063,16 +3057,16 @@ Historia condicionada a la inclusión de esta opción en D-02.
 
 **[ESCENARIO IDEAL].**  
 **Dada** una cosecha y los datos declarados de su ritual de gratitud,  
-**cuando** el líder confirma el registro del ritual,  
-**entonces** queda documentada la declaración con su evidencia y referencia a esa cosecha.  
+**cuando** el líder confirma la cosecha con la declaración de gratitud,  
+**entonces** se conserva esa declaración como parte de la versión del hecho, identificable con su fecha y foto de cosecha.  
 **Verificación prevista.** Prueba · **P-V2-06-07801**.
 
 **Tareas de implementación y verificación**
 
 - **Diseño.** Identificar cómo se registra la declaración del ritual y su relación con la cosecha.
-- **Implementación.** Asociar fecha, evidencia y referencia de cosecha al ritual.
+- **Implementación.** Conservar la declaración de gratitud junto a los datos versionados del hecho de cosecha.
 - **Validaciones.** Comprobar que la declaración del líder quede distinguida de los cálculos automáticos.
-- **Pruebas.** Registrar un ritual de prueba y consultar su cosecha vinculada.
+- **Pruebas.** Registrar una cosecha con su declaración de gratitud y consultar la declaración con la fecha y foto de su revisión.
 
 <a name="hu-079"></a>
 ### HU-079 · Registrar la limpieza
@@ -3229,7 +3223,7 @@ Historia condicionada a la inclusión de esta opción en D-02.
 
 **Prioridad.** Media. **Paquete.** I2-02.  
 **Estimación de esfuerzo por tarea y total.** Pendiente de estimación del equipo en D-03.  
-**Historia.** Como representante del MSP con permiso de catálogo, quiero desactivar una ficha para nuevas selecciones para controlar su vigencia conservando los vínculos históricos.  
+**Historia.** Como representante del MSP con permiso de catálogo, quiero desactivar una ficha para impedir nuevas selecciones y conservar su uso en el historial.  
 **Trazabilidad.** [RF-107](07_ERS_V2_techmOS.md#rf-107)
 
 <a name="hu-085-ca-01"></a>
@@ -4089,3 +4083,7 @@ Historia condicionada a la inclusión de esta opción en D-02.
 ## 3. Validación de uso
 
 Los casos de uso con personas de referencia se especifican como CU-V2-01 y CU-V2-02 en el Anexo B. Su registro por persona y tarea conserva las condiciones de evaluación.
+
+## Actualización de integración y verificación
+
+La revisión del candidato del 16 de diciembre de 2026 actualiza las condiciones de las misiones, sus evidencias, la privacidad y los criterios de recuperación. Véase [Correcciones V2](Correcciones_V2_techmOS.md), con su trazabilidad a los requisitos y observaciones.

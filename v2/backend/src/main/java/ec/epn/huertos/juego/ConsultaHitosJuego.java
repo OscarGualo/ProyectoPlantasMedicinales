@@ -4,6 +4,7 @@ import ec.epn.huertos.acceso.ConsultaAmbitoHuerto;
 import ec.epn.huertos.acceso.ConsultaAmbitoHuerto.UbicacionHuerto;
 import ec.epn.huertos.actividades.ConsultaRespaldos;
 import ec.epn.huertos.actividades.ConsultaRespaldos.RevisionHecho;
+import ec.epn.huertos.comun.BloqueoHuerto;
 import ec.epn.huertos.institucional.ConsultaHitos;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -38,10 +39,16 @@ class ConsultaHitosJuego implements ConsultaHitos {
     private final ConsultaRespaldos ciclo;
     private final ConsultaAmbitoHuerto ambito;
     private final Clock reloj;
+    private final BloqueoHuerto bloqueo;
 
     @Override
     @Transactional
     public Optional<HitoRevisable> bloquear(Long hitoId) {
+        Optional<HitoHuerto> previo = hitos.findById(hitoId);
+        if (previo.isEmpty()) {
+            return Optional.empty();
+        }
+        bloqueo.ciclo(previo.get().getHuertoId());
         return hitos.bloquear(hitoId).map(this::revisable);
     }
 
@@ -88,17 +95,25 @@ class ConsultaHitosJuego implements ConsultaHitos {
                 .collect(Collectors.groupingBy(ReferenciaEvidencia::getRespaldoVersionId));
         Map<Long, String> resultados = ciclo.resultadosControl(refs.values().stream().flatMap(List::stream)
                 .map(ReferenciaEvidencia::getResultadoItemId).filter(Objects::nonNull).toList());
-        Map<Long, RevisionHecho> hechos = ciclo.revisiones(vs.stream().map(RespaldoVersion::getHechoCompletitudId)
-                .toList());
+        Set<Long> idsHechos = vs.stream().map(RespaldoVersion::getHechoCompletitudId).collect(Collectors.toSet());
+        refs.values().stream().flatMap(List::stream).map(ReferenciaEvidencia::getActividadVersionId).forEach(idsHechos::add);
+        Map<Long, RevisionHecho> hechos = ciclo.revisiones(idsHechos);
         return vs.stream().collect(Collectors.toMap(RespaldoVersion::getId, v -> {
             RevisionHecho h = hechos.get(v.getHechoCompletitudId());
             ZoneId zona = zona(v.getHitoId());
             return new RespaldoRevisable(v.getId(), v.getRespaldoId(), v.getNumero(),
                     v.getCondicionCalculada().name(), h.etapa(), LocalDate.ofInstant(h.fechaHecho(), zona).toString(),
                     h.numero(), refs.getOrDefault(v.getId(), List.of()).stream()
-                    .map(x -> new ReferenciaRevisable(x.getPosicion(), x.getFinalidad(), x.getActividadVersionId(),
-                            x.getFotoId() != null, x.getResultadoItemId() == null ? null
-                            : resultados.get(x.getResultadoItemId()))).toList());
+                    .map(x -> {
+                        RevisionHecho ref = hechos.get(x.getActividadVersionId());
+                        return new ReferenciaRevisable(x.getPosicion(), x.getFinalidad(), x.getActividadVersionId(),
+                                x.getFotoId() != null, x.getResultadoItemId() == null ? null
+                                : resultados.get(x.getResultadoItemId()),
+                                x.getFotoId() == null ? null : "/api/fotos/" + x.getFotoId(),
+                                x.getClipId() == null ? null : "/api/clips/" + x.getClipId(), ref.etapa(),
+                                ref.fechaHecho().atZone(zona).toLocalDateTime().toString(), ref.numero(),
+                                ref.cultivoId(), ref.planta(), ref.zona());
+                    }).toList());
         }));
     }
 

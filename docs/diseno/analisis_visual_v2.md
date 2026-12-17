@@ -131,3 +131,7 @@ un efecto de la captura, no un defecto de la interfaz.
   | `/foro` | 476 |
   | `/ranking` | 452 |
   | `/aprender` | 441 |
+
+## Integración del rediseño
+
+El rediseño se integró en develop mediante el PR 19. La referencia auditada es bf69c25a588706ceb8c7eceefa104b09aaf10df3. Las cifras originales describen las mediciones del rediseño y los criterios de calidad se verifican en el entorno de entrega definido por el Anexo B.

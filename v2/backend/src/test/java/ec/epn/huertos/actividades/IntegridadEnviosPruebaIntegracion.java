@@ -114,17 +114,31 @@ class IntegridadEnviosPruebaIntegracion extends PruebaIntegracion {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         long id = ((Number) JsonPath.read(original, "$.id")).longValue();
         String anterior = JsonPath.read(original, "$.fotoUrl");
+        mvc.perform(get(anterior)).andExpect(status().isNotFound());
+        publicarEvidencia(l1, anterior, true);
         mvc.perform(get(anterior)).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"));
         String nueva = corregir(mvc, l1, id, null, "Sustituir evidencia", foto("F4.jpg", ImagenesPrueba.f4()))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String vigente = JsonPath.read(nueva, "$.fotoUrl");
+        mvc.perform(get(vigente)).andExpect(status().isNotFound());
+        publicarEvidencia(l1, vigente, true);
         mvc.perform(get(vigente)).andExpect(status().isOk());
+        publicarEvidencia(l1, vigente, false);
+        mvc.perform(get(vigente)).andExpect(status().isNotFound());
+        publicarEvidencia(l1, vigente, true);
         mvc.perform(get(anterior)).andExpect(status().isNotFound());
         mvc.perform(get(anterior).session(iniciarSesion("l2"))).andExpect(status().isNotFound());
         mvc.perform(get(anterior).session(l1)).andExpect(status().isOk());
         retirarPublicacion(1);
         mvc.perform(get(vigente)).andExpect(status().isNotFound());
         mvc.perform(get(vigente).session(l1)).andExpect(status().isOk());
+    }
+
+    private void publicarEvidencia(MockHttpSession sesion, String url, boolean publicar) throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url + "/publicacion")
+                .session(sesion).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType("application/json").content("{\"publicar\":" + publicar + "}"))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -5,10 +5,17 @@ Aplicación web educativa con gamificación para los huertos medicinales comunit
 
 | Versión | Código | Documentos | Estado |
 |---|---|---|---|
-| **V2** | [`v2/`](v2) | [`docs/v2/`](docs/v2) | En desarrollo. Es la que construyen el `Dockerfile` y el CI. |
+| **V2** | [`v2/`](v2) | [`docs/v2/`](docs/v2) | Candidato integrado para la evaluación. Es la versión que construyen el `Dockerfile` y el CI. |
 | V1 | [`backend/`](backend) y [`frontend/`](frontend) | [`docs/v1/`](docs/v1) | Entregada el 13/11/2026 (HU-001 a HU-020). Se conserva sin cambios y se reconstruye desde el tag `v1.0`. |
 
-Funcionalidad de la V1, base de la V2:
+Funcionalidad de la V2:
+
+- Registro y revisión versionada de las ocho etapas, comparación de avance y galería bajo autorización.
+- Misiones, aprendizaje, recompensas verificadas por el MSP, ranking, foro y bodega.
+- Agenda, avisos internos y clips educativos y de evidencias.
+- Participantes, líderes comunitarios, moderadores y personal del MSP con facultades, además de visitantes.
+
+Funcionalidad heredada de V1:
 
 - **Visitante (sin cuenta):** mapa de huertos, ficha pública, recorrido 3D, calendario lunar y reto
   *Documentación lunar*.
@@ -55,7 +62,7 @@ de la base que se conservan las siembras, versiones y fotografías previas.
 Solo necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto.
 
 ```bash
-git clone https://github.com/OscarGualo/ProyectoPlantasMedicinales.git
+git clone --branch develop --single-branch https://github.com/OscarGualo/ProyectoPlantasMedicinales.git
 cd ProyectoPlantasMedicinales
 
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
@@ -272,4 +279,8 @@ Estado del trabajo y siguientes pasos: [`SIGUIENTES_PASOS.md`](SIGUIENTES_PASOS.
 
 La comunidad escoge al líder y el MSP lo autoriza. El líder incorpora fichas del catálogo institucional de lectura y gestiona fotografías, cultivos y evidencias; no redacta información medicinal. La carga inicial contiene cuatro fichas trazadas a los anexos MSP, sin dosis ni usos terapéuticos incorporados. V4 conserva relaciones y registros operativos, sustituye el contenido educativo coincidente por su referencia institucional y mantiene privados los registros sin correspondencia.
 
-La documentación de la V1 está en [docs/v1](docs/v1/README.md). El candidato se verificó localmente con 94 pruebas Java, 21 recorridos y migración de una copia V3 a V4; el CI de la nueva integración debe ejecutarse en GitHub. No usar datos o contraseñas de demostración como acreditación de autorización real.
+La documentación de la V1 está en [docs/v1](docs/v1/README.md). La evidencia de V1 conserva sus resultados históricos. Para el producto actual, véanse el índice V2, los resultados de la nueva regresión y el flujo CI. No usar datos o contraseñas de demostración como acreditación de autorización real.
+
+## Documentación vigente de V2
+
+El código V2 se encuentra en v2/backend y v2/frontend. [Índice V2](docs/v2/README.md) · [Correcciones y criterios de aceptación](docs/v2/Correcciones_V2_techmOS.md). Los registros de V1 se conservan en los directorios de la primera iteración.

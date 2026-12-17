@@ -1,5 +1,11 @@
-# Documentación vigente de techmOS
+# Documentación de techmOS
 
-La edición vigente es [2.2: índice completo](v2_2/README.md). Describe el candidato local de corrección sobre develop 78d8797, la autoridad del líder, el catálogo institucional y sus resultados de pruebas.
+La documentación vigente del producto completo corresponde a [V2](v2/README.md). Incluye el plan de la segunda iteración, la ERS actualizada, historias de usuario, calidad, trazabilidad, arquitectura y criterios de verificación de las correcciones.
 
-Los PDF con versiones anteriores corresponden a antecedentes y no definen el contrato actualizado. Los requisitos y casos actuales se encuentran en v2_2. Las correcciones todavía necesitan integrarse y ejecutar CI en la rama del equipo.
+- [Documentación de V2](v2/README.md)
+- [Correcciones y criterios de aceptación](v2/Correcciones_V2_techmOS.md)
+- [Diseño detallado](v2/Diseno_V2_detalle_techmOS.md)
+- [Edición de la primera iteración](v1/README.md)
+- [Correcciones históricas de la V1](v2_2/README.md)
+
+Los documentos PDF anteriores conservan la referencia de su revisión. El conjunto Markdown de V2 y su actualización de integración describen la versión del producto que se verifica.

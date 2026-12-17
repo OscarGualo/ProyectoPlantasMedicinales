@@ -37,8 +37,7 @@ class ValidadorClip {
     }
 
     String descripcionLimites() {
-        return "Clip MP4 con video H.264 de hasta " + (maxDuracionMs / 1000) + " segundos y "
-                + (maxBytes / (1024 * 1024)) + " MiB";
+        return ec.epn.huertos.comun.LimitesClip.descripcion(maxBytes, maxDuracionMs);
     }
 
     ClipValidado validar(byte[] datos) {

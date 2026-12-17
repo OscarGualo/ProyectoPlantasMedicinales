@@ -355,6 +355,12 @@ class JuegoPruebaIntegracion extends PruebaIntegracion {
         }
         decidir(msp1, expediente, "VERIFICADA", null).andExpect(status().isCreated());
         assertThat(publico(1)).isEqualTo(30);
+        jdbc.sql("UPDATE usuario SET activo = false WHERE usuario = 'msp1'").update();
+        mvc.perform(get("/api/sesion").session(msp1)).andExpect(jsonPath("$.autenticado").value(false));
+        for (String url : urls) {
+            mvc.perform(get(url).session(msp1)).andExpect(status().isNotFound());
+        }
+        jdbc.sql("UPDATE usuario SET activo = true WHERE usuario = 'msp1'").update();
         corregir(l1, limpieza, 1, null, otraImagen()).andExpect(status().isCreated());
         assertThat(privado(l1, 1)).isZero();
         assertThat(publico(1)).isZero();

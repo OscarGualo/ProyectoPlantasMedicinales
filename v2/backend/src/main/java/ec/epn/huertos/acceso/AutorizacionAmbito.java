@@ -229,6 +229,9 @@ public class AutorizacionAmbito {
     }
 
     private Optional<Asignacion> buscar(Long usuarioId, Predicate<Asignacion> condicion) {
+        if (!cuentaActiva(usuarioId)) {
+            return Optional.empty();
+        }
         Instant ahora = reloj.instant();
         return asignaciones.sinRevocarDe(usuarioId).stream()
                 .filter(a -> a.vigenteEn(ahora))

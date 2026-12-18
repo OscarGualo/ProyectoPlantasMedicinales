@@ -7,6 +7,7 @@
 - [Plan de la iteración 2](Plan_de_iteracion_2_techmOS.md)
 - [Correcciones V2 y criterios verificables](Correcciones_V2_techmOS.md)
 - [Auditoría del candidato previo](Auditoria_V2_techmOS.md)
+- [Calidad del código con SonarQube](Calidad_SonarQube_V2_techmOS.md): resultados antes y después, trazabilidad ISO/IEC 25010 y hallazgos aceptados
 
 | Documento | Contenido |
 | --- | --- |

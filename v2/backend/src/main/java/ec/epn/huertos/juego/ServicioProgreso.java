@@ -134,14 +134,16 @@ public class ServicioProgreso {
         DecisionContribucion d = decisiones.saveAndFlush(new DecisionContribucion(contribucionId,
                 sosten.vigente().getId(), EstadoContribucion.CONFIRMADA, lider.id(), null, ahora));
         ajustePersonal(x.hito().getId(), usuario, antes, puntosPersonales(usuario, x.mision().getCampanaId()),
-                sosten.vigente().getId(), "Contribución confirmada por el líder", lider.id(), UUID.randomUUID(), ahora);
+                sosten.vigente().getId(),
+                new OrigenAjuste("Contribución confirmada por el líder", lider.id(), UUID.randomUUID(), ahora));
         return d;
     }
 
     /** El líder rechaza la solicitud con motivo (MSG-04 si falta). */
     @Transactional
     public DecisionContribucion rechazar(Long contribucionId, String motivo) {
-        Contexto x = contexto(contribucionId);
+        // Solo valida existencia y liderazgo del huerto (MSG-47) y bloquea el hito; el contexto no se usa después.
+        contexto(contribucionId);
         LiderSesion lider = acceso.actor();
         if (motivo == null || motivo.isBlank()) {
             throw ErrorNegocio.campoObligatorio("Motivo", "motivo");
@@ -199,7 +201,8 @@ public class ServicioProgreso {
                     EstadoContribucion.RETIRADA, actorId, "Evidencia corregida: " + motivo, ahora));
             reevaluarTalentosDe(p.getUsuarioId());
             ajustePersonal(c.getHitoId(), p.getUsuarioId(), antes, puntosPersonales(p.getUsuarioId(),
-                    m.getCampanaId()), d.getRespaldoVersionId(), retiro.getMotivo(), actorId, operacion, ahora);
+                    m.getCampanaId()), d.getRespaldoVersionId(),
+                    new OrigenAjuste(retiro.getMotivo(), actorId, operacion, ahora));
         }
     }
 
@@ -234,11 +237,15 @@ public class ServicioProgreso {
         talentos.flush();
     }
 
+    /** Motivo, autor, operación y momento que se registran con un ajuste de puntaje (RV2-03.2). */
+    private record OrigenAjuste(String motivo, Long actorId, UUID operacion, Instant t) {
+    }
+
     private void ajustePersonal(Long hitoId, Long usuarioId, int antes, int despues, Long respaldoVersionId,
-                                String motivo, Long actorId, UUID operacion, Instant t) {
+                                OrigenAjuste causa) {
         if (antes != despues) {
             ajustes.saveAndFlush(new AjustePuntaje(hitoId, usuarioId, AmbitoPuntaje.PERSONAL, antes, despues,
-                    respaldoVersionId, null, null, motivo, actorId, operacion, t));
+                    respaldoVersionId, null, null, causa.motivo(), causa.actorId(), causa.operacion(), causa.t()));
         }
     }
 }

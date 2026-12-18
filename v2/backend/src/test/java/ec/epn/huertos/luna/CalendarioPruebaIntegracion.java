@@ -90,8 +90,8 @@ class CalendarioPruebaIntegracion extends PruebaIntegracion {
     void p052() throws Exception {
         Set<String> recomendadas = Set.of("LUNA_CRECIENTE", "LUNA_LLENA");
         for (Map<String, Object> d : dias("?actividad=SIEMBRA")) {
-            assertThat(d.get("resaltado")).as("día %s", d.get("fecha"))
-                    .isEqualTo(recomendadas.contains((String) d.get("fase")));
+            assertThat(d).as("día %s", d.get("fecha"))
+                    .containsEntry("resaltado", recomendadas.contains((String) d.get("fase")));
         }
     }
 
@@ -99,13 +99,13 @@ class CalendarioPruebaIntegracion extends PruebaIntegracion {
     @DisplayName("P-053 Filtro de días de cosecha de raíces (lógica)")
     void p053() throws Exception {
         for (Map<String, Object> d : dias("?actividad=COSECHA_SEMILLAS_RAICES")) {
-            assertThat(d.get("resaltado")).as("día %s", d.get("fecha")).isEqualTo("LUNA_MENGUANTE".equals(d.get("fase")));
+            assertThat(d).as("día %s", d.get("fecha")).containsEntry("resaltado", "LUNA_MENGUANTE".equals(d.get("fase")));
         }
     }
 
     @Test
     @DisplayName("P-054 Retiro del filtro (lógica)")
     void p054() throws Exception {
-        assertThat(dias("")).allSatisfy(d -> assertThat(d.get("resaltado")).isEqualTo(false));
+        assertThat(dias("")).allSatisfy(d -> assertThat(d).containsEntry("resaltado", false));
     }
 }

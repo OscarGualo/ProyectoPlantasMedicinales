@@ -24,6 +24,10 @@ import java.util.Set;
 @RequiredArgsConstructor
 class ValidadorEtapa {
 
+    private static final String PREFIJO_DATOS = "datos.";
+    private static final String CAMPO_TECNICA = "tecnica";
+    private static final String CAMPO_LUGAR = "lugar";
+
     static final Set<String> PARTES = Set.of("HOJAS", "FLORES", "FRUTOS", "SEMILLAS", "RAICES");
     private static final Set<String> REMOCIONES = Set.of("MANUAL", "YUNTA", "TRACTOR");
     private static final Set<String> DISPOSICIONES = Set.of("SURCOS", "TERRAZAS", "CAMELLONES");
@@ -50,8 +54,8 @@ class ValidadorEtapa {
                 d.put("disposicion", opcion(entrada, "disposicion", "Disposición del terreno", DISPOSICIONES, false));
             }
             case SIEMBRA -> {
-                tecnica = Tecnica.desde(cadena(entrada.get("tecnica")));
-                d.put("tecnica", tecnica.name());
+                tecnica = Tecnica.desde(cadena(entrada.get(CAMPO_TECNICA)));
+                d.put(CAMPO_TECNICA, tecnica.name());
                 d.put("ritual", texto(entrada, "ritual", "Ritual de producción", false));
                 d.put("horaRitual", hora(entrada, "horaRitual", "Hora del ritual"));
                 d.put("origenMaterial", texto(entrada, "origenMaterial", "Origen del material de propagación", false));
@@ -64,7 +68,7 @@ class ValidadorEtapa {
                     d.put("fuenteAgua", texto(entrada, "fuenteAgua", "Fuente de agua del riego", true));
                     d.put("medio", opcion(entrada, "medio", "Medio de riego (manguera o regadera)", MEDIOS_RIEGO, true));
                 }
-                d.put("tecnica", texto(entrada, "tecnica", "Técnica del cuidado", false));
+                d.put(CAMPO_TECNICA, texto(entrada, CAMPO_TECNICA, "Técnica del cuidado", false));
             }
             case BANO_PREVIO -> d.put("preparado", texto(entrada, "preparado", "Preparado del baño", false));
             case COSECHA -> {
@@ -78,7 +82,7 @@ class ValidadorEtapa {
             }
             case LIMPIEZA -> {
                 d.put("procedimiento", texto(entrada, "procedimiento", "Procedimiento de limpieza", true));
-                d.put("lugar", texto(entrada, "lugar", "Lugar de la limpieza", false));
+                d.put(CAMPO_LUGAR, texto(entrada, CAMPO_LUGAR, "Lugar de la limpieza", false));
             }
             case SECADO -> {
                 LocalDate inicio = fecha(entrada, "inicio", "Inicio del secado", true);
@@ -88,7 +92,7 @@ class ValidadorEtapa {
                 }
                 d.put("inicio", inicio.toString());
                 d.put("fin", fin == null ? null : fin.toString());
-                d.put("lugar", texto(entrada, "lugar", "Lugar del secado", false));
+                d.put(CAMPO_LUGAR, texto(entrada, CAMPO_LUGAR, "Lugar del secado", false));
                 d.put("sombra", logico(entrada, "sombra").orElse(null));
                 d.put("techo", logico(entrada, "techo").orElse(null));
                 d.put("ventilacion", texto(entrada, "ventilacion", "Ventilación", false));
@@ -128,10 +132,10 @@ class ValidadorEtapa {
         String v = cadena(m.get(clave));
         v = v == null || v.isBlank() ? null : v.trim();
         if (v == null && obligatorio) {
-            throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+            throw ErrorNegocio.campoObligatorio(etiqueta, PREFIJO_DATOS + clave);
         }
         if (v != null && v.length() > 500) {
-            throw ErrorNegocio.campoObligatorio(etiqueta + " (hasta 500 caracteres)", "datos." + clave);
+            throw ErrorNegocio.campoObligatorio(etiqueta + " (hasta 500 caracteres)", PREFIJO_DATOS + clave);
         }
         return v;
     }
@@ -144,7 +148,7 @@ class ValidadorEtapa {
         }
         String normal = valores.contains(v) ? v : v.toUpperCase(Locale.ROOT);
         if (!valores.contains(normal)) {
-            throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+            throw ErrorNegocio.campoObligatorio(etiqueta, PREFIJO_DATOS + clave);
         }
         return normal;
     }
@@ -166,7 +170,7 @@ class ValidadorEtapa {
         try {
             return java.time.LocalTime.parse(v).toString();
         } catch (DateTimeParseException e) {
-            throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+            throw ErrorNegocio.campoObligatorio(etiqueta, PREFIJO_DATOS + clave);
         }
     }
 
@@ -178,7 +182,7 @@ class ValidadorEtapa {
         try {
             return LocalDate.parse(v);
         } catch (DateTimeParseException e) {
-            throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+            throw ErrorNegocio.campoObligatorio(etiqueta, PREFIJO_DATOS + clave);
         }
     }
 
@@ -187,11 +191,11 @@ class ValidadorEtapa {
         try {
             BigDecimal n = new BigDecimal(v);
             if (n.signum() <= 0) {
-                throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+                throw ErrorNegocio.campoObligatorio(etiqueta, PREFIJO_DATOS + clave);
             }
             return n;
         } catch (NumberFormatException e) {
-            throw ErrorNegocio.campoObligatorio(etiqueta, "datos." + clave);
+            throw ErrorNegocio.campoObligatorio(etiqueta, PREFIJO_DATOS + clave);
         }
     }
 }

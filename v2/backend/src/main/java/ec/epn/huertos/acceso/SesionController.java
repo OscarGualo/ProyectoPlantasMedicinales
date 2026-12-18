@@ -31,7 +31,7 @@ import java.util.List;
 /**
  * Inicio y cierre de sesión (HU-001, HU-002). La sesión informa las facultades vigentes, los huertos que la
  * cuenta gestiona, sus comunidades y los documentos por aceptar, para que la interfaz muestre las funciones de
- * su perfil (HU-001 CA-01). El servidor vuelve a comprobar todo en cada operación.
+ * su perfil (HU-001 CA-01). El servidor vuelve a comprobar los permisos en cada operación.
  */
 @RestController
 @RequestMapping("/api/sesion")

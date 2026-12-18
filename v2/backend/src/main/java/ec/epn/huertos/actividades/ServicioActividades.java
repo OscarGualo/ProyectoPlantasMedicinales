@@ -78,6 +78,16 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicioActividades implements ConsultaRespaldos {
 
+    private static final String CAMPO_PREPARACION_ID = "preparacionId";
+    private static final String CAMPO_BANO_ID = "banoId";
+    private static final String CAMPO_COSECHA_ID = "cosechaId";
+    private static final String VALOR_CALCULADA = "CALCULADA";
+    private static final String VALOR_NO_CONFORME = "NO_CONFORME";
+    private static final String VALOR_CONFORME = "CONFORME";
+    private static final String VALOR_PENDIENTE = "PENDIENTE";
+    private static final String VALOR_DECLARADA = "DECLARADA";
+    private static final String CAMPO_FECHA_HECHO = "fechaHecho";
+
     private static final DateTimeFormatter FECHA_LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     private static final int MOTIVO_MAXIMO = 500;
     private static final int DESCRIPCION_MAXIMA = 2000;
@@ -147,25 +157,9 @@ public class ServicioActividades implements ConsultaRespaldos {
     private Registro registrarEn(Long huertoId, Etapa etapa, RegistroActividad r, MultipartFile foto) {
         LiderSesion lider = acceso.actor();
         bloqueo.ciclo(huertoId);
-        Long cultivoId = null;
-        Long zonaId;
-        if (etapa.deZona()) {
-            ZonaVista z = huertos.zonaVigente(r.zonaId(), huertoId)
-                    .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_09, "zonaId"));
-            if (!Zona.CULTIVO.equals(z.tipo())) {
-                throw ErrorNegocio.enCampo(Mensaje.MSG_29, "zonaId");
-            }
-            zonaId = z.id();
-        } else {
-            if (r.cultivoId() == null) {
-                throw ErrorNegocio.campoObligatorio("Cultivo", "cultivoId");
-            }
-            if (!huertoId.equals(cultivos.huertoDe(r.cultivoId()).orElse(null))) {
-                throw ErrorNegocio.de(Mensaje.MSG_19);
-            }
-            cultivoId = r.cultivoId();
-            zonaId = cultivos.vista(cultivoId).zonaId();
-        }
+        Ubicacion ubicacion = ubicacion(huertoId, etapa, r);
+        Long cultivoId = ubicacion.cultivoId();
+        Long zonaId = ubicacion.zonaId();
         UUID clave = clave(r.claveEnvio());
         ZoneId zona = huertos.zonaHoraria(huertoId);
         LocalDateTime fechaLocal = fechaLocal(r.fechaHecho());
@@ -186,18 +180,12 @@ public class ServicioActividades implements ConsultaRespaldos {
                 .param("clave", clave.toString()).query(Integer.class).single();
         Optional<Actividad> existente = actividades.findByClaveEnvio(clave);
         if (existente.isPresent()) {
-            Actividad a = existente.get();
-            if (!Objects.equals(a.getHuertoId(), huertoId) || !Objects.equals(a.getAutorId(), lider.id())
-                    || !huella.equals(a.getHuellaEnvio())) {
-                throw ErrorNegocio.de(Mensaje.MSG_24);
-            }
-            ActividadVersion original = versiones.findByActividadIdAndNumero(a.getId(), 1).orElseThrow();
-            return registro(a, original, false);
+            return reintento(existente.get(), huertoId, lider.id(), huella);
         }
 
         Instant ahora = reloj.instant();
         if (fechaHecho.isAfter(ahora)) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_08, "fechaHecho");
+            throw ErrorNegocio.enCampo(Mensaje.MSG_08, CAMPO_FECHA_HECHO);
         }
         List<Antecedente> antecedentes = antecedentes(etapa, huertoId, cultivoId, zonaId, r, fechaHecho);
         Long fotoId = guardarFoto(imagen);
@@ -226,6 +214,38 @@ public class ServicioActividades implements ConsultaRespaldos {
         return registro(a, v, true);
     }
 
+    /** Cultivo y zona del hecho: zona de cultivo vigente (etapas de zona) o cultivo propio del huerto. */
+    private record Ubicacion(Long cultivoId, Long zonaId) {
+    }
+
+    private Ubicacion ubicacion(Long huertoId, Etapa etapa, RegistroActividad r) {
+        if (etapa.deZona()) {
+            ZonaVista z = huertos.zonaVigente(r.zonaId(), huertoId)
+                    .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_09, "zonaId"));
+            if (!Zona.CULTIVO.equals(z.tipo())) {
+                throw ErrorNegocio.enCampo(Mensaje.MSG_29, "zonaId");
+            }
+            return new Ubicacion(null, z.id());
+        }
+        if (r.cultivoId() == null) {
+            throw ErrorNegocio.campoObligatorio("Cultivo", "cultivoId");
+        }
+        if (!huertoId.equals(cultivos.huertoDe(r.cultivoId()).orElse(null))) {
+            throw ErrorNegocio.de(Mensaje.MSG_19);
+        }
+        return new Ubicacion(r.cultivoId(), cultivos.vista(r.cultivoId()).zonaId());
+    }
+
+    /** Reenvío con la misma clave (MSG-24 si cambia algo): devuelve el hecho ya guardado sin duplicarlo. */
+    private Registro reintento(Actividad a, Long huertoId, Long liderId, String huella) {
+        if (!Objects.equals(a.getHuertoId(), huertoId) || !Objects.equals(a.getAutorId(), liderId)
+                || !huella.equals(a.getHuellaEnvio())) {
+            throw ErrorNegocio.de(Mensaje.MSG_24);
+        }
+        ActividadVersion original = versiones.findByActividadIdAndNumero(a.getId(), 1).orElseThrow();
+        return registro(a, original, false);
+    }
+
     /** Versión 1 del hecho: el lote queda ligado al empaquetado con que se registró. */
     private Long primeraVersion(Actividad a) {
         return versiones.findByActividadIdAndNumero(a.getId(), 1).map(ActividadVersion::getId).orElse(null);
@@ -247,39 +267,46 @@ public class ServicioActividades implements ConsultaRespaldos {
     /** Antecedentes de la etapa, fijados a su versión vigente y comprobados en ámbito, etapa y secuencia. */
     private List<Antecedente> antecedentes(Etapa etapa, Long huertoId, Long cultivoId, Long zonaId,
                                            RegistroActividad r, Instant fechaHecho) {
-        List<Antecedente> lista = new ArrayList<>();
-        switch (etapa) {
-            case SIEMBRA -> {
-                if (r.preparacionId() != null) {
-                    Antecedente p = antecedente(r.preparacionId(), huertoId, Etapa.PREPARACION,
-                            VinculoActividad.PREPARACION_DE_SIEMBRA, "Preparación de la zona del cultivo",
-                            "preparacionId", fechaHecho);
-                    Long zonaPreparada = detalles.findById(p.version().getId()).map(DetalleEtapa::getZonaId).orElse(null);
-                    if (!Objects.equals(zonaPreparada, zonaId)) {
-                        throw ErrorNegocio.campoObligatorio("Preparación de la zona del cultivo", "preparacionId");
-                    }
-                    lista.add(p);
-                }
-            }
-            case COSECHA -> {
-                if (r.banoId() != null) {
-                    lista.add(delCultivo(antecedente(r.banoId(), huertoId, Etapa.BANO_PREVIO,
-                            VinculoActividad.BANO_DE_COSECHA, "Baño previo del mismo cultivo", "banoId", fechaHecho),
-                            cultivoId, "Baño previo del mismo cultivo", "banoId"));
-                }
-            }
+        return switch (etapa) {
+            case SIEMBRA -> preparacionDeSiembra(r.preparacionId(), huertoId, zonaId, fechaHecho);
+            case COSECHA -> banoDeCosecha(r.banoId(), huertoId, cultivoId, fechaHecho);
             case LIMPIEZA, SECADO, EMPAQUETADO -> {
                 if (r.cosechaId() == null) {
-                    throw ErrorNegocio.campoObligatorio("Cosecha de origen", "cosechaId");
+                    throw ErrorNegocio.campoObligatorio("Cosecha de origen", CAMPO_COSECHA_ID);
                 }
-                lista.add(delCultivo(antecedente(r.cosechaId(), huertoId, Etapa.COSECHA,
-                        VinculoActividad.COSECHA_DE_ORIGEN, "Cosecha de origen del mismo cultivo", "cosechaId",
-                        fechaHecho), cultivoId, "Cosecha de origen del mismo cultivo", "cosechaId"));
+                yield List.of(delCultivo(antecedente(r.cosechaId(), huertoId, Etapa.COSECHA,
+                        VinculoActividad.COSECHA_DE_ORIGEN, "Cosecha de origen del mismo cultivo", CAMPO_COSECHA_ID,
+                        fechaHecho), cultivoId, "Cosecha de origen del mismo cultivo", CAMPO_COSECHA_ID));
             }
-            default -> {
-            }
+            // Preparación, cuidado y baño previo no se apoyan en otro hecho.
+            default -> List.of();
+        };
+    }
+
+    /** Siembra: la preparación es opcional, pero si se indica debe ser de la misma zona. */
+    private List<Antecedente> preparacionDeSiembra(Long preparacionId, Long huertoId, Long zonaId,
+                                                   Instant fechaHecho) {
+        if (preparacionId == null) {
+            return List.of();
         }
-        return lista;
+        Antecedente p = antecedente(preparacionId, huertoId, Etapa.PREPARACION,
+                VinculoActividad.PREPARACION_DE_SIEMBRA, "Preparación de la zona del cultivo",
+                CAMPO_PREPARACION_ID, fechaHecho);
+        Long zonaPreparada = detalles.findById(p.version().getId()).map(DetalleEtapa::getZonaId).orElse(null);
+        if (!Objects.equals(zonaPreparada, zonaId)) {
+            throw ErrorNegocio.campoObligatorio("Preparación de la zona del cultivo", CAMPO_PREPARACION_ID);
+        }
+        return List.of(p);
+    }
+
+    /** Cosecha: el baño previo es opcional, pero si se indica debe ser del mismo cultivo. */
+    private List<Antecedente> banoDeCosecha(Long banoId, Long huertoId, Long cultivoId, Instant fechaHecho) {
+        if (banoId == null) {
+            return List.of();
+        }
+        return List.of(delCultivo(antecedente(banoId, huertoId, Etapa.BANO_PREVIO,
+                VinculoActividad.BANO_DE_COSECHA, "Baño previo del mismo cultivo", CAMPO_BANO_ID, fechaHecho),
+                cultivoId, "Baño previo del mismo cultivo", CAMPO_BANO_ID));
     }
 
     private Antecedente antecedente(Long actividadId, Long huertoId, Etapa esperada, String tipo, String etiqueta,
@@ -324,16 +351,7 @@ public class ServicioActividades implements ConsultaRespaldos {
     private Registro aplicarCorreccion(Long actividadId, CorreccionActividad c, MultipartFile foto) {
         Actividad a = actividadPropia(actividadId);
         LiderSesion lider = acceso.actor();
-        String motivo = limpio(c == null ? null : c.motivo());
-        if (motivo == null) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_12, "motivo");
-        }
-        if (motivo.length() > MOTIVO_MAXIMO) {
-            throw new SolicitudInvalida("El motivo supera los " + MOTIVO_MAXIMO + " caracteres");
-        }
-        if (c.versionBase() == null || c.versionBase() < 1) {
-            throw ErrorNegocio.campoObligatorio("Versión base", "versionBase");
-        }
+        String motivo = motivoCorreccion(c);
         UUID clave = clave(c.claveEnvio());
         LocalDateTime fechaLocal = limpio(c.fechaHecho()) == null ? null : fechaLocal(c.fechaHecho());
         ImagenValidada imagen = ServicioFotos.presente(foto) ? fotos.validar(foto) : null;
@@ -346,30 +364,15 @@ public class ServicioActividades implements ConsultaRespaldos {
         DetalleEtapa detVigente = detalles.findById(vigente.getId()).orElseThrow();
         ActividadVersion base = versiones.findByActividadIdAndNumero(actividadId, c.versionBase()).orElse(vigente);
         DetalleEtapa detBase = detalles.findById(base.getId()).orElseThrow();
-        boolean cambianDatos = c.datos() != null || c.parteCosechada() != null;
-        ValidadorEtapa.Datos d = cambianDatos
-                ? validador.validar(etapa, c.datos() != null ? c.datos() : detBase.getDatosEtapa(),
-                c.parteCosechada() != null ? c.parteCosechada() : detBase.getParteCosechada())
-                : null;
-        String datosJson = d != null ? d.json() : detVigente.getDatosEtapa();
-        String parte = d != null ? d.parteCosechada() : detVigente.getParteCosechada();
-        Tecnica tecnica = d != null ? d.tecnica() : vigente.getTecnica();
-        String descripcion = c.descripcion() != null ? descripcion(c.descripcion()) : vigente.getDescripcion();
-        String huella = HuellaEnvio.de(actividadId.toString(), c.versionBase().toString(), motivo,
-                fechaLocal == null ? null : fechaLocal.toString(), c.descripcion() == null ? null : descripcion,
-                d == null ? null : datosJson, d == null ? null : parte, imagen == null ? null : imagen.sha256());
-        if (c.preparacionId() != null || c.banoId() != null || c.cosechaId() != null) {
-            huella = HuellaEnvio.de(huella, Objects.toString(c.preparacionId(), null),
-                    Objects.toString(c.banoId(), null), Objects.toString(c.cosechaId(), null));
-        }
+        Contenido nuevo = contenidoCorregido(etapa, c, vigente, detVigente, detBase);
+        String datosJson = nuevo.datosJson();
+        String parte = nuevo.parte();
+        String descripcion = nuevo.descripcion();
+        String huella = huellaCorreccion(actividadId, c, motivo, fechaLocal, nuevo, imagen);
 
         Optional<ActividadVersion> repetida = versiones.findByActividadIdAndClaveCorreccion(actividadId, clave);
         if (repetida.isPresent()) {
-            ActividadVersion v = repetida.get();
-            if (!Objects.equals(v.getAutorId(), lider.id()) || !huella.equals(v.getHuellaCorreccion())) {
-                throw ErrorNegocio.de(Mensaje.MSG_24);
-            }
-            return registro(a, v, false);
+            return reintentoCorreccion(a, repetida.get(), lider.id(), huella);
         }
         if (c.versionBase() != vigente.getNumero()) {
             throw ErrorNegocio.de(etapa == Etapa.SIEMBRA ? Mensaje.MSG_25 : Mensaje.MSG_50);
@@ -377,7 +380,7 @@ public class ServicioActividades implements ConsultaRespaldos {
         Instant fecha = fechaLocal == null ? vigente.getFechaHecho() : fechaLocal.atZone(zona).toInstant();
         Instant ahora = reloj.instant();
         if (fecha.isAfter(ahora)) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_08, "fechaHecho");
+            throw ErrorNegocio.enCampo(Mensaje.MSG_08, CAMPO_FECHA_HECHO);
         }
         List<VinculoActividad> anteriores = vinculos.findByVersionOrigenIdIn(List.of(vigente.getId()));
         List<Antecedente> actualizados = antecedentesDeCorreccion(a, detVigente, anteriores, c, fecha);
@@ -389,8 +392,8 @@ public class ServicioActividades implements ConsultaRespaldos {
         Long fotoId = imagen == null ? vigente.getFotoId() : guardarFoto(imagen);
         ActividadVersion v;
         try {
-            v = versiones.saveAndFlush(ActividadVersion.correccion(vigente, fecha, tecnica, descripcion, fotoId,
-                    motivo, clave, huella, lider.id(), ahora));
+            v = versiones.saveAndFlush(ActividadVersion.correccion(vigente, fecha, nuevo.tecnica(), descripcion,
+                    fotoId, motivo, new ActividadVersion.Envio(clave, huella, lider.id(), ahora)));
             detalles.saveAndFlush(new DetalleEtapa(v.getId(), detVigente.getHuertoId(), detVigente.getCultivoId(),
                     detVigente.getZonaId(), detVigente.getZonaHoraria(), lista, parte, datosJson));
             for (Antecedente x : actualizados) {
@@ -402,27 +405,88 @@ public class ServicioActividades implements ConsultaRespaldos {
         }
         EvaluacionLunar ev = lunar.evaluarYGuardar(new ContextoEvaluacion(v.getId(), etapa, fecha, zona, parte));
 
-        Set<String> afectados = new HashSet<>();
-        if (!Objects.equals(fotoId, vigente.getFotoId())) {
-            afectados.add("FOTO_");
-        }
-        if (!fecha.equals(vigente.getFechaHecho())) {
-            afectados.add("LUNA_");
-            afectados.add("FECHA_");
-        }
-        if (!Objects.equals(datosJson, detVigente.getDatosEtapa()) || !Objects.equals(parte, detVigente.getParteCosechada())
-                || !Objects.equals(descripcion, vigente.getDescripcion())) {
-            afectados.add("DATOS_");
-        }
-        if (cambianVinculos) {
-            afectados.add("FECHA_");
-            afectados.add("DATOS_");
-            afectados.add("FOTO_");
-        }
+        Set<String> afectados = controlesAfectados(vigente, detVigente, v, nuevo, cambianVinculos);
         checklist.arrastrar(contexto(a, vigente, detVigente), contexto(a, v, detalles.findById(v.getId()).orElseThrow(), ev),
                 afectados, lider.id(), ahora);
         eventos.publishEvent(new HechoActualizado(actividadId, a.getHuertoId(), a.getCultivoId(), lider.id(), motivo));
         return registro(a, v, true);
+    }
+
+    /** Motivo obligatorio (MSG-12) y versión base de la corrección. */
+    private static String motivoCorreccion(CorreccionActividad c) {
+        String motivo = limpio(c == null ? null : c.motivo());
+        if (motivo == null) {
+            throw ErrorNegocio.enCampo(Mensaje.MSG_12, "motivo");
+        }
+        if (motivo.length() > MOTIVO_MAXIMO) {
+            throw new SolicitudInvalida("El motivo supera los " + MOTIVO_MAXIMO + " caracteres");
+        }
+        if (c.versionBase() == null || c.versionBase() < 1) {
+            throw ErrorNegocio.campoObligatorio("Versión base", "versionBase");
+        }
+        return motivo;
+    }
+
+    /** Contenido de la nueva versión: lo corregido sobre la versión base y lo demás tal como está vigente. */
+    private record Contenido(ValidadorEtapa.Datos validados, String datosJson, String parte, Tecnica tecnica,
+                             String descripcion) {
+    }
+
+    private Contenido contenidoCorregido(Etapa etapa, CorreccionActividad c, ActividadVersion vigente,
+                                         DetalleEtapa detVigente, DetalleEtapa detBase) {
+        String descripcion = c.descripcion() != null ? descripcion(c.descripcion()) : vigente.getDescripcion();
+        if (c.datos() == null && c.parteCosechada() == null) {
+            return new Contenido(null, detVigente.getDatosEtapa(), detVigente.getParteCosechada(),
+                    vigente.getTecnica(), descripcion);
+        }
+        String datos = c.datos() != null ? c.datos() : detBase.getDatosEtapa();
+        String parte = c.parteCosechada() != null ? c.parteCosechada() : detBase.getParteCosechada();
+        ValidadorEtapa.Datos d = validador.validar(etapa, datos, parte);
+        return new Contenido(d, d.json(), d.parteCosechada(), d.tecnica(), descripcion);
+    }
+
+    /** Huella del envío de corrección: un reintento idéntico se reconoce y uno distinto con la clave es MSG-24. */
+    private static String huellaCorreccion(Long actividadId, CorreccionActividad c, String motivo,
+                                           LocalDateTime fechaLocal, Contenido nuevo, ImagenValidada imagen) {
+        boolean cambianDatos = nuevo.validados() != null;
+        String huella = HuellaEnvio.de(actividadId.toString(), c.versionBase().toString(), motivo,
+                fechaLocal == null ? null : fechaLocal.toString(), c.descripcion() == null ? null : nuevo.descripcion(),
+                cambianDatos ? nuevo.datosJson() : null, cambianDatos ? nuevo.parte() : null,
+                imagen == null ? null : imagen.sha256());
+        if (c.preparacionId() != null || c.banoId() != null || c.cosechaId() != null) {
+            huella = HuellaEnvio.de(huella, Objects.toString(c.preparacionId(), null),
+                    Objects.toString(c.banoId(), null), Objects.toString(c.cosechaId(), null));
+        }
+        return huella;
+    }
+
+    private Registro reintentoCorreccion(Actividad a, ActividadVersion v, Long liderId, String huella) {
+        if (!Objects.equals(v.getAutorId(), liderId) || !huella.equals(v.getHuellaCorreccion())) {
+            throw ErrorNegocio.de(Mensaje.MSG_24);
+        }
+        return registro(a, v, false);
+    }
+
+    /** Prefijos de los controles del checklist que dependen de lo que cambió y vuelven a quedar pendientes. */
+    private static Set<String> controlesAfectados(ActividadVersion vigente, DetalleEtapa detVigente,
+                                                  ActividadVersion nueva, Contenido c, boolean cambianVinculos) {
+        Set<String> afectados = new HashSet<>();
+        if (!Objects.equals(nueva.getFotoId(), vigente.getFotoId())) {
+            afectados.add("FOTO_");
+        }
+        if (!nueva.getFechaHecho().equals(vigente.getFechaHecho())) {
+            afectados.add("LUNA_");
+            afectados.add("FECHA_");
+        }
+        if (!Objects.equals(c.datosJson(), detVigente.getDatosEtapa())
+                || !Objects.equals(c.parte(), detVigente.getParteCosechada())
+                || !Objects.equals(c.descripcion(), vigente.getDescripcion())) {
+            afectados.add("DATOS_");
+        }
+        if (cambianVinculos) {
+            afectados.addAll(List.of("FECHA_", "DATOS_", "FOTO_"));
+        }
+        return afectados;
     }
 
     /** La corrección conserva los vínculos originales salvo los que se seleccionan expresamente. */
@@ -435,21 +499,12 @@ public class ServicioActividades implements ConsultaRespaldos {
                     ant, x.getTipo()));
         }
         Etapa etapa = a.etapa();
-        if (c.preparacionId() != null && etapa != Etapa.SIEMBRA || c.banoId() != null && etapa != Etapa.COSECHA
-                || c.cosechaId() != null && !etapa.exigeCosecha()) {
-            throw new SolicitudInvalida("El antecedente no corresponde a la etapa.");
-        }
-        if (c.cosechaId() != null && etapa == Etapa.EMPAQUETADO) {
-            Antecedente origen = elegidos.get(VinculoActividad.COSECHA_DE_ORIGEN);
-            if (origen == null || !origen.actividad().getId().equals(c.cosechaId())) {
-                throw ErrorNegocio.campoObligatorio("Cosecha de origen del lote ya registrado", "cosechaId");
-            }
-        }
+        exigirAntecedentesDeLaEtapa(etapa, c, elegidos);
         Long cosecha = c.cosechaId();
         if (cosecha == null && etapa.exigeCosecha()) {
             // Un antecedente conservado se mantiene en la versión histórica hasta que se elija explícitamente.
             if (!elegidos.containsKey(VinculoActividad.COSECHA_DE_ORIGEN)) {
-                throw ErrorNegocio.campoObligatorio("Cosecha de origen", "cosechaId");
+                throw ErrorNegocio.campoObligatorio("Cosecha de origen", CAMPO_COSECHA_ID);
             }
         } else {
             RegistroActividad r = new RegistroActividad(etapa.name(), a.getCultivoId(), d.getZonaId(), null, null,
@@ -458,17 +513,34 @@ public class ServicioActividades implements ConsultaRespaldos {
                 elegidos.put(x.tipo(), x);
             }
         }
-        for (Antecedente x : elegidos.values()) {
-            if (x.version().getFechaHecho().isAfter(fecha)) {
-                String campo = switch (x.tipo()) {
-                    case VinculoActividad.PREPARACION_DE_SIEMBRA -> "preparacionId";
-                    case VinculoActividad.BANO_DE_COSECHA -> "banoId";
-                    default -> "cosechaId";
-                };
-                throw ErrorNegocio.campoObligatorio("Antecedente anterior al hecho", campo);
+        elegidos.values().stream().filter(x -> x.version().getFechaHecho().isAfter(fecha)).findFirst()
+                .ifPresent(x -> {
+                    throw ErrorNegocio.campoObligatorio("Antecedente anterior al hecho", campoDe(x.tipo()));
+                });
+        return List.copyOf(elegidos.values());
+    }
+
+    /** Cada antecedente solo corresponde a su etapa; el lote empaquetado conserva su cosecha de origen. */
+    private static void exigirAntecedentesDeLaEtapa(Etapa etapa, CorreccionActividad c,
+                                                    Map<String, Antecedente> elegidos) {
+        if (c.preparacionId() != null && etapa != Etapa.SIEMBRA || c.banoId() != null && etapa != Etapa.COSECHA
+                || c.cosechaId() != null && !etapa.exigeCosecha()) {
+            throw new SolicitudInvalida("El antecedente no corresponde a la etapa.");
+        }
+        if (c.cosechaId() != null && etapa == Etapa.EMPAQUETADO) {
+            Antecedente origen = elegidos.get(VinculoActividad.COSECHA_DE_ORIGEN);
+            if (origen == null || !origen.actividad().getId().equals(c.cosechaId())) {
+                throw ErrorNegocio.campoObligatorio("Cosecha de origen del lote ya registrado", CAMPO_COSECHA_ID);
             }
         }
-        return List.copyOf(elegidos.values());
+    }
+
+    private static String campoDe(String tipoVinculo) {
+        return switch (tipoVinculo) {
+            case VinculoActividad.PREPARACION_DE_SIEMBRA -> CAMPO_PREPARACION_ID;
+            case VinculoActividad.BANO_DE_COSECHA -> CAMPO_BANO_ID;
+            default -> CAMPO_COSECHA_ID;
+        };
     }
 
     // ================================================================ consultas del líder
@@ -485,7 +557,7 @@ public class ServicioActividades implements ConsultaRespaldos {
     public HistorialActividad historial(Long actividadId) {
         Actividad a = actividadPropia(actividadId);
         List<ActividadVersion> todas = versiones.findByActividadIdOrderByNumeroDesc(actividadId);
-        Contexto ctx = contexto(List.of(a), todas);
+        Contexto ctx = contexto(todas);
         List<RevisionVista> revisiones = todas.stream().map(v -> {
             ActividadVista x = ctx.vista(a, v);
             return new RevisionVista(v.getNumero(), x.fechaHechoLocal(), v.getDescripcion(), x.datos(), x.fotoUrl(),
@@ -500,7 +572,7 @@ public class ServicioActividades implements ConsultaRespaldos {
     public HistorialVista historialSiembra(Long actividadId) {
         Actividad a = actividadPropia(actividadId);
         List<ActividadVersion> todas = versiones.findByActividadIdOrderByNumeroDesc(actividadId);
-        Contexto ctx = contexto(List.of(a), todas);
+        Contexto ctx = contexto(todas);
         ZoneId zona = huertos.zonaHoraria(a.getHuertoId());
         List<VersionVista> vistas = todas.stream().map(v -> {
             ActividadVista x = ctx.vista(a, v);
@@ -528,7 +600,7 @@ public class ServicioActividades implements ConsultaRespaldos {
         List<ActividadVersion> vigentes = versiones.vigentesDeCultivo(cultivoId);
         Map<Long, Actividad> porId = actividades.findAllById(vigentes.stream().map(ActividadVersion::getActividadId)
                 .toList()).stream().collect(Collectors.toMap(Actividad::getId, Function.identity()));
-        Contexto ctx = contexto(porId.values(), vigentes);
+        Contexto ctx = contexto(vigentes);
         List<SiembraVista> siembras = vigentes.stream()
                 .filter(v -> porId.get(v.getActividadId()).etapa() == Etapa.SIEMBRA)
                 .map(v -> siembra(ctx, porId.get(v.getActividadId()), v)).toList();
@@ -554,7 +626,7 @@ public class ServicioActividades implements ConsultaRespaldos {
                 }).toList();
         Map<Long, Actividad> porId = actividades.findAllById(vigentes.stream().map(ActividadVersion::getActividadId)
                 .toList()).stream().collect(Collectors.toMap(Actividad::getId, Function.identity()));
-        Contexto ctx = contexto(porId.values(), vigentes);
+        Contexto ctx = contexto(vigentes);
         return vigentes.stream().sorted(Comparator.comparing(ActividadVersion::getFechaHecho)).map(v -> {
             ActividadVista x = ctx.vista(porId.get(v.getActividadId()), v);
             return new HechoVista(x.id(), x.etapa(), x.etapaEtiqueta(), LocalDate.ofInstant(v.getFechaHecho(), zona)
@@ -658,8 +730,8 @@ public class ServicioActividades implements ConsultaRespaldos {
         ActividadVersion v = versiones.vigente(actividadId);
         DetalleEtapa d = detalles.findById(v.getId()).orElseThrow();
         HechoRespaldo.HechoRelacionado principal = hechoRelacionado(a, v);
-        List<ActividadVersion> delCultivo = a.etapa() != Etapa.EMPAQUETADO ? List.of()
-                : versiones.vigentesDeCultivo(a.getCultivoId());
+        List<ActividadVersion> delCultivo = a.etapa() == Etapa.EMPAQUETADO
+                ? versiones.vigentesDeCultivo(a.getCultivoId()) : List.of();
         List<HechoRespaldo.HechoRelacionado> relacionados = new ArrayList<>();
         // Los vínculos directos pueden apuntar a revisiones históricas: se conserva su identidad exacta.
         if (a.etapa() == Etapa.SIEMBRA || a.etapa() == Etapa.EMPAQUETADO) {
@@ -853,7 +925,7 @@ public class ServicioActividades implements ConsultaRespaldos {
         List<ActividadVersion> visibles = vigentes.stream().filter(v -> publicadas.contains(v.getId())).toList();
         Map<Long, Actividad> porId = actividades.findAllById(visibles.stream().map(ActividadVersion::getActividadId)
                 .toList()).stream().collect(Collectors.toMap(Actividad::getId, Function.identity()));
-        Contexto ctx = contexto(porId.values(), visibles);
+        Contexto ctx = contexto(visibles);
         return visibles.stream().sorted(Comparator.comparing(ActividadVersion::getFechaHecho).reversed()).map(v -> {
             ActividadVista x = ctx.vista(porId.get(v.getActividadId()), v);
             return new FotoEvidencia(x.id(), x.version(), x.etapa(), x.etapaEtiqueta(), x.fechaHechoLocal(),
@@ -874,7 +946,7 @@ public class ServicioActividades implements ConsultaRespaldos {
         }
         Map<Long, Actividad> porId = actividades.findAllById(vigentes.stream().map(ActividadVersion::getActividadId)
                 .toList()).stream().collect(Collectors.toMap(Actividad::getId, Function.identity()));
-        Contexto ctx = contexto(porId.values(), vigentes);
+        Contexto ctx = contexto(vigentes);
         return vigentes.stream().map(v -> {
             Actividad a = porId.get(v.getActividadId());
             ActividadVista x = ctx.vista(a, v);
@@ -887,12 +959,12 @@ public class ServicioActividades implements ConsultaRespaldos {
     // ================================================================ vistas
 
     private Registro registro(Actividad a, ActividadVersion v, boolean creada) {
-        Contexto ctx = contexto(List.of(a), List.of(v));
+        Contexto ctx = contexto(List.of(v));
         return new Registro(ctx.vista(a, v), a.etapa() == Etapa.SIEMBRA ? siembra(ctx, a, v) : null, creada);
     }
 
     private ActividadVista vista(Actividad a, ActividadVersion v) {
-        return contexto(List.of(a), List.of(v)).vista(a, v);
+        return contexto(List.of(v)).vista(a, v);
     }
 
     private SiembraVista siembra(Contexto ctx, Actividad a, ActividadVersion v) {
@@ -904,13 +976,13 @@ public class ServicioActividades implements ConsultaRespaldos {
     }
 
     private CondicionLunar condicionSiembra(Contexto ctx, ActividadVersion v) {
-        DetalleEtapa d = ctx.detalles.get(v.getId());
+        DetalleEtapa d = ctx.detallesPorVersion.get(v.getId());
         return lunar.condicion(ctx.evaluaciones.get(v.getId()), Etapa.SIEMBRA, v.getFechaHecho(),
                 ZoneId.of(d.getZonaHoraria()), null).orElseThrow().condicion();
     }
 
     /** Datos auxiliares cargados en bloque para armar varias vistas. */
-    private Contexto contexto(java.util.Collection<Actividad> lista, List<ActividadVersion> vs) {
+    private Contexto contexto(List<ActividadVersion> vs) {
         List<Long> ids = vs.stream().map(ActividadVersion::getId).toList();
         Map<Long, DetalleEtapa> det = ids.isEmpty() ? Map.of() : detalles.findByActividadVersionIdIn(ids).stream()
                 .collect(Collectors.toMap(DetalleEtapa::getActividadVersionId, Function.identity()));
@@ -924,7 +996,7 @@ public class ServicioActividades implements ConsultaRespaldos {
     }
 
     private final class Contexto {
-        private final Map<Long, DetalleEtapa> detalles;
+        private final Map<Long, DetalleEtapa> detallesPorVersion;
         private final Map<Long, EvaluacionLunar> evaluaciones;
         private final Map<Long, List<VinculoActividad>> vinculosPorVersion;
         private final Set<Long> publicadas;
@@ -932,11 +1004,11 @@ public class ServicioActividades implements ConsultaRespaldos {
         private final Map<Long, CultivoVista> cultivosCache;
         private final Map<Long, String> autores;
 
-        Contexto(Map<Long, DetalleEtapa> detalles, Map<Long, EvaluacionLunar> evaluaciones,
+        Contexto(Map<Long, DetalleEtapa> detallesPorVersion, Map<Long, EvaluacionLunar> evaluaciones,
                  Map<Long, List<VinculoActividad>> vinculosPorVersion, Set<Long> publicadas,
                  Map<Long, Long> clipPorVersion, Map<Long, CultivoVista> cultivosCache, Map<Long, String> autores) {
             this.clipPorVersion = clipPorVersion;
-            this.detalles = detalles;
+            this.detallesPorVersion = detallesPorVersion;
             this.evaluaciones = evaluaciones;
             this.vinculosPorVersion = vinculosPorVersion;
             this.publicadas = publicadas;
@@ -953,7 +1025,7 @@ public class ServicioActividades implements ConsultaRespaldos {
         }
 
         ActividadVista vista(Actividad a, ActividadVersion v) {
-            DetalleEtapa d = detalles.get(v.getId());
+            DetalleEtapa d = detallesPorVersion.get(v.getId());
             ZoneId zona = ZoneId.of(d.getZonaHoraria());
             Etapa etapa = a.etapa();
             CultivoVista cv = cultivo(a.getCultivoId());
@@ -961,8 +1033,8 @@ public class ServicioActividades implements ConsultaRespaldos {
             CondicionVista lunarVista = lunar.condicion(evaluaciones.get(v.getId()), etapa, v.getFechaHecho(), zona,
                     d.getParteCosechada()).map(c -> new CondicionVista("Condición lunar", c.condicion().resultado().name(),
                     c.condicion().fase() == null ? null : c.condicion().fase().etiqueta(), c.condicion().codigo(),
-                    c.condicion().mensaje(), "CALCULADA", c.reglaCodigo(), c.reglaVersion(), c.criterio(), c.fuenteId()))
-                    .orElse(new CondicionVista("Condición lunar", "NO_APLICA", null, null, NO_APLICA, "CALCULADA",
+                    c.condicion().mensaje(), VALOR_CALCULADA, c.reglaCodigo(), c.reglaVersion(), c.criterio(), c.fuenteId()))
+                    .orElse(new CondicionVista("Condición lunar", "NO_APLICA", null, null, NO_APLICA, VALOR_CALCULADA,
                             null, null, null, null));
             List<VinculoVista> vs = new ArrayList<>();
             List<CondicionVista> condiciones = new ArrayList<>();
@@ -977,69 +1049,78 @@ public class ServicioActividades implements ConsultaRespaldos {
                             LocalDate.ofInstant(v.getFechaHecho(), zona));
                     boolean cumple = dias >= ServicioChecklist.ESPERA_PREPARACION_DIAS;
                     condiciones.add(new CondicionVista("Espera desde la preparación",
-                            cumple ? "CONFORME" : "NO_CONFORME", null, null,
-                            "Pasaron " + dias + " días desde la preparación; la referencia es de 15 días.", "CALCULADA",
+                            cumple ? VALOR_CONFORME : VALOR_NO_CONFORME, null, null,
+                            "Pasaron " + dias + " días desde la preparación; la referencia es de 15 días.", VALOR_CALCULADA,
                             "ESPERA_PREPARACION", 1, "Al remover la tierra es necesario dejar 15 días para que se "
                             + "transforme en abono natural. Lineamientos del MSP (2017), página impresa 33.", null));
                 }
             }
             condiciones.addAll(declaradas(etapa, d));
+            return armar(a, v, d, cv, zonaCodigo, lunarVista, condiciones, vs);
+        }
+
+        private ActividadVista armar(Actividad a, ActividadVersion v, DetalleEtapa d, CultivoVista cv,
+                                     String zonaCodigo, CondicionVista lunarVista, List<CondicionVista> condiciones,
+                                     List<VinculoVista> vs) {
+            Etapa etapa = a.etapa();
+            ZoneId zona = ZoneId.of(d.getZonaHoraria());
+            Long clipId = clipPorVersion.get(v.getId());
             return new ActividadVista(a.getId(), etapa, etapa.etiqueta(), a.getHuertoId(), a.getCultivoId(),
                     cv == null ? null : cv.planta(), d.getZonaId(), zonaCodigo, v.getNumero(), v.getNumero() > 1,
                     v.getFechaHecho(), local(v.getFechaHecho(), zona), a.getRegistradaEn(), autor(v.getAutorId()),
                     v.getDescripcion(), d.getDatosEtapa(), v.getTecnica() == null ? null : v.getTecnica().etiqueta(),
                     d.getParteCosechada(), v.getFotoId(), "/api/fotos/" + v.getFotoId(), publicadas.contains(v.getId()),
-                    clipPorVersion.get(v.getId()),
-                    clipPorVersion.containsKey(v.getId()) ? "/api/clips/" + clipPorVersion.get(v.getId()) : null,
-                    a.etapa() == Etapa.EMPAQUETADO ? bodega.loteDeEmpaquetado(primeraVersion(a)).orElse(null) : null,
+                    clipId, clipId == null ? null : "/api/clips/" + clipId,
+                    etapa == Etapa.EMPAQUETADO ? bodega.loteDeEmpaquetado(primeraVersion(a)).orElse(null) : null,
                     d.getListaVersionId(), lunarVista, condiciones, vs);
+        }
+
+        /** Condiciones declaradas u observadas de los datos de etapa (HU-031 CA-01): ritual, humedad y secado. */
+        private List<CondicionVista> declaradas(Etapa etapa, DetalleEtapa d) {
+            Map<String, Object> datos = validador.leer(d.getDatosEtapa());
+            return switch (etapa) {
+                case SIEMBRA -> List.of(
+                        declarada("Ritual de producción", datos.get("ritual")),
+                        declarada("Hora del ritual", datos.get("horaRitual")),
+                        declarada("Origen del material de propagación", datos.get("origenMaterial")));
+                case COSECHA -> List.of(
+                        declarada("Ritual de gratitud", datos.get("ritualGratitud")),
+                        cosechaSinHumedad(datos.get("sinHumedad")));
+                case SECADO -> List.of(duracionSecado(datos.get("inicio"), datos.get("fin")));
+                // Las demás etapas no declaran condiciones propias.
+                default -> List.of();
+            };
         }
     }
 
-    /** Condiciones declaradas u observadas de los datos de etapa (HU-031 CA-01): ritual, humedad y secado. */
-    private List<CondicionVista> declaradas(Etapa etapa, DetalleEtapa d) {
-        Map<String, Object> datos = validador.leer(d.getDatosEtapa());
-        List<CondicionVista> lista = new ArrayList<>();
-        switch (etapa) {
-            case SIEMBRA -> {
-                lista.add(declarada("Ritual de producción", datos.get("ritual")));
-                lista.add(declarada("Hora del ritual", datos.get("horaRitual")));
-                lista.add(declarada("Origen del material de propagación", datos.get("origenMaterial")));
-            }
-            case COSECHA -> {
-                lista.add(declarada("Ritual de gratitud", datos.get("ritualGratitud")));
-                Object seca = datos.get("sinHumedad");
-                lista.add(new CondicionVista("Cosecha sin humedad", seca == null ? "PENDIENTE"
-                        : Boolean.TRUE.equals(seca) ? "CONFORME" : "NO_CONFORME", null, null,
-                        seca == null ? "No se declaró si la planta estaba seca." : Boolean.TRUE.equals(seca)
-                                ? "Se declaró que se cosechó sin humedad." : "Se declaró humedad al cosechar.",
-                        "DECLARADA", null, null, null, null));
-            }
-            case SECADO -> {
-                Object inicio = datos.get("inicio");
-                Object fin = datos.get("fin");
-                if (inicio != null && fin != null) {
-                    long dias = ChronoUnit.DAYS.between(LocalDate.parse(inicio.toString()), LocalDate.parse(fin.toString()));
-                    boolean dentro = dias >= 10 && dias <= 15;
-                    lista.add(new CondicionVista("Duración del secado", dentro ? "CONFORME" : "NO_CONFORME", null, null,
-                            "El secado duró " + dias + " días; la referencia es de 10 a 15 días. Orienta el "
-                                    + "seguimiento y no valida la calidad física.", "OBSERVADA", null, null, null, null));
-                } else {
-                    lista.add(new CondicionVista("Duración del secado", "PENDIENTE", null, null,
-                            "El secado sigue en curso; la referencia es de 10 a 15 días.", "OBSERVADA", null, null,
-                            null, null));
-                }
-            }
-            default -> {
-            }
+    private static CondicionVista cosechaSinHumedad(Object seca) {
+        if (seca == null) {
+            return new CondicionVista("Cosecha sin humedad", VALOR_PENDIENTE, null, null,
+                    "No se declaró si la planta estaba seca.", VALOR_DECLARADA, null, null, null, null);
         }
-        return lista;
+        boolean sinHumedad = Boolean.TRUE.equals(seca);
+        return new CondicionVista("Cosecha sin humedad", sinHumedad ? VALOR_CONFORME : VALOR_NO_CONFORME, null, null,
+                sinHumedad ? "Se declaró que se cosechó sin humedad." : "Se declaró humedad al cosechar.",
+                VALOR_DECLARADA, null, null, null, null);
+    }
+
+    private static CondicionVista duracionSecado(Object inicio, Object fin) {
+        if (inicio == null || fin == null) {
+            return new CondicionVista("Duración del secado", VALOR_PENDIENTE, null, null,
+                    "El secado sigue en curso; la referencia es de 10 a 15 días.", "OBSERVADA", null, null,
+                    null, null);
+        }
+        long dias = ChronoUnit.DAYS.between(LocalDate.parse(inicio.toString()), LocalDate.parse(fin.toString()));
+        boolean dentro = dias >= 10 && dias <= 15;
+        return new CondicionVista("Duración del secado", dentro ? VALOR_CONFORME : VALOR_NO_CONFORME, null, null,
+                "El secado duró " + dias + " días; la referencia es de 10 a 15 días. Orienta el "
+                        + "seguimiento y no valida la calidad física.", "OBSERVADA", null, null, null, null);
     }
 
     private static CondicionVista declarada(String nombre, Object valor) {
         boolean hay = valor != null && !valor.toString().isBlank();
-        return new CondicionVista(nombre, hay ? "DECLARADA" : "PENDIENTE", null, null,
-                hay ? valor.toString() : "No se declaró.", "DECLARADA", null, null, null, null);
+        return new CondicionVista(nombre, hay ? VALOR_DECLARADA : VALOR_PENDIENTE, null, null,
+                hay ? valor.toString() : "No se declaró.", VALOR_DECLARADA, null, null, null, null);
     }
 
     // ================================================================ apoyo
@@ -1097,12 +1178,12 @@ public class ServicioActividades implements ConsultaRespaldos {
     /** La fecha y hora se ingresan en la hora local del huerto (AD-10) y se guardan como instante en UTC. */
     private static LocalDateTime fechaLocal(String texto) {
         if (texto == null || texto.isBlank()) {
-            throw ErrorNegocio.campoObligatorio("Fecha y hora", "fechaHecho");
+            throw ErrorNegocio.campoObligatorio("Fecha y hora", CAMPO_FECHA_HECHO);
         }
         try {
             return LocalDateTime.parse(texto.trim(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
         } catch (DateTimeParseException e) {
-            throw ErrorNegocio.campoObligatorio("Fecha y hora", "fechaHecho");
+            throw ErrorNegocio.campoObligatorio("Fecha y hora", CAMPO_FECHA_HECHO);
         }
     }
 

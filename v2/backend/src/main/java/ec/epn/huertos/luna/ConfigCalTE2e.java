@@ -5,9 +5,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.util.Optional;
 
 /**
  * Solo en el perfil e2e: CAL-T para los días que define (10 a 14/10/2026) y el cálculo real en el resto. Así el
@@ -22,11 +19,7 @@ class ConfigCalTE2e {
     @Primary
     CalculadoraFase calTSobreReal(ServicioFaseLunar real) {
         CalendarioControladoCalT calT = new CalendarioControladoCalT();
-        return new CalculadoraFase() {
-            @Override
-            public Optional<FaseLunar> faseEn(Instant instante, ZoneId zona) {
-                return calT.cubre(instante, zona) ? calT.faseEn(instante, zona) : real.faseEn(instante, zona);
-            }
-        };
+        return (instante, zona) -> calT.cubre(instante, zona) ? calT.faseEn(instante, zona)
+                : real.faseEn(instante, zona);
     }
 }

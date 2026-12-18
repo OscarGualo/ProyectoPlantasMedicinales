@@ -23,9 +23,9 @@ public class ReglaSiembra implements ReglaLunarPorEtapa {
     public static final String REGLA = "La siembra se realiza en luna creciente o luna llena "
             + "(RN-06; definición del proyecto y lineamientos del MSP).";
 
-    public static final String CODIGO = "LUNA_SIEMBRA";
+    public static final String CODIGO_REGLA = "LUNA_SIEMBRA";
 
-    public static final int VERSION = 1;
+    public static final int VERSION_REGLA = 1;
 
     private final Set<FaseLunar> fasesAdmitidas = EnumSet.of(FaseLunar.LUNA_CRECIENTE, FaseLunar.LUNA_LLENA);
 
@@ -36,12 +36,12 @@ public class ReglaSiembra implements ReglaLunarPorEtapa {
 
     @Override
     public String codigo() {
-        return CODIGO;
+        return CODIGO_REGLA;
     }
 
     @Override
     public int version() {
-        return VERSION;
+        return VERSION_REGLA;
     }
 
     @Override

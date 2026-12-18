@@ -53,8 +53,12 @@ record Instantanea(Map<Long, HitoHuerto> hitos, Map<Long, MisionCampana> misione
         RespaldoVersion v = vigente(r.getId());
         List<VerificacionRespaldo> evaluados = verificacionesPorVersion.getOrDefault(v.getId(), List.of());
         DecisionHito ultima = evaluados.stream().flatMap(e -> e.decisiones().stream()).max(CRONOLOGICO).orElse(null);
-        Verificacion verificacion = ultima != null ? Verificacion.valueOf(ultima.getTipo().name())
-                : evaluados.isEmpty() ? Verificacion.SIN_ENVIAR : Verificacion.PENDIENTE_MSP;
+        Verificacion verificacion;
+        if (ultima != null) {
+            verificacion = Verificacion.valueOf(ultima.getTipo().name());
+        } else {
+            verificacion = evaluados.isEmpty() ? Verificacion.SIN_ENVIAR : Verificacion.PENDIENTE_MSP;
+        }
         return new EstadoRespaldo(r, v, confirmaciones.get(v.getId()), verificacion, ultima);
     }
 
@@ -64,34 +68,40 @@ record Instantanea(Map<Long, HitoHuerto> hitos, Map<Long, MisionCampana> misione
         List<EstadoRespaldo> rs = respaldosPorHito.getOrDefault(hitoId, List.of()).stream()
                 .filter(r -> vigente(r.getId()) != null).map(this::estadoRespaldo).toList();
         List<EstadoRespaldo> sostienen = rs.stream().filter(EstadoRespaldo::sostiene).toList();
-        Situacion s;
-        DecisionHito decision = null;
-        if (!sostienen.isEmpty()) {
-            if (sostienen.stream().anyMatch(EstadoRespaldo::verificado)) {
-                s = Situacion.VERIFICADO;
-            } else {
-                EstadoRespaldo conDecision = sostienen.stream().filter(e -> e.decision() != null)
-                        .max(Comparator.comparing(EstadoRespaldo::decision, CRONOLOGICO)).orElse(null);
-                if (conDecision != null && conDecision.verificacion() == Verificacion.OBSERVADA) {
-                    s = Situacion.OBSERVADO;
-                    decision = conDecision.decision();
-                } else if (conDecision != null && conDecision.verificacion() == Verificacion.REVOCADA) {
-                    s = Situacion.REVOCADO;
-                    decision = conDecision.decision();
-                } else {
-                    s = Situacion.REPORTADO;
-                }
-            }
-        } else if (rs.stream().anyMatch(e -> e.vigente().getCondicionCalculada() != CondicionRespaldo.INCUMPLIDA)) {
-            s = Situacion.PENDIENTE_REVISION;
-        } else if (!rs.isEmpty()) {
-            s = Situacion.INCUMPLIDO;
-        } else {
-            s = Situacion.SIN_RESPALDO;
-        }
+        SituacionDecidida sd = sostienen.isEmpty() ? new SituacionDecidida(sinSostener(rs), null)
+                : conSostenes(sostienen);
         int privados = sostienen.isEmpty() ? 0 : m.getPuntosHuerto();
-        int publicos = huertosPublicos.contains(h.getHuertoId()) && s == Situacion.VERIFICADO ? m.getPuntosHuerto() : 0;
-        return new EstadoHito(h, m, s, privados, publicos, rs, decision);
+        int publicos = huertosPublicos.contains(h.getHuertoId()) && sd.situacion() == Situacion.VERIFICADO
+                ? m.getPuntosHuerto() : 0;
+        return new EstadoHito(h, m, sd.situacion(), privados, publicos, rs, sd.decision());
+    }
+
+    private record SituacionDecidida(Situacion situacion, DecisionHito decision) {
+    }
+
+    /** Hito con respaldos que lo sostienen: verificado, o la última decisión del MSP (observado/revocado). */
+    private static SituacionDecidida conSostenes(List<EstadoRespaldo> sostienen) {
+        if (sostienen.stream().anyMatch(EstadoRespaldo::verificado)) {
+            return new SituacionDecidida(Situacion.VERIFICADO, null);
+        }
+        EstadoRespaldo conDecision = sostienen.stream().filter(e -> e.decision() != null)
+                .max(Comparator.comparing(EstadoRespaldo::decision, CRONOLOGICO)).orElse(null);
+        if (conDecision == null) {
+            return new SituacionDecidida(Situacion.REPORTADO, null);
+        }
+        return switch (conDecision.verificacion()) {
+            case OBSERVADA -> new SituacionDecidida(Situacion.OBSERVADO, conDecision.decision());
+            case REVOCADA -> new SituacionDecidida(Situacion.REVOCADO, conDecision.decision());
+            default -> new SituacionDecidida(Situacion.REPORTADO, null);
+        };
+    }
+
+    /** Hito sin respaldos que lo sostengan: pendiente de revisión, incumplido o sin respaldo. */
+    private static Situacion sinSostener(List<EstadoRespaldo> rs) {
+        if (rs.stream().anyMatch(e -> e.vigente().getCondicionCalculada() != CondicionRespaldo.INCUMPLIDA)) {
+            return Situacion.PENDIENTE_REVISION;
+        }
+        return rs.isEmpty() ? Situacion.SIN_RESPALDO : Situacion.INCUMPLIDO;
     }
 
     int privado(Long huertoId) {

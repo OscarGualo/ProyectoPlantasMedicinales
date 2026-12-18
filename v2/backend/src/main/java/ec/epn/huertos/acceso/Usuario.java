@@ -19,8 +19,9 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String usuario;
+    /** Nombre de acceso de la cuenta (columna {@code usuario}). */
+    @Column(name = "usuario", nullable = false, unique = true)
+    private String nombreUsuario;
 
     @Column(name = "hash_contrasena", nullable = false)
     private String hashContrasena;
@@ -32,7 +33,7 @@ public class Usuario {
 
     /** Cuenta nueva de participante: activa y sin facultades administrativas (HU-021 CA-01). */
     public Usuario(String usuario, String hashContrasena, String nombre) {
-        this.usuario = usuario;
+        this.nombreUsuario = usuario;
         this.hashContrasena = hashContrasena;
         this.nombre = nombre;
         this.activo = true;

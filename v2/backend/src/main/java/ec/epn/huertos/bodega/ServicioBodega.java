@@ -53,6 +53,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicioBodega {
 
+    private static final String CAMPO_CATEGORIAS = "categorias";
+    private static final String CAMPO_ESPACIO_ID = "espacioId";
+    private static final String CAMPO_CANTIDAD = "cantidad";
+
     static final Set<String> UNIDADES = Set.of("unidades", "g", "kg", "ml", "l");
 
     private final EspacioBodegaRepositorio espacios;
@@ -104,14 +108,14 @@ public class ServicioBodega {
         }
         Set<Categoria> admitidas = EnumSet.noneOf(Categoria.class);
         for (String c : d.categorias() == null ? List.<String>of() : d.categorias()) {
-            Categoria cat = enumerado(Categoria.class, c, "Categoría admitida", "categorias");
+            Categoria cat = enumerado(Categoria.class, c, "Categoría admitida", CAMPO_CATEGORIAS);
             if (!finalidad.admisibles().contains(cat)) {
-                throw ErrorNegocio.campoObligatorio("Categorías admisibles en " + finalidad.etiqueta(), "categorias");
+                throw ErrorNegocio.campoObligatorio("Categorías admisibles en " + finalidad.etiqueta(), CAMPO_CATEGORIAS);
             }
             admitidas.add(cat);
         }
         if (finalidad != FinalidadEspacio.SECADO && admitidas.isEmpty()) {
-            throw ErrorNegocio.campoObligatorio("Categorías que admite el espacio", "categorias");
+            throw ErrorNegocio.campoObligatorio("Categorías que admite el espacio", CAMPO_CATEGORIAS);
         }
         if (espacios.existsByHuertoIdAndCodigoIgnoreCase(huertoId, codigo)) {
             throw ErrorNegocio.campoObligatorio("Código distinto de los espacios registrados", "codigo");
@@ -153,7 +157,7 @@ public class ServicioBodega {
         RecursoBodega r = recursos.bloquear(recursoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_03));
         acceso.exigirLiderazgoHuerto(r.getHuertoId(), Mensaje.MSG_03);
         if (espacioId == null) {
-            throw ErrorNegocio.campoObligatorio("Espacio", "espacioId");
+            throw ErrorNegocio.campoObligatorio("Espacio", CAMPO_ESPACIO_ID);
         }
         r.ubicarEn(espacioAdmisible(r.getHuertoId(), espacioId, r.getCategoria()));
         recursos.flush();
@@ -184,11 +188,11 @@ public class ServicioBodega {
         RecursoBodega r = recursos.bloquear(s.recursoId()).filter(x -> x.getHuertoId().equals(huertoId))
                 .orElseThrow(() -> ErrorNegocio.campoObligatorio("Recurso del huerto", "recursoId"));
         if (s.cantidad() == null || s.cantidad().signum() <= 0) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_37, "cantidad");
+            throw ErrorNegocio.enCampo(Mensaje.MSG_37, CAMPO_CANTIDAD);
         }
         BigDecimal cantidad = s.cantidad().stripTrailingZeros();
         if (cantidad.scale() > 3) {
-            throw ErrorNegocio.campoObligatorio("Cantidad con hasta tres decimales", "cantidad");
+            throw ErrorNegocio.campoObligatorio("Cantidad con hasta tres decimales", CAMPO_CANTIDAD);
         }
         if (!r.aceptaUnidad(s.unidad() == null ? null : s.unidad().trim())) {
             throw ErrorNegocio.enCampo(Mensaje.MSG_55, "unidad", r.getUnidad(), r.getNombre());
@@ -207,7 +211,7 @@ public class ServicioBodega {
         }
         BigDecimal saldo = movimientos.existencias(r.getId());
         if (tipo == TipoMovimiento.SALIDA && cantidad.compareTo(saldo) > 0) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_35, "cantidad", r.getNombre());
+            throw ErrorNegocio.enCampo(Mensaje.MSG_35, CAMPO_CANTIDAD, r.getNombre());
         }
         MovimientoBodega m;
         try {
@@ -301,8 +305,10 @@ public class ServicioBodega {
     // ---------------------------------------------------------------- apoyo
 
     private LoteVista vista(Lote l, RecursoVista r, LocalDate hoy) {
-        String estado = l.getCaducidadFecha() == null ? null
-                : l.getCaducidadFecha().isBefore(hoy) ? "VENCIDA" : "VIGENTE";
+        String estado = null;
+        if (l.getCaducidadFecha() != null) {
+            estado = l.getCaducidadFecha().isBefore(hoy) ? "VENCIDA" : "VIGENTE";
+        }
         return new LoteVista(l.getId(), l.getReferencia(), l.getRecursoId(), r.espacioId(), r.espacio(),
                 l.getPesoInicial(), r.unidad(), r.existencias(), l.getEmpaquetadoFecha(), l.getCaducidadFecha(),
                 estado, l.getCaducidadFecha() == null ? Mensaje.MSG_48.texto() : null,
@@ -333,9 +339,9 @@ public class ServicioBodega {
 
     private Long espacioAdmisible(Long huertoId, Long espacioId, Categoria categoria) {
         EspacioBodega e = espacios.findByIdAndHuertoId(espacioId, huertoId)
-                .orElseThrow(() -> ErrorNegocio.campoObligatorio("Espacio del huerto", "espacioId"));
+                .orElseThrow(() -> ErrorNegocio.campoObligatorio("Espacio del huerto", CAMPO_ESPACIO_ID));
         if (!categorias.existsByEspacioIdAndCategoria(e.getId(), categoria)) {
-            throw ErrorNegocio.campoObligatorio("Espacio que admita " + categoria.etiqueta().toLowerCase(), "espacioId");
+            throw ErrorNegocio.campoObligatorio("Espacio que admita " + categoria.etiqueta().toLowerCase(), CAMPO_ESPACIO_ID);
         }
         return e.getId();
     }
@@ -354,7 +360,7 @@ public class ServicioBodega {
         Map<String, Object> declaradas = e.getCondicionesDeclaradas() == null ? Map.of()
                 : json.readValue(e.getCondicionesDeclaradas(), Map.class);
         List<CondicionVista> condiciones = e.getFinalidad().condiciones().stream()
-                .map(c -> new CondicionVista(c, FinalidadEspacio.CONDICIONES.get(c), Boolean.TRUE.equals(declaradas.get(c))))
+                .map(c -> new CondicionVista(c, FinalidadEspacio.enunciado(c), Boolean.TRUE.equals(declaradas.get(c))))
                 .toList();
         return new EspacioVista(e.getId(), e.getCodigo(), e.getNombre(), e.getFinalidad().name(),
                 e.getFinalidad().etiqueta(), e.getUbicacion(), condiciones,

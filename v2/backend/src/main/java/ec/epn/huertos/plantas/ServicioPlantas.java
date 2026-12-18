@@ -29,6 +29,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicioPlantas {
 
+    private static final String CAMPO_CATALOGO_CODIGO = "catalogoCodigo";
+
     private final PlantaRepositorio plantas;
     private final FichaCatalogoVersionRepositorio versiones;
     private final CatalogoPlantaMspRepositorio raices;
@@ -59,10 +61,10 @@ public class ServicioPlantas {
         autorizacion.verificarLider(huertoId);
         String codigo = s == null ? null : s.catalogoCodigo();
         if (codigo == null || codigo.isBlank()) {
-            throw ErrorNegocio.campoObligatorio("Ficha del catálogo MSP", "catalogoCodigo");
+            throw ErrorNegocio.campoObligatorio("Ficha del catálogo MSP", CAMPO_CATALOGO_CODIGO);
         }
         FichaCatalogoVersion v = catalogo.fichaVigente(codigo)
-                .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_36, "catalogoCodigo"));
+                .orElseThrow(() -> ErrorNegocio.enCampo(Mensaje.MSG_36, CAMPO_CATALOGO_CODIGO));
         Planta p = new Planta();
         p.setHuertoId(huertoId);
         aplicar(p, v);
@@ -81,7 +83,7 @@ public class ServicioPlantas {
         Planta p = propia(plantaId);
         if (!p.conProcedencia() || (s != null && s.catalogoCodigo() != null
                 && !s.catalogoCodigo().equals(p.getCatalogoCodigo()))) {
-            throw ErrorNegocio.enCampo(Mensaje.MSG_28, "catalogoCodigo");
+            throw ErrorNegocio.enCampo(Mensaje.MSG_28, CAMPO_CATALOGO_CODIGO);
         }
         catalogo.fichaVigente(p.getCatalogoCodigo()).ifPresent(v -> aplicar(p, v));
         if (ServicioFotos.presente(foto)) {

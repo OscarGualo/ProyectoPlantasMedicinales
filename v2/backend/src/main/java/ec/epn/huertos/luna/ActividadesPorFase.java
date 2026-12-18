@@ -13,7 +13,7 @@ import java.util.Map;
 @Component
 public class ActividadesPorFase {
 
-    public static final String FUENTE = "Definición del proyecto; MSP (2017), lineamientos de huertos medicinales, Anexo 4";
+    public static final String FUENTE_TABLA = "Definición del proyecto; MSP (2017), lineamientos de huertos medicinales, Anexo 4";
 
     private static final Map<FaseLunar, List<String>> TABLA = new EnumMap<>(Map.of(
             FaseLunar.LUNA_OSCURA, List.of(
@@ -37,6 +37,6 @@ public class ActividadesPorFase {
     }
 
     public String fuente() {
-        return FUENTE;
+        return FUENTE_TABLA;
     }
 }

@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ListaChequeoItem {
 
-    public static final String AUTOMATICO = "AUTOMATICO";
+    public static final String TIPO_AUTOMATICO = "AUTOMATICO";
 
     @Id
     private Long id;
@@ -39,6 +39,6 @@ public class ListaChequeoItem {
     private int orden;
 
     public boolean automatico() {
-        return AUTOMATICO.equals(tipoControl);
+        return TIPO_AUTOMATICO.equals(tipoControl);
     }
 }

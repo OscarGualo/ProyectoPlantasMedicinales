@@ -20,7 +20,6 @@ public final class ComunidadDtos {
                                       Long asignacionId) {
     }
 
-    /** Lo que cualquier cuenta ve de una comunidad para pedir su pertenencia: sin contacto ni integrantes. */
     /** HU-083: datos editables de la comunidad; el contacto es privado (RN-02). */
     public record DatosComunidad(String nombre, String descripcion, String contactoResponsable) {
     }

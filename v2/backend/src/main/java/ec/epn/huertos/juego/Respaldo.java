@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
-import java.util.UUID;
 
 /** Alternativa de evidencia de un hito; sus versiones forman el historial (RV2-17.1). */
 @Entity

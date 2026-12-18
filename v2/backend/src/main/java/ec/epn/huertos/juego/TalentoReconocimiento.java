@@ -9,10 +9,8 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
-import java.util.UUID;
 
 /** Talento interno sustentado por una contribución acreditada; se retira si pierde sustento (HU-069). */
 @Entity

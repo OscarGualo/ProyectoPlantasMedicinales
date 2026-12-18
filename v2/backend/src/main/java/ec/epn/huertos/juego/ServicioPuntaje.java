@@ -145,7 +145,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
     }
 
     private RespaldoVersion crearVersion(Respaldo r, int numero, Campana c, MisionCampana m, HechoRespaldo h) {
-        ReglaMision.Evaluacion e = ReglaMision.evaluar(c, m, campanasVistas.criterios(m), h,
+        ReglaMision.Evaluacion e = ReglaMision.evaluar(c, m, h,
                 acceso.zonaHorariaHuerto(h.huertoId()));
         RespaldoVersion v = versiones.saveAndFlush(new RespaldoVersion(r, numero, h.versionId(), e.huella(),
                 e.condicion(), reloj.instant()));
@@ -234,7 +234,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
                 RespaldoVersion v = versiones.findFirstByRespaldoIdOrderByNumeroDesc(r.getId()).orElseThrow();
                 HechoRespaldo h = ciclo.hechoParaRespaldo(ciclo.revisiones(List.of(v.getHechoCompletitudId()))
                         .get(v.getHechoCompletitudId()).actividadId()).orElseThrow();
-                ReglaMision.Evaluacion nueva = ReglaMision.evaluar(c, m, campanasVistas.criterios(m), h,
+                ReglaMision.Evaluacion nueva = ReglaMision.evaluar(c, m, h,
                         acceso.zonaHorariaHuerto(hito.getHuertoId()));
                 if (!mismaEvaluacion(v, nueva)) {
                     ultima = crearVersion(r, v.getNumero() + 1, c, m, h).getId();
@@ -395,7 +395,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
         HitoHuerto hito = datos.hitoPorMision().get(m.getId());
         Instantanea.EstadoHito estado = hito == null ? null : datos.snap().estado(hito.getId());
         Set<Long> usados = new HashSet<>();
-        List<RespaldoVista> rs = estado == null ? List.of() : respaldosVista(datos, m, cr, estado, usados);
+        List<RespaldoVista> rs = estado == null ? List.of() : respaldosVista(datos, m, estado, usados);
         List<HechoCandidato> candidatos = datos.hechos().stream().filter(x -> x.etapa().name().equals(cr.etapa()))
                 .map(x -> new HechoCandidato(x.actividadId(), x.fecha(), detalleHecho(x),
                         usados.contains(x.actividadId()))).toList();
@@ -409,8 +409,8 @@ public class ServicioPuntaje implements ConsultaPuntaje {
     }
 
     /** Respaldos vigentes del hito; anota en {@code usados} los hechos que ya forman un respaldo. */
-    private List<RespaldoVista> respaldosVista(DatosTablero datos, MisionCampana m, Criterios cr,
-                                               Instantanea.EstadoHito estado, Set<Long> usados) {
+    private List<RespaldoVista> respaldosVista(DatosTablero datos, MisionCampana m, Instantanea.EstadoHito estado,
+                                               Set<Long> usados) {
         List<RespaldoVista> rs = new ArrayList<>();
         for (Instantanea.EstadoRespaldo er : estado.respaldos()) {
             RespaldoVersion v = er.vigente();
@@ -420,7 +420,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
             boolean confirmable = er.confirmacion() == null
                     && v.getCondicionCalculada() == CondicionRespaldo.COMPLETA;
             rs.add(new RespaldoVista(er.respaldo().getId(), v.getNumero(), v.getCondicionCalculada().name(),
-                    detalle(datos.campana(), m, cr, v, hv, datos.huertoId()), er.confirmacion() != null,
+                    detalle(datos.campana(), m, v, hv, datos.huertoId()), er.confirmacion() != null,
                     er.verificacion().name(), motivoDecision, hv.actividadId(), hv.etapa(),
                     LocalDate.ofInstant(hv.fechaHecho(), datos.zona()).toString(), hv.numero(), confirmable));
         }
@@ -449,13 +449,13 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      * Explicación de una versión pendiente o incumplida: se deriva aplicando la regla al hecho, mientras la versión
      * siga siendo la evaluación vigente de ese hecho (misma huella).
      */
-    private String detalle(Campana c, MisionCampana m, Criterios cr, RespaldoVersion v, RevisionHecho hv,
+    private String detalle(Campana c, MisionCampana m, RespaldoVersion v, RevisionHecho hv,
                            Long huertoId) {
         if (v.getCondicionCalculada() == CondicionRespaldo.COMPLETA) {
             return null;
         }
         return ciclo.hechoParaRespaldo(hv.actividadId())
-                .map(h -> ReglaMision.evaluar(c, m, cr, h, acceso.zonaHorariaHuerto(huertoId)))
+                .map(h -> ReglaMision.evaluar(c, m, h, acceso.zonaHorariaHuerto(huertoId)))
                 .filter(e -> mismaEvaluacion(v, e))
                 .map(ReglaMision.Evaluacion::detalle).orElse(null);
     }

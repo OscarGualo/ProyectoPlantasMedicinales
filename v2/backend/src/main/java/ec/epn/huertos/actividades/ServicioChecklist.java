@@ -25,6 +25,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 class ServicioChecklist {
 
+    private static final String VALOR_FOTO_COMPARA_AVANCE = "FOTO_COMPARA_AVANCE";
+    private static final String PREFIJO_ITEM = "item-";
+
     static final String PRACTICA_GENERAL = "GENERAL";
     static final int ESPERA_PREPARACION_DIAS = 15;
 
@@ -66,19 +69,24 @@ class ServicioChecklist {
         Optional<RevisionChecklist> ultima = revisiones.findFirstByActividadVersionIdOrderByNumeroDesc(c.versionId());
         Map<Long, ResultadoItem> guardados = ultima.map(r -> resultados.findByRevisionChecklistId(r.getId()).stream()
                 .collect(Collectors.toMap(ResultadoItem::getItemId, Function.identity()))).orElse(Map.of());
+        Long previaRevisada = ultima.map(RevisionChecklist::getEvidenciaPreviaVersionId).orElse(null);
         List<Control> controles = new ArrayList<>();
         for (ListaChequeoItem i : deLista) {
-            ResultadoItem g = guardados.get(i.getId());
-            if ("FOTO_COMPARA_AVANCE".equals(i.getCodigo()) && g != null
-                    && !java.util.Objects.equals(ultima.orElseThrow().getEvidenciaPreviaVersionId(),
-                    c.evidenciaPreviaVersionId())) {
-                controles.add(new Control(i, ResultadoControl.PENDIENTE, "La evidencia anterior cambió; revisa las dos fotos."));
-                continue;
-            }
-            controles.add(g != null ? new Control(i, g.getResultado(), g.getMotivo())
-                    : i.automatico() ? automatico(i, c) : new Control(i, ResultadoControl.PENDIENTE, null));
+            controles.add(controlVigente(i, guardados.get(i.getId()), previaRevisada, c));
         }
         return Optional.of(new Estado(lista, ultima.orElse(null), controles));
+    }
+
+    /** Resultado vigente de un control: el guardado, el calculado si es automático o pendiente si falta. */
+    private Control controlVigente(ListaChequeoItem i, ResultadoItem guardado, Long previaRevisada, Contexto c) {
+        if (guardado != null && VALOR_FOTO_COMPARA_AVANCE.equals(i.getCodigo())
+                && !java.util.Objects.equals(previaRevisada, c.evidenciaPreviaVersionId())) {
+            return new Control(i, ResultadoControl.PENDIENTE, "La evidencia anterior cambió; revisa las dos fotos.");
+        }
+        if (guardado != null) {
+            return new Control(i, guardado.getResultado(), guardado.getMotivo());
+        }
+        return i.automatico() ? automatico(i, c) : new Control(i, ResultadoControl.PENDIENTE, null);
     }
 
     /** Resultado guardado de cada control en una revisión: {ítem, resultado_item}. */
@@ -108,32 +116,34 @@ class ServicioChecklist {
                 .collect(Collectors.toMap(ResultadoSolicitado::codigo, Function.identity(), (a, b) -> b));
         List<Control> nuevos = new ArrayList<>();
         for (Control anterior : actual.controles()) {
-            ListaChequeoItem i = anterior.item();
-            if (i.automatico()) {
-                nuevos.add(automatico(i, c));
-                continue;
-            }
-            ResultadoSolicitado p = porCodigo.get(i.getCodigo());
-            if (p == null) {
-                nuevos.add(anterior);
-                continue;
-            }
-            ResultadoControl r = resultadoDe(p.resultado(), i);
-            if ("FOTO_COMPARA_AVANCE".equals(i.getCodigo()) && r == ResultadoControl.CUMPLE
-                    && c.evidenciaPreviaVersionId() == null) {
-                throw ErrorNegocio.campoObligatorio("Otra evidencia anterior del mismo cultivo", "item-" + i.getCodigo());
-            }
-            String motivo = p.motivo() == null || p.motivo().isBlank() ? null : p.motivo().trim();
-            if (r.exigeMotivo() && motivo == null) {
-                throw ErrorNegocio.enCampo(Mensaje.MSG_54, "item-" + i.getCodigo(), r.etiqueta(), i.getEnunciado());
-            }
-            nuevos.add(new Control(i, r, motivo));
+            nuevos.add(controlRevisado(anterior, porCodigo.get(anterior.item().getCodigo()), c));
         }
         if (actual.revision() != null && nuevos.equals(actual.controles())
                 && java.util.Objects.equals(actual.revision().getEvidenciaPreviaVersionId(), c.evidenciaPreviaVersionId())) {
             return actual.revision();
         }
         return guardar(c, actual.lista(), nuevos, actor, t);
+    }
+
+    /** Control tras la revisión: automático recalculado, humano no enviado sin cambios o el resultado pedido. */
+    private Control controlRevisado(Control anterior, ResultadoSolicitado pedido, Contexto c) {
+        ListaChequeoItem i = anterior.item();
+        if (i.automatico()) {
+            return automatico(i, c);
+        }
+        if (pedido == null) {
+            return anterior;
+        }
+        ResultadoControl r = resultadoDe(pedido.resultado(), i);
+        if (VALOR_FOTO_COMPARA_AVANCE.equals(i.getCodigo()) && r == ResultadoControl.CUMPLE
+                && c.evidenciaPreviaVersionId() == null) {
+            throw ErrorNegocio.campoObligatorio("Otra evidencia anterior del mismo cultivo", PREFIJO_ITEM + i.getCodigo());
+        }
+        String motivo = pedido.motivo() == null || pedido.motivo().isBlank() ? null : pedido.motivo().trim();
+        if (r.exigeMotivo() && motivo == null) {
+            throw ErrorNegocio.enCampo(Mensaje.MSG_54, PREFIJO_ITEM + i.getCodigo(), r.etiqueta(), i.getEnunciado());
+        }
+        return new Control(i, r, motivo);
     }
 
     /**
@@ -156,7 +166,7 @@ class ServicioChecklist {
             if (i.automatico()) {
                 controles.add(automatico(i, nuevo));
             } else if (c == null || !i.getEnunciado().equals(c.item().getEnunciado())
-                    || ("FOTO_COMPARA_AVANCE".equals(i.getCodigo())
+                    || (VALOR_FOTO_COMPARA_AVANCE.equals(i.getCodigo())
                     && !java.util.Objects.equals(anterior.evidenciaPreviaVersionId(), nuevo.evidenciaPreviaVersionId()))
                     || afectados.stream().anyMatch(p -> i.getCodigo().startsWith(p))) {
                 controles.add(new Control(i, ResultadoControl.PENDIENTE, null));
@@ -210,7 +220,7 @@ class ServicioChecklist {
         try {
             return ResultadoControl.valueOf(valor == null ? "" : valor.trim());
         } catch (IllegalArgumentException e) {
-            throw ErrorNegocio.campoObligatorio("Resultado de «" + i.getEnunciado() + "»", "item-" + i.getCodigo());
+            throw ErrorNegocio.campoObligatorio("Resultado de «" + i.getEnunciado() + "»", PREFIJO_ITEM + i.getCodigo());
         }
     }
 }

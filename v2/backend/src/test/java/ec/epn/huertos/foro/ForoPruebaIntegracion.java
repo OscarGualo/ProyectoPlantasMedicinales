@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Foro y moderación (F8; I2-07, M11). Con los datos del doc 05 §7: p1 pertenece a la comunidad 1 (su líder es l1,
- * por H1) y mod1 modera todo el país. Cada caso agrega a p2, participante de la comunidad 2 (su líder es l2, por H2).
+ * por H1) y mod1 modera el país entero. Cada caso agrega a p2, participante de la comunidad 2 (su líder es l2, por H2).
  */
 class ForoPruebaIntegracion extends PruebaIntegracion {
 

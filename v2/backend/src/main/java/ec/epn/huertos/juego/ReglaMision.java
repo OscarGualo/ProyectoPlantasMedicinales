@@ -22,17 +22,21 @@ import java.util.function.Predicate;
 /** Evalúa los hechos determinantes de un hito. Los registros incompletos permanecen en la bitácora. */
 final class ReglaMision {
 
+    private static final String VALOR_LUNA_CONDICION = "LUNA_CONDICION";
+    private static final String VALOR_COSECHA = "COSECHA";
+    private static final String VALOR_SECADO = "SECADO";
+
     static final String COSECHA_DE_ORIGEN = "COSECHA_DE_ORIGEN";
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy",
             Locale.forLanguageTag("es-EC"));
     private static final Map<String, List<String>> OBLIGATORIOS = Map.of(
-            "PREPARACION", List.of("LUNA_CONDICION", "DATOS_MALEZA", "DATOS_REMOCION"),
-            "SIEMBRA", List.of("LUNA_CONDICION", "FECHA_ESPERA_PREPARACION", "DATOS_RITUAL", "DATOS_SENALETICA"),
+            "PREPARACION", List.of(VALOR_LUNA_CONDICION, "DATOS_MALEZA", "DATOS_REMOCION"),
+            "SIEMBRA", List.of(VALOR_LUNA_CONDICION, "FECHA_ESPERA_PREPARACION", "DATOS_RITUAL", "DATOS_SENALETICA"),
             "CUIDADO", List.of("DATOS_TIPO"),
             "BANO_PREVIO", List.of("DATOS_BANO"),
-            "COSECHA", List.of("LUNA_CONDICION", "DATOS_SIN_HUMEDAD", "DATOS_PARTES"),
+            VALOR_COSECHA, List.of(VALOR_LUNA_CONDICION, "DATOS_SIN_HUMEDAD", "DATOS_PARTES"),
             "LIMPIEZA", List.of("DATOS_PROCEDIMIENTO"),
-            "SECADO", List.of("DATOS_CONDICIONES"),
+            VALOR_SECADO, List.of("DATOS_CONDICIONES"),
             "EMPAQUETADO", List.of("DATOS_LOTE"));
 
     private ReglaMision() {
@@ -44,8 +48,7 @@ final class ReglaMision {
     record Evaluacion(CondicionRespaldo condicion, String detalle, String huella, List<Referencia> referencias) {
     }
 
-    static Evaluacion evaluar(Campana campana, MisionCampana mision, Criterios criterios, HechoRespaldo h,
-                              ZoneId zona) {
+    static Evaluacion evaluar(Campana campana, MisionCampana mision, HechoRespaldo h, ZoneId zona) {
         Revision revision = new Revision();
         if (!campana.incluye(h.fechaHecho())) {
             revision.faltas.add("El hecho es del " + FECHA.format(h.fechaHecho().atZone(zona))
@@ -61,7 +64,9 @@ final class ReglaMision {
             case "SEMBRAR" -> sembrar(h, revision);
             case "CUIDAR" -> cuidar(h, revision);
             case "COSECHAR" -> cosechar(h, zona, revision);
-            default -> { }
+            default -> {
+                // Otras misiones solo exigen el hecho principal, ya incluido.
+            }
         }
         CondicionRespaldo condicion = revision.condicion();
         String detalle = condicion == CondicionRespaldo.COMPLETA ? null
@@ -135,30 +140,32 @@ final class ReglaMision {
                 && a.actividadId().equals(cosecha.actividadId()));
         List<HechoRelacionado> limpiezas = h.relacionados().stream().filter(x -> "LIMPIEZA".equals(x.etapa()))
                 .filter(mismaCosecha).sorted(ordenPreferido()).toList();
-        List<HechoRelacionado> secados = h.relacionados().stream().filter(x -> "SECADO".equals(x.etapa()))
+        List<HechoRelacionado> secados = h.relacionados().stream().filter(x -> VALOR_SECADO.equals(x.etapa()))
                 .filter(mismaCosecha).sorted(ordenPreferido()).toList();
 
         // Se busca una pareja cronológicamente posible, dando prioridad a las revisiones conformes.
-        HechoRelacionado limpieza = limpiezas.isEmpty() ? null : limpiezas.getFirst();
-        HechoRelacionado secado = secados.isEmpty() ? null : secados.getFirst();
-        boolean parejaConforme = false;
-        for (HechoRelacionado l : limpiezas) {
-            if (!cumple(l)) continue;
-            for (HechoRelacionado s : secados) {
-                if (cumple(s) && fechasDeSecado(l, s, h, zona)) {
-                    limpieza = l;
-                    secado = s;
-                    parejaConforme = true;
-                    break;
-                }
-            }
-            if (parejaConforme) break;
-        }
+        Pareja pareja = parejaConforme(limpiezas, secados, h, zona).orElseGet(() -> new Pareja(
+                limpiezas.isEmpty() ? null : limpiezas.getFirst(), secados.isEmpty() ? null : secados.getFirst()));
+        HechoRelacionado limpieza = pareja.limpieza();
+        HechoRelacionado secado = pareja.secado();
         incluirOIndicar(r, limpieza, "Limpieza de la misma cosecha");
         incluirOIndicar(r, secado, "Secado de la misma cosecha");
         if (limpieza != null && secado != null && !fechasDeSecado(limpieza, secado, h, zona)) {
             r.pendientes.add("Confirma las fechas: el secado debe completarse entre la limpieza y el empaquetado.");
         }
+    }
+
+    private record Pareja(HechoRelacionado limpieza, HechoRelacionado secado) {
+    }
+
+    /** Primera limpieza conforme con un secado conforme y fechas posibles, en el orden preferido. */
+    private static java.util.Optional<Pareja> parejaConforme(List<HechoRelacionado> limpiezas,
+                                                             List<HechoRelacionado> secados, HechoRespaldo h,
+                                                             ZoneId zona) {
+        return limpiezas.stream().filter(ReglaMision::cumple)
+                .flatMap(l -> secados.stream().filter(s -> cumple(s) && fechasDeSecado(l, s, h, zona))
+                        .map(s -> new Pareja(l, s)))
+                .findFirst();
     }
 
     private static boolean fechasDeSecado(HechoRelacionado limpieza, HechoRelacionado secado, HechoRespaldo h,
@@ -204,12 +211,37 @@ final class ReglaMision {
         private final List<Referencia> refs = new ArrayList<>();
 
         CondicionRespaldo condicion() {
-            return !faltas.isEmpty() ? CondicionRespaldo.INCUMPLIDA
-                    : !pendientes.isEmpty() ? CondicionRespaldo.PENDIENTE : CondicionRespaldo.COMPLETA;
+            if (!faltas.isEmpty()) {
+                return CondicionRespaldo.INCUMPLIDA;
+            }
+            return pendientes.isEmpty() ? CondicionRespaldo.COMPLETA : CondicionRespaldo.PENDIENTE;
         }
 
         void incluir(HechoRelacionado h, String etiqueta) {
             incluir(h, etiqueta, false);
+        }
+
+        /** Preparación, siembra y cosecha exigen la condición lunar conforme. */
+        private void revisarLuna(HechoRelacionado h, String etiqueta) {
+            if (!List.of("PREPARACION", "SIEMBRA", VALOR_COSECHA).contains(h.etapa())) {
+                return;
+            }
+            if ("NO_CONFORME".equals(h.lunar())) {
+                faltas.add("Fase lunar no conforme: " + etiqueta + ".");
+            } else if (!"CONFORME".equals(h.lunar())) {
+                pendientes.add("Condición lunar pendiente: " + etiqueta + ".");
+            }
+        }
+
+        /** Declaraciones que incumplen la práctica: cosecha con humedad o secado sin sombra o sin techo. */
+        private void revisarDeclaraciones(HechoRelacionado h) {
+            if (VALOR_COSECHA.equals(h.etapa()) && Boolean.FALSE.equals(h.datos().get("sinHumedad"))) {
+                faltas.add("La cosecha se declaró con humedad.");
+            }
+            if (VALOR_SECADO.equals(h.etapa()) && (Boolean.FALSE.equals(h.datos().get("sombra"))
+                    || Boolean.FALSE.equals(h.datos().get("techo")))) {
+                faltas.add("El secado se declaró sin sombra o sin techo.");
+            }
         }
 
         void incluir(HechoRelacionado h, String etiqueta, boolean comparar) {
@@ -219,17 +251,8 @@ final class ReglaMision {
                     new java.util.TreeMap<>(h.datos()).toString()));
             refs.add(new Referencia(h.versionId(), h.fotoId(), h.clipId(), null, etiqueta));
             if (h.fotoId() == null) faltas.add("Falta la foto: " + etiqueta + ".");
-            if (List.of("PREPARACION", "SIEMBRA", "COSECHA").contains(h.etapa())) {
-                if ("NO_CONFORME".equals(h.lunar())) faltas.add("Fase lunar no conforme: " + etiqueta + ".");
-                else if (!"CONFORME".equals(h.lunar())) pendientes.add("Condición lunar pendiente: " + etiqueta + ".");
-            }
-            if ("COSECHA".equals(h.etapa()) && Boolean.FALSE.equals(h.datos().get("sinHumedad"))) {
-                faltas.add("La cosecha se declaró con humedad.");
-            }
-            if ("SECADO".equals(h.etapa()) && (Boolean.FALSE.equals(h.datos().get("sombra"))
-                    || Boolean.FALSE.equals(h.datos().get("techo")))) {
-                faltas.add("El secado se declaró sin sombra o sin techo.");
-            }
+            revisarLuna(h, etiqueta);
+            revisarDeclaraciones(h);
             exigirControl(h.controles(), "FOTO_EVIDENCIA", etiqueta);
             exigirControl(h.controles(), "FOTO_MUESTRA_LABOR", etiqueta);
             for (String codigo : OBLIGATORIOS.getOrDefault(h.etapa(), List.of())) {
@@ -260,7 +283,7 @@ final class ReglaMision {
             } else if ("NO_APLICA".equals(control.resultado())) {
                 faltas.add(etiqueta + ": el control obligatorio debe cumplirse: " + control.enunciado());
             } else if ("CUMPLE".equals(control.resultado()) && control.resultadoItemId() == null
-                    && !codigo.equals("FOTO_EVIDENCIA") && !codigo.equals("LUNA_CONDICION")
+                    && !codigo.equals("FOTO_EVIDENCIA") && !codigo.equals(VALOR_LUNA_CONDICION)
                     && !codigo.equals("FECHA_ESPERA_PREPARACION")) {
                 pendientes.add(etiqueta + ": falta registrar la revisión humana de " + control.enunciado());
             }

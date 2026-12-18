@@ -45,6 +45,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicioRevisionInstitucional {
 
+    private static final String CAMPO_MOTIVO = "motivo";
+
     static final String PENDIENTE = "PENDIENTE";
 
     private final ExpedienteHuertoRepositorio expedientes;
@@ -258,7 +260,7 @@ public class ServicioRevisionInstitucional {
         ResultadoDecision resultado = resultadoDe(s == null ? null : s.resultado());
         String motivo = limpio(s.motivo());
         if (resultado == ResultadoDecision.OBSERVADA && motivo == null) {
-            throw ErrorNegocio.campoObligatorio("Motivo de la observación", "motivo");
+            throw ErrorNegocio.campoObligatorio("Motivo de la observación", CAMPO_MOTIVO);
         }
         if (s.revisionEsperada() == null) {
             throw ErrorNegocio.de(Mensaje.MSG_34);
@@ -284,7 +286,7 @@ public class ServicioRevisionInstitucional {
         Asignacion a = autorizacion.exigirTerritorialHuerto(Permiso.REVISION_MSP, huertoId);
         String motivo = limpio(s == null ? null : s.motivo());
         if (motivo == null) {
-            throw ErrorNegocio.campoObligatorio("Motivo de la revocación", "motivo");
+            throw ErrorNegocio.campoObligatorio("Motivo de la revocación", CAMPO_MOTIVO);
         }
         RevisionVigente v = revisiones.bloquearVigente(huertoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
         ValidacionVigente val = validacionDe(v.revisionId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_34));
@@ -379,7 +381,7 @@ public class ServicioRevisionInstitucional {
         }
         String motivo = limpio(s.motivo());
         if (s.tipo() != TipoDecisionHito.VERIFICADA && motivo == null) {
-            throw ErrorNegocio.campoObligatorio("Motivo", "motivo");
+            throw ErrorNegocio.campoObligatorio("Motivo", CAMPO_MOTIVO);
         }
         List<RespaldoEvaluado> evs = evaluados.findByExpedienteHitoId(e.getId());
         Set<Long> vigentes = hitos.versionesVigentes(e.getHitoId());

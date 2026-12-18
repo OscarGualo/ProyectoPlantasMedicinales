@@ -41,3 +41,7 @@ Thumbs.db
 .taste-skill/
 .impeccable/review/
 .impeccable/live/
+
+# Caché y trabajo de SonarScanner (v2/scripts/Analizar-SonarQube.ps1)
+.sonar/
+.scannerwork/

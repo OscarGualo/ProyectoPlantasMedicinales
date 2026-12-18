@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Printer } from '@phosphor-icons/react'
+import { ArrowLeftIcon, PrinterIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { EtiquetaLote as Etiqueta } from '../../api/tipos'
 import { AvisoError, AvisoInfo, Cargando } from '../../componentes/Estado'
@@ -24,7 +24,7 @@ export function EtiquetaLote() {
     let vigente = true
     api.get<Etiqueta>(`/api/lotes/${id}/etiqueta`)
       .then((r) => { if (vigente) setE(r) })
-      .catch((x) => { if (vigente) setError(mensajeDe(x)) })
+      .catch((error_) => { if (vigente) setError(mensajeDe(error_)) })
     return () => { vigente = false }
   }, [id])
 
@@ -39,10 +39,10 @@ export function EtiquetaLote() {
         <h2 id="titulo-etiqueta-lote" className="titulo-seccion">Etiqueta del lote {l.referencia}</h2>
         <div className="acciones-fila">
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => window.print()}>
-            <Printer size={18} aria-hidden="true" /> Imprimir
+            <PrinterIcon size={18} aria-hidden="true" /> Imprimir
           </button>
           <Link className="boton boton-secundario boton-pequeno" to="/gestion/bodega">
-            <ArrowLeft size={18} aria-hidden="true" /> Volver a la bodega
+            <ArrowLeftIcon size={18} aria-hidden="true" /> Volver a la bodega
           </Link>
         </div>
       </div>

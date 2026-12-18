@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CircleNotch, Plant, Plus } from '@phosphor-icons/react'
+import { ArrowRightIcon, CircleNotchIcon, PlantIcon, PlusIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { ESTADOS_CULTIVO, type Cultivo, type EstadoCultivo, type Planta, type Zona } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
@@ -63,7 +63,7 @@ export function GestionCultivos() {
       )}
       <section className="seccion">
         <h2 className="titulo-seccion">
-          <Plant size={24} aria-hidden="true" />
+          <PlantIcon size={24} aria-hidden="true" />
           Cultivos del huerto
         </h2>
         {datos.cultivos.length === 0 ? (
@@ -87,17 +87,17 @@ export function GestionCultivos() {
   )
 }
 
-function NuevoCultivo(props: {
+function NuevoCultivo(props: Readonly<{
   huertoId: number
   plantas: Planta[]
   zonas: Zona[]
   alRegistrar: (c: Cultivo) => void
-}) {
+}>) {
   const [plantaId, setPlantaId] = useState('')
   const [zonaId, setZonaId] = useState('')
   const envio = useEnvio()
 
-  async function registrar(e: FormEvent) {
+  async function registrar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(
       () =>
@@ -117,7 +117,7 @@ function NuevoCultivo(props: {
   return (
     <form className="formulario seccion" onSubmit={registrar} noValidate aria-labelledby="titulo-nuevo-cultivo">
       <h2 id="titulo-nuevo-cultivo" className="titulo-seccion">
-        <Plus size={24} aria-hidden="true" />
+        <PlusIcon size={24} aria-hidden="true" />
         Registrar un cultivo
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -150,7 +150,7 @@ function NuevoCultivo(props: {
       </div>
       <AvisoExito>{envio.exito}</AvisoExito>
       <div>
-        <BotonEnviar enviando={envio.enviando} textoEnviando="Registrando…" icono={<Plus size={20} weight="bold" aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} textoEnviando="Registrando…" icono={<PlusIcon size={20} weight="bold" aria-hidden="true" />}>
           Registrar cultivo
         </BotonEnviar>
       </div>
@@ -158,7 +158,7 @@ function NuevoCultivo(props: {
   )
 }
 
-function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Zona[]; alCambiar: (c: Cultivo) => void }) {
+function FilaCultivo({ cultivo, zonas, alCambiar }: Readonly<{ cultivo: Cultivo; zonas: Zona[]; alCambiar: (c: Cultivo) => void }>) {
   const envio = useEnvio()
   const zonaHoraria = useZonaHorariaHuerto()
   const formatoFecha = new Intl.DateTimeFormat('es-EC', {dateStyle: 'medium', timeStyle: 'short', timeZone: zonaHoraria})
@@ -183,7 +183,7 @@ function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Z
   return (
     <li>
       <span className="miniatura miniatura-vacia" aria-hidden="true">
-        <Plant size={24} weight="duotone" />
+        <PlantIcon size={24} weight="duotone" />
       </span>
       <div className="principal">
         <strong>{cultivo.planta}</strong>
@@ -193,7 +193,7 @@ function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Z
         <SenalClasificacion clasificacion={cultivo.clasificacion} />
         <Link className="enlace-accion" to={`/gestion/cultivos/${cultivo.id}/bitacora`}>
           Bitácora de siembras
-          <ArrowRight size={16} weight="bold" aria-hidden="true" />
+          <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
         </Link>
         <AvisoError>{envio.error}</AvisoError>
         <AvisoExito>{envio.exito}</AvisoExito>
@@ -217,7 +217,7 @@ function FilaCultivo({ cultivo, zonas, alCambiar }: { cultivo: Cultivo; zonas: Z
             </select>
             {envio.enviando && (
               <span className="boton-icono" aria-hidden="true" style={{ right: 28 }}>
-                <CircleNotch size={18} className="girando" />
+                <CircleNotchIcon size={18} className="girando" />
               </span>
             )}
           </div>

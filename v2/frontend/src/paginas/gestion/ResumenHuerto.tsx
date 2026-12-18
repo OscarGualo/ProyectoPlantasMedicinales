@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarCheck, CalendarPlus, Notebook, Plant } from '@phosphor-icons/react'
+import { CalendarCheckIcon, CalendarPlusIcon, NotebookIcon, PlantIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { Cultivo, HuertoGestion, LaborPlanificada, Zona } from '../../api/tipos'
 import { AvisoError } from '../../componentes/Estado'
@@ -25,7 +25,7 @@ function useConsulta<T>(ruta: string) {
   return { estado, reintentar: () => setIntento((n) => n + 1) }
 }
 
-function ErrorConsulta({ mensaje, seccion, reintentar }: { mensaje: string; seccion: string; reintentar: () => void }) {
+function ErrorConsulta({ mensaje, seccion, reintentar }: Readonly<{ mensaje: string; seccion: string; reintentar: () => void }>) {
   return <>
     <AvisoError titulo={seccion}>{mensaje}</AvisoError>
     <button type="button" className="boton boton-secundario boton-pequeno" onClick={reintentar}>
@@ -38,11 +38,11 @@ function ErrorConsulta({ mensaje, seccion, reintentar }: { mensaje: string; secc
  * Resumen del huerto para su líder (REDISENO §5, trabajo): estado de la revisión y de la publicación, próxima labor
  * con su acción y lo que crece, antes de los formularios de la ficha. Un dato que no carga no bloquea la pantalla.
  */
-export function ResumenHuerto({ huerto }: { huerto: HuertoGestion }) {
+export function ResumenHuerto({ huerto }: Readonly<{ huerto: HuertoGestion }>) {
   return <ResumenDatos key={huerto.id} huerto={huerto} />
 }
 
-function ResumenDatos({ huerto }: { huerto: HuertoGestion }) {
+function ResumenDatos({ huerto }: Readonly<{ huerto: HuertoGestion }>) {
   const agenda = useConsulta<LaborPlanificada[]>(`/api/huertos/${huerto.id}/agenda`)
   const cultivos = useConsulta<Cultivo[]>(`/api/huertos/${huerto.id}/cultivos`)
   const zonas = useConsulta<Zona[]>(`/api/huertos/${huerto.id}/zonas`)
@@ -68,21 +68,20 @@ function ResumenDatos({ huerto }: { huerto: HuertoGestion }) {
 
         <article className="resumen-tarjeta">
           <p className="resumen-rotulo">Próxima labor</p>
-          {agenda.estado.estado === 'error' ? (
+          {agenda.estado.estado === 'error' && (
             <ErrorConsulta mensaje={agenda.estado.mensaje} seccion="Agenda" reintentar={agenda.reintentar} />
-          ) : agenda.estado.estado === 'cargando' ? (
-            <p className="resumen-valor secundario">Cargando…</p>
-          ) : proxima ? (
+          )}
+          {agenda.estado.estado === 'cargando' && <p className="resumen-valor secundario">Cargando…</p>}
+          {agenda.estado.estado === 'correcto' && proxima && (
             <>
               <p className="resumen-valor">{proxima.labor}</p>
               <p className="secundario con-icono">
-                <CalendarCheck size={18} aria-hidden="true" />
+                <CalendarCheckIcon size={18} aria-hidden="true" />
                 {fechaLarga(proxima.fechaPrevista)}
               </p>
             </>
-          ) : (
-            <p className="resumen-valor">Sin labores planificadas</p>
           )}
+          {agenda.estado.estado === 'correcto' && !proxima && <p className="resumen-valor">Sin labores planificadas</p>}
           <Link className="enlace-accion" to="/gestion/agenda">
             {agenda.estado.estado !== 'correcto' || proxima ? 'Ver la agenda' : 'Planificar una labor'}
           </Link>
@@ -103,15 +102,15 @@ function ResumenDatos({ huerto }: { huerto: HuertoGestion }) {
 
       <div className="acciones resumen-acciones">
         <Link className="boton" to="/gestion/bitacora">
-          <Notebook size={20} aria-hidden="true" />
+          <NotebookIcon size={20} aria-hidden="true" />
           Registrar actividad
         </Link>
         <Link className="boton boton-secundario" to="/gestion/agenda">
-          <CalendarPlus size={20} aria-hidden="true" />
+          <CalendarPlusIcon size={20} aria-hidden="true" />
           Planificar labor
         </Link>
         <Link className="boton boton-secundario" to="/gestion/plantas">
-          <Plant size={20} aria-hidden="true" />
+          <PlantIcon size={20} aria-hidden="true" />
           Fichas de plantas
         </Link>
       </div>

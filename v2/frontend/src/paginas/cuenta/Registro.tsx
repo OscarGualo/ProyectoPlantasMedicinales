@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Eye, EyeSlash, UserPlus } from '@phosphor-icons/react'
+import { EyeIcon, EyeSlashIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { DocumentoVista } from '../../api/tipos'
 import { AvisoError, Cargando } from '../../componentes/Estado'
@@ -40,7 +40,7 @@ export function Registro() {
     })
   }
 
-  async function registrar(e: FormEvent) {
+  async function registrar(e: SubmitEvent) {
     e.preventDefault()
     const creada = await envio.enviar(
       () => api.post('/api/cuentas', { usuario, nombre, contrasena, documentosAceptados: [...aceptados] }),
@@ -94,7 +94,7 @@ export function Registro() {
                   autoComplete="new-password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
                 <button type="button" className="boton-icono" onClick={() => setVisible((v) => !v)}
                   aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible}>
-                  {visible ? <EyeSlash size={22} aria-hidden="true" /> : <Eye size={22} aria-hidden="true" />}
+                  {visible ? <EyeSlashIcon size={22} aria-hidden="true" /> : <EyeIcon size={22} aria-hidden="true" />}
                 </button>
               </div>
             )}
@@ -114,7 +114,7 @@ export function Registro() {
             ))}
           </fieldset>
 
-          <BotonEnviar enviando={envio.enviando} icono={<UserPlus size={20} aria-hidden="true" />}
+          <BotonEnviar enviando={envio.enviando} icono={<UserPlusIcon size={20} aria-hidden="true" />}
             textoEnviando="Creando la cuenta…">
             Crear cuenta
           </BotonEnviar>

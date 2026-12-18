@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import {
-  ArrowDown, ArrowUp, Check, ClockCounterClockwise, Cube, MapPin, Minus, Package, Plus, Tag, Warehouse,
+  ArrowDownIcon, ArrowUpIcon, CheckIcon, ClockCounterClockwiseIcon, CubeIcon, MapPinIcon, MinusIcon, PackageIcon, PlusIcon, TagIcon, WarehouseIcon,
 } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
@@ -87,7 +87,7 @@ export function Bodega() {
   return (
     <>
       <section className="cabecera-modulo" aria-labelledby="titulo-bodega">
-        <h2 id="titulo-bodega" className="titulo-seccion"><Warehouse size={24} aria-hidden="true" /> Bodega comunal</h2>
+        <h2 id="titulo-bodega" className="titulo-seccion"><WarehouseIcon size={24} aria-hidden="true" /> Bodega comunal</h2>
         <dl className="cifras-modulo">
           <div><dt>Recursos</dt><dd className="cifra">{inventario.length}</dd></div>
           <div><dt>Sin existencias</dt><dd className="cifra">{sinExistencias}</dd></div>
@@ -102,10 +102,10 @@ export function Bodega() {
       </section>
 
       <section className="seccion" aria-labelledby="titulo-existencias">
-        <h2 id="titulo-existencias" className="titulo-seccion"><Cube size={24} aria-hidden="true" /> Recursos y existencias</h2>
+        <h2 id="titulo-existencias" className="titulo-seccion"><CubeIcon size={24} aria-hidden="true" /> Recursos y existencias</h2>
         <p className="secundario">Las existencias son las entradas menos las salidas confirmadas, en la unidad de cada recurso.</p>
         {inventario.length === 0 ? (
-          <Vacio titulo="Aún no hay recursos en la bodega" icono={<Cube size={28} aria-hidden="true" />}>
+          <Vacio titulo="Aún no hay recursos en la bodega" icono={<CubeIcon size={28} aria-hidden="true" />}>
             Registra herramientas, semillas, material de propagación o abonos para llevar sus existencias.
           </Vacio>
         ) : (
@@ -119,12 +119,12 @@ export function Bodega() {
       </section>
 
       <section className="seccion" aria-labelledby="titulo-lotes">
-        <h2 id="titulo-lotes" className="titulo-seccion"><Package size={24} aria-hidden="true" /> Lotes empacados</h2>
+        <h2 id="titulo-lotes" className="titulo-seccion"><PackageIcon size={24} aria-hidden="true" /> Lotes empacados</h2>
         <p className="secundario">
           Cada lote nace de un empaquetado registrado en la <Link to="/gestion/bitacora">bitácora</Link> con su cosecha de origen.
         </p>
         {lotes.length === 0 ? (
-          <Vacio titulo="Aún no hay lotes" icono={<Package size={28} aria-hidden="true" />}>
+          <Vacio titulo="Aún no hay lotes" icono={<PackageIcon size={28} aria-hidden="true" />}>
             Registra un empaquetado con su peso para crear el primer lote.
           </Vacio>
         ) : (
@@ -137,9 +137,9 @@ export function Bodega() {
       </section>
 
       <section className="seccion" aria-labelledby="titulo-espacios">
-        <h2 id="titulo-espacios" className="titulo-seccion"><Warehouse size={24} aria-hidden="true" /> Espacios</h2>
+        <h2 id="titulo-espacios" className="titulo-seccion"><WarehouseIcon size={24} aria-hidden="true" /> Espacios</h2>
         {espacios.length === 0 ? (
-          <Vacio titulo="Aún no hay espacios" icono={<Warehouse size={28} aria-hidden="true" />}>
+          <Vacio titulo="Aún no hay espacios" icono={<WarehouseIcon size={28} aria-hidden="true" />}>
             Registra la bodega, el área de secado y el espacio de conservación con sus condiciones.
           </Vacio>
         ) : (
@@ -155,9 +155,9 @@ export function Bodega() {
 
 // ---------------------------------------------------------------- recursos y movimientos (HU-060, HU-061)
 
-function FilaRecurso({ huertoId, recurso: r, espacios, alCambiar }: {
+function FilaRecurso({ huertoId, recurso: r, espacios, alCambiar }: Readonly<{
   huertoId: number; recurso: RecursoBodega; espacios: EspacioBodega[]; alCambiar: () => void
-}) {
+}>) {
   const [abierto, setAbierto] = useState<'movimiento' | 'historial' | null>(null)
   return (
     <li className="fila-recurso" aria-label={r.nombre}>
@@ -165,7 +165,7 @@ function FilaRecurso({ huertoId, recurso: r, espacios, alCambiar }: {
         <div className="principal">
           <strong>{r.nombre}</strong>
           <span className="secundario">
-            {r.categoriaEtiqueta} · {r.espacio ? <><MapPin size={14} aria-hidden="true" /> {r.espacio}</> : 'Sin ubicar'}
+            {r.categoriaEtiqueta} · {r.espacio ? <><MapPinIcon size={14} aria-hidden="true" /> {r.espacio}</> : 'Sin ubicar'}
           </span>
         </div>
         <p className="existencias" aria-label={`Existencias: ${numero(r.existencias)} ${r.unidad}`}>
@@ -175,11 +175,11 @@ function FilaRecurso({ huertoId, recurso: r, espacios, alCambiar }: {
       <div className="acciones-fila">
         <button type="button" className="boton boton-secundario boton-pequeno" aria-expanded={abierto === 'movimiento'}
           onClick={() => setAbierto(abierto === 'movimiento' ? null : 'movimiento')}>
-          <ArrowDown size={18} aria-hidden="true" /> Registrar movimiento
+          <ArrowDownIcon size={18} aria-hidden="true" /> Registrar movimiento
         </button>
         <button type="button" className="boton boton-secundario boton-pequeno" aria-expanded={abierto === 'historial'}
           onClick={() => setAbierto(abierto === 'historial' ? null : 'historial')}>
-          <ClockCounterClockwise size={18} aria-hidden="true" /> Historial
+          <ClockCounterClockwiseIcon size={18} aria-hidden="true" /> Historial
         </button>
         <Ubicar recurso={r} espacios={espacios} categoria={r.categoria} alCambiar={alCambiar} />
       </div>
@@ -189,7 +189,7 @@ function FilaRecurso({ huertoId, recurso: r, espacios, alCambiar }: {
   )
 }
 
-function Movimiento({ huertoId, recurso: r, alGuardar }: { huertoId: number; recurso: RecursoBodega; alGuardar: () => void }) {
+function Movimiento({ huertoId, recurso: r, alGuardar }: Readonly<{ huertoId: number; recurso: RecursoBodega; alGuardar: () => void }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const clave = useRef(nuevaClave())
@@ -198,7 +198,7 @@ function Movimiento({ huertoId, recurso: r, alGuardar }: { huertoId: number; rec
   const [unidad, setUnidad] = useState(r.unidad)
   const [motivo, setMotivo] = useState('')
 
-  async function confirmar(e: FormEvent) {
+  async function confirmar(e: SubmitEvent) {
     e.preventDefault()
     const resultado = await envio.enviar(() => api.post<{ existencias: number }>(`/api/huertos/${huertoId}/movimientos`, {
       recursoId: r.id, tipo, cantidad: cantidad === '' ? null : Number(cantidad), unidad, motivo, claveEnvio: clave.current,
@@ -219,11 +219,11 @@ function Movimiento({ huertoId, recurso: r, alGuardar }: { huertoId: number; rec
         <legend>Tipo de movimiento</legend>
         <label className="casilla">
           <input type="radio" name={`tipo-${r.id}`} checked={tipo === 'ENTRADA'} onChange={() => setTipo('ENTRADA')} />
-          <span><ArrowDown size={16} aria-hidden="true" /> Entrada</span>
+          <span><ArrowDownIcon size={16} aria-hidden="true" /> Entrada</span>
         </label>
         <label className="casilla">
           <input type="radio" name={`tipo-${r.id}`} checked={tipo === 'SALIDA'} onChange={() => setTipo('SALIDA')} />
-          <span><ArrowUp size={16} aria-hidden="true" /> Salida</span>
+          <span><ArrowUpIcon size={16} aria-hidden="true" /> Salida</span>
         </label>
       </fieldset>
       <div className="rejilla">
@@ -255,22 +255,27 @@ function Movimiento({ huertoId, recurso: r, alGuardar }: { huertoId: number; rec
 }
 
 /** Saldo que quedaría al confirmar: se anuncia sin mover el foco y no sustituye la validación del servicio. */
-function SaldoResultante({ recurso: r, tipo, cantidad, unidad }: {
+function textoSaldo(saldo: number | null, r: RecursoBodega): string {
+  if (saldo == null) return `Existencias actuales: ${numero(r.existencias)} ${r.unidad}.`
+  if (saldo < 0) return `No alcanza: faltarían ${numero(-saldo)} ${r.unidad}.`
+  return `Al confirmar quedarán ${numero(saldo)} ${r.unidad}.`
+}
+
+function SaldoResultante({ recurso: r, tipo, cantidad, unidad }: Readonly<{
   recurso: RecursoBodega; tipo: 'ENTRADA' | 'SALIDA'; cantidad: string; unidad: string
-}) {
+}>) {
   const n = Number(cantidad)
   const calculable = cantidad.trim() !== '' && Number.isFinite(n) && n > 0 && unidad === r.unidad
-  const saldo = calculable ? r.existencias + (tipo === 'ENTRADA' ? n : -n) : null
+  const variacion = tipo === 'ENTRADA' ? n : -n
+  const saldo = calculable ? r.existencias + variacion : null
   return (
-    <p className="saldo-resultante secundario" role="status" data-negativo={saldo != null && saldo < 0}>
-      {saldo == null ? `Existencias actuales: ${numero(r.existencias)} ${r.unidad}.`
-        : saldo < 0 ? `No alcanza: faltarían ${numero(-saldo)} ${r.unidad}.`
-          : `Al confirmar quedarán ${numero(saldo)} ${r.unidad}.`}
+    <p className="saldo-resultante secundario" data-negativo={saldo != null && saldo < 0}>
+      <output>{textoSaldo(saldo, r)}</output>
     </p>
   )
 }
 
-function Historial({ recursoId }: { recursoId: number }) {
+function Historial({ recursoId }: Readonly<{ recursoId: number }>) {
   const [movimientos, setMovimientos] = useState<MovimientoBodega[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -297,10 +302,10 @@ function Historial({ recursoId }: { recursoId: number }) {
   )
 }
 
-function Ubicar({ recurso: r, espacios, categoria, alCambiar }: {
+function Ubicar({ recurso: r, espacios, categoria, alCambiar }: Readonly<{
   recurso: { id: number; espacioId: number | null; nombre?: string }; espacios: EspacioBodega[]
   categoria: CategoriaRecurso; alCambiar: () => void
-}) {
+}>) {
   const envio = useEnvio()
   const admisibles = espacios.filter((e) => e.categorias.includes(categoria))
   if (admisibles.length === 0) return null
@@ -322,14 +327,14 @@ function Ubicar({ recurso: r, espacios, categoria, alCambiar }: {
   )
 }
 
-function NuevoRecurso({ huertoId, espacios, alGuardar }: { huertoId: number; espacios: EspacioBodega[]; alGuardar: () => void }) {
+function NuevoRecurso({ huertoId, espacios, alGuardar }: Readonly<{ huertoId: number; espacios: EspacioBodega[]; alGuardar: () => void }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const vacio = { nombre: '', categoria: '', unidad: '', espacioId: '' }
   const [v, setV] = useState(vacio)
   const admisibles = espacios.filter((e) => v.categoria && e.categorias.includes(v.categoria as CategoriaRecurso))
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post(`/api/huertos/${huertoId}/recursos`, {
       nombre: v.nombre, categoria: v.categoria || null, unidad: v.unidad || null,
@@ -343,7 +348,7 @@ function NuevoRecurso({ huertoId, espacios, alGuardar }: { huertoId: number; esp
 
   return (
     <form ref={formulario} className="formulario subformulario" onSubmit={guardar} noValidate aria-labelledby="titulo-nuevo-recurso">
-      <h3 id="titulo-nuevo-recurso"><Plus size={20} aria-hidden="true" /> Registrar un recurso</h3>
+      <h3 id="titulo-nuevo-recurso"><PlusIcon size={20} aria-hidden="true" /> Registrar un recurso</h3>
       <AvisoError>{envio.errorGeneral}</AvisoError>
       <div className="rejilla">
         <Campo etiqueta="Nombre" obligatorio error={envio.errorDe('nombre')}>
@@ -380,7 +385,7 @@ function NuevoRecurso({ huertoId, espacios, alGuardar }: { huertoId: number; esp
         </Campo>
       </div>
       <div className="acciones-fila">
-        <BotonEnviar enviando={envio.enviando} icono={<Plus size={18} aria-hidden="true" />}>Registrar recurso</BotonEnviar>
+        <BotonEnviar enviando={envio.enviando} icono={<PlusIcon size={18} aria-hidden="true" />}>Registrar recurso</BotonEnviar>
         <AvisoExito>{envio.exito}</AvisoExito>
       </div>
     </form>
@@ -389,9 +394,9 @@ function NuevoRecurso({ huertoId, espacios, alGuardar }: { huertoId: number; esp
 
 // ---------------------------------------------------------------- lotes (HU-062, HU-063)
 
-function FilaLote({ huertoId, lote: l, espacios, alCambiar }: {
+function FilaLote({ huertoId, lote: l, espacios, alCambiar }: Readonly<{
   huertoId: number; lote: LoteBodega; espacios: EspacioBodega[]; alCambiar: () => void
-}) {
+}>) {
   const [abierto, setAbierto] = useState(false)
   const recurso: RecursoBodega = {
     id: l.recursoId, nombre: `Lote ${l.referencia}`, categoria: 'LOTE_EMPACADO', categoriaEtiqueta: 'Lote empacado',
@@ -410,7 +415,7 @@ function FilaLote({ huertoId, lote: l, espacios, alCambiar }: {
           )}
           <span className="secundario">
             Empacado el {fecha(l.empaquetadoFecha)} · {numero(l.pesoInicial)} {l.unidad} ·{' '}
-            {l.espacio ? <><MapPin size={14} aria-hidden="true" /> {l.espacio}</> : 'Sin ubicar'}
+            {l.espacio ? <><MapPinIcon size={14} aria-hidden="true" /> {l.espacio}</> : 'Sin ubicar'}
           </span>
           <Caducidad lote={l} />
         </div>
@@ -420,11 +425,11 @@ function FilaLote({ huertoId, lote: l, espacios, alCambiar }: {
       </div>
       <div className="acciones-fila">
         <Link className="boton boton-secundario boton-pequeno" to={`/gestion/lotes/${l.id}/etiqueta`}>
-          <Tag size={18} aria-hidden="true" /> Ver etiqueta
+          <TagIcon size={18} aria-hidden="true" /> Ver etiqueta
         </Link>
         <button type="button" className="boton boton-secundario boton-pequeno" aria-expanded={abierto}
           onClick={() => setAbierto(!abierto)}>
-          <ArrowUp size={18} aria-hidden="true" /> Registrar salida
+          <ArrowUpIcon size={18} aria-hidden="true" /> Registrar salida
         </button>
         <Ubicar recurso={recurso} espacios={espacios} categoria="LOTE_EMPACADO" alCambiar={alCambiar} />
       </div>
@@ -433,7 +438,7 @@ function FilaLote({ huertoId, lote: l, espacios, alCambiar }: {
   )
 }
 
-export function Caducidad({ lote: l }: { lote: LoteBodega }) {
+export function Caducidad({ lote: l }: Readonly<{ lote: LoteBodega }>) {
   if (!l.caducidadFecha) return <span className="secundario caducidad">{l.avisoCaducidad}</span>
   return (
     <span className="caducidad">
@@ -447,18 +452,18 @@ export function Caducidad({ lote: l }: { lote: LoteBodega }) {
 
 // ---------------------------------------------------------------- espacios (HU-033)
 
-function TarjetaEspacio({ espacio: e }: { espacio: EspacioBodega }) {
+function TarjetaEspacio({ espacio: e }: Readonly<{ espacio: EspacioBodega }>) {
   return (
     <li className="tarjeta-espacio" aria-label={`${e.codigo} · ${e.nombre}`}>
       <div className="fila-labor-cabecera">
         <strong>{e.codigo} · {e.nombre}</strong>
         <span className={`sello sello-finalidad-${e.finalidad.toLowerCase()}`}>{e.finalidadEtiqueta}</span>
       </div>
-      <span className="secundario"><MapPin size={14} aria-hidden="true" /> {e.ubicacion}</span>
+      <span className="secundario"><MapPinIcon size={14} aria-hidden="true" /> {e.ubicacion}</span>
       <ul className="condiciones-espacio" aria-label="Condiciones declaradas">
         {e.condiciones.map((c) => (
           <li key={c.clave} className={c.declarada ? 'declarada' : 'no-declarada'}>
-            {c.declarada ? <Check size={16} aria-hidden="true" /> : <Minus size={16} aria-hidden="true" />}
+            {c.declarada ? <CheckIcon size={16} aria-hidden="true" /> : <MinusIcon size={16} aria-hidden="true" />}
             <span>{c.enunciado}</span>
             <span className="solo-lectores">{c.declarada ? ': declarada' : ': no declarada'}</span>
           </li>
@@ -474,7 +479,7 @@ function TarjetaEspacio({ espacio: e }: { espacio: EspacioBodega }) {
   )
 }
 
-function NuevoEspacio({ huertoId, alGuardar }: { huertoId: number; alGuardar: () => void }) {
+function NuevoEspacio({ huertoId, alGuardar }: Readonly<{ huertoId: number; alGuardar: () => void }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [v, setV] = useState({ codigo: '', nombre: '', finalidad: '' as Finalidad | '', ubicacion: '' })
@@ -488,7 +493,7 @@ function NuevoEspacio({ huertoId, alGuardar }: { huertoId: number; alGuardar: ()
     setCategorias(f ? FINALIDADES[f].categorias : [])
   }
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post(`/api/huertos/${huertoId}/espacios`, {
       ...v, finalidad: v.finalidad || null, condiciones, categorias,
@@ -503,7 +508,7 @@ function NuevoEspacio({ huertoId, alGuardar }: { huertoId: number; alGuardar: ()
 
   return (
     <form ref={formulario} className="formulario subformulario" onSubmit={guardar} noValidate aria-labelledby="titulo-nuevo-espacio">
-      <h3 id="titulo-nuevo-espacio"><Plus size={20} aria-hidden="true" /> Registrar un espacio</h3>
+      <h3 id="titulo-nuevo-espacio"><PlusIcon size={20} aria-hidden="true" /> Registrar un espacio</h3>
       <AvisoError>{envio.errorGeneral}</AvisoError>
       <div className="rejilla">
         <Campo etiqueta="Código" obligatorio error={envio.errorDe('codigo')} ayuda="Corto y único en el huerto, por ejemplo B1.">
@@ -559,7 +564,7 @@ function NuevoEspacio({ huertoId, alGuardar }: { huertoId: number; alGuardar: ()
         </div>
       )}
       <div className="acciones-fila">
-        <BotonEnviar enviando={envio.enviando} icono={<Plus size={18} aria-hidden="true" />}>Registrar espacio</BotonEnviar>
+        <BotonEnviar enviando={envio.enviando} icono={<PlusIcon size={18} aria-hidden="true" />}>Registrar espacio</BotonEnviar>
         <AvisoExito>{envio.exito}</AvisoExito>
       </div>
     </form>

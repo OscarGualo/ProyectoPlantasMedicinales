@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { ArrowLeftIcon, ArrowRightIcon, XIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../api/cliente'
 import type { CalendarioLunar, FaseLunar } from '../api/tipos'
 import { AvisoError, Cargando } from '../componentes/Estado'
@@ -42,7 +42,8 @@ export function Calendario() {
     if (desde) q.set('desde', desde)
     if (filtro) q.set('actividad', filtro)
     try {
-      const r = await api.get<CalendarioLunar>(`/api/publico/calendario-lunar${q.size ? `?${q}` : ''}`)
+      const consulta = q.size ? `?${q}` : ''
+      const r = await api.get<CalendarioLunar>(`/api/publico/calendario-lunar${consulta}`)
       if (solicitud !== ultimaSolicitud.current) return false
       setDatos(r)
       setError(null)
@@ -70,7 +71,7 @@ export function Calendario() {
     void pedir(d.toISOString().slice(0, 10), actividad)
   }
 
-  function irAFecha(e: FormEvent) {
+  function irAFecha(e: SubmitEvent) {
     e.preventDefault()
     if (irA) void pedir(irA, actividad)
   }
@@ -105,7 +106,7 @@ export function Calendario() {
             </Campo>
             {actividad && (
               <button type="button" className="boton boton-secundario" onClick={() => filtrar('')}>
-                <X size={18} aria-hidden="true" />
+                <XIcon size={18} aria-hidden="true" />
                 Quitar filtro
               </button>
             )}
@@ -126,12 +127,12 @@ export function Calendario() {
             </h2>
             <div className="acciones" style={{ marginTop: 0 }}>
               <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => mover(-30)}>
-                <ArrowLeft size={18} aria-hidden="true" />
+                <ArrowLeftIcon size={18} aria-hidden="true" />
                 30 días antes
               </button>
               <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => mover(30)}>
                 30 días después
-                <ArrowRight size={18} aria-hidden="true" />
+                <ArrowRightIcon size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -186,7 +187,7 @@ export function Calendario() {
 }
 
 /** Glifo de la fase dibujado en SVG: la parte iluminada en papel, la oscura en tinta. */
-function GlifoLuna({ fase }: { fase: FaseLunar }) {
+function GlifoLuna({ fase }: Readonly<{ fase: FaseLunar }>) {
   const luz = 'var(--papel)'
   const sombra = 'var(--tinta)'
   return (

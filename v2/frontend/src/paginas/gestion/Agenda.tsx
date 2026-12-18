@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { BellRinging, CalendarPlus, CalendarDots, Clock, Notebook, PencilSimple, WarningCircle } from '@phosphor-icons/react'
+import { BellRingingIcon, CalendarPlusIcon, CalendarDotsIcon, ClockIcon, NotebookIcon, PencilSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { AvisoLabor, LaborPlanificada } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
@@ -20,13 +20,20 @@ function diasHasta(iso: string, zona: string): number {
   return Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86_400_000)
 }
 
+/** Clase y texto del plazo de una labor: vencida, hoy, mañana o en N días. */
+function cuandoToca(dias: number): [string, string] {
+  if (dias < 0) return ['vencida', dias === -1 ? 'Venció ayer' : `Venció hace ${-dias} días`]
+  if (dias === 0) return ['hoy', 'Hoy']
+  if (dias === 1) return ['manana', 'Mañana']
+  return ['futura', `En ${dias} días`]
+}
+
 /** Cuándo toca la labor, en texto y con icono: el color no es la única señal. */
-function Cuando({ dias }: { dias: number }) {
-  const [clase, texto] = dias < 0 ? ['vencida', dias === -1 ? 'Venció ayer' : `Venció hace ${-dias} días`]
-    : dias === 0 ? ['hoy', 'Hoy'] : dias === 1 ? ['manana', 'Mañana'] : ['futura', `En ${dias} días`]
+function Cuando({ dias }: Readonly<{ dias: number }>) {
+  const [clase, texto] = cuandoToca(dias)
   return (
     <span className="cuando-labor" data-cuando={clase}>
-      {clase === 'vencida' ? <WarningCircle size={16} weight="fill" aria-hidden="true" /> : <Clock size={16} aria-hidden="true" />}
+      {clase === 'vencida' ? <WarningCircleIcon size={16} weight="fill" aria-hidden="true" /> : <ClockIcon size={16} aria-hidden="true" />}
       {texto}
     </span>
   )
@@ -77,15 +84,15 @@ export function Agenda() {
         { id: 'titulo-planificar', texto: 'Planificar una labor' },
       ]} />
       <section className="seccion" aria-labelledby="titulo-agenda">
-        <h2 id="titulo-agenda" className="titulo-seccion"><CalendarDots size={24} aria-hidden="true" /> Labores planificadas</h2>
+        <h2 id="titulo-agenda" className="titulo-seccion"><CalendarDotsIcon size={24} aria-hidden="true" /> Labores planificadas</h2>
         <p className="secundario">
           Lo planificado no es un hecho. Cuando realices la labor, regístrala en la{' '}
           <Link to="/gestion/bitacora">bitácora</Link> con su fecha real y su foto.
         </p>
         <AvisoError>{error}</AvisoError>
         {labores === null && !error ? <Cargando texto="Cargando la agenda…" /> : null}
-        {labores && labores.length === 0 ? (
-          <Vacio titulo="No hay labores planificadas" icono={<CalendarDots size={28} aria-hidden="true" />}>
+        {labores?.length === 0 ? (
+          <Vacio titulo="No hay labores planificadas" icono={<CalendarDotsIcon size={28} aria-hidden="true" />}>
             Planifica la próxima labor para recibir su aviso el día anterior.
           </Vacio>
         ) : null}
@@ -103,11 +110,11 @@ export function Agenda() {
   )
 }
 
-function Avisos({ avisos }: { avisos: AvisoLabor[] }) {
+function Avisos({ avisos }: Readonly<{ avisos: AvisoLabor[] }>) {
   if (avisos.length === 0) return null
   return (
     <section className="seccion avisos-labor" aria-labelledby="titulo-avisos">
-      <h2 id="titulo-avisos" className="titulo-seccion"><BellRinging size={24} aria-hidden="true" /> Avisos</h2>
+      <h2 id="titulo-avisos" className="titulo-seccion"><BellRingingIcon size={24} aria-hidden="true" /> Avisos</h2>
       <ul>
         {avisos.map((a) => (
           <li key={a.laborId}>
@@ -120,13 +127,13 @@ function Avisos({ avisos }: { avisos: AvisoLabor[] }) {
   )
 }
 
-function Planificar({ huertoId, minimo, alGuardar }: { huertoId: number; minimo: string; alGuardar: () => void }) {
+function Planificar({ huertoId, minimo, alGuardar }: Readonly<{ huertoId: number; minimo: string; alGuardar: () => void }>) {
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [labor, setLabor] = useState('')
   const [fecha, setFecha] = useState('')
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<LaborPlanificada>(`/api/huertos/${huertoId}/agenda`,
       { labor, fechaPrevista: fecha || null }), 'Labor planificada. El aviso aparecerá el día anterior.')
@@ -139,7 +146,7 @@ function Planificar({ huertoId, minimo, alGuardar }: { huertoId: number; minimo:
 
   return (
     <section className="seccion" aria-labelledby="titulo-planificar">
-      <h2 id="titulo-planificar" className="titulo-seccion"><CalendarPlus size={24} aria-hidden="true" /> Planificar una labor</h2>
+      <h2 id="titulo-planificar" className="titulo-seccion"><CalendarPlusIcon size={24} aria-hidden="true" /> Planificar una labor</h2>
       <form ref={formulario} className="formulario" onSubmit={guardar} noValidate>
         <AvisoError>{envio.errorGeneral}</AvisoError>
         <div className="rejilla">
@@ -153,7 +160,7 @@ function Planificar({ huertoId, minimo, alGuardar }: { huertoId: number; minimo:
         </Campo>
         </div>
         <div className="acciones-fila">
-          <BotonEnviar enviando={envio.enviando} icono={<CalendarPlus size={18} aria-hidden="true" />}>Planificar</BotonEnviar>
+          <BotonEnviar enviando={envio.enviando} icono={<CalendarPlusIcon size={18} aria-hidden="true" />}>Planificar</BotonEnviar>
           <AvisoExito>{envio.exito}</AvisoExito>
         </div>
       </form>
@@ -161,16 +168,16 @@ function Planificar({ huertoId, minimo, alGuardar }: { huertoId: number; minimo:
   )
 }
 
-function FilaLabor({ labor: l, minimo, dias, alGuardar }: {
+function FilaLabor({ labor: l, minimo, dias, alGuardar }: Readonly<{
   labor: LaborPlanificada; minimo: string; dias: number; alGuardar: () => void
-}) {
+}>) {
   const [editando, setEditando] = useState(false)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const [texto, setTexto] = useState(l.labor)
   const [fecha, setFecha] = useState(l.fechaPrevista)
 
-  async function reprogramar(e: FormEvent) {
+  async function reprogramar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.put<LaborPlanificada>(`/api/agenda/${l.id}`, { labor: texto, fechaPrevista: fecha || null }),
       'Labor reprogramada.')
@@ -208,10 +215,10 @@ function FilaLabor({ labor: l, minimo, dias, alGuardar }: {
       ) : (
         <div className="acciones-fila">
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setEditando(true)}>
-            <PencilSimple size={18} aria-hidden="true" /> Reprogramar
+            <PencilSimpleIcon size={18} aria-hidden="true" /> Reprogramar
           </button>
           <Link className="boton boton-secundario boton-pequeno" to="/gestion/bitacora">
-            <Notebook size={18} aria-hidden="true" /> Registrar como hecho
+            <NotebookIcon size={18} aria-hidden="true" /> Registrar como hecho
           </Link>
           <AvisoExito>{envio.exito}</AvisoExito>
         </div>

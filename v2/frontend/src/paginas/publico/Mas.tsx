@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Books, CaretRight } from '@phosphor-icons/react'
+import { BooksIcon, CaretRightIcon } from '@phosphor-icons/react'
 import { useSesion } from '../../sesion/ContextoSesion'
 import { destinosDe, type Destino } from '../../componentes/destinos'
 
@@ -9,7 +9,7 @@ const FUENTES: Destino = {
   a: '/fuentes',
   texto: 'Fuentes',
   detalle: 'De dónde proviene cada dato: catálogo, lecciones, reglas lunares y mapa.',
-  icono: Books,
+  icono: BooksIcon,
   fin: false,
   nivel: 'mas',
 }
@@ -45,7 +45,7 @@ export function Mas() {
                     <span className="destino-nombre">{texto}</span>
                     <span className="destino-detalle">{detalle}</span>
                   </span>
-                  <CaretRight size={20} aria-hidden="true" className="destino-ir" />
+                  <CaretRightIcon size={20} aria-hidden="true" className="destino-ir" />
                 </Link>
               </li>
             ))}

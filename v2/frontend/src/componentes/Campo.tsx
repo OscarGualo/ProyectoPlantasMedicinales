@@ -1,5 +1,5 @@
 import { useId, type ReactElement, type ReactNode } from 'react'
-import { WarningCircle } from '@phosphor-icons/react'
+import { WarningCircleIcon } from '@phosphor-icons/react'
 
 export interface PropsControl {
   id: string
@@ -23,7 +23,7 @@ interface PropsCampo {
  * Campo con etiqueta visible, ayuda persistente y error debajo del control conectado con
  * aria-describedby (ui-ux-pro-max: «Error Placement», severidad alta).
  */
-export function Campo({ etiqueta, error, ayuda, obligatorio, className = '', children }: PropsCampo) {
+export function Campo({ etiqueta, error, ayuda, obligatorio, className = '', children }: Readonly<PropsCampo>) {
   const id = useId()
   const idAyuda = ayuda ? `${id}-ayuda` : undefined
   const idError = error ? `${id}-error` : undefined
@@ -47,7 +47,7 @@ export function Campo({ etiqueta, error, ayuda, obligatorio, className = '', chi
       })}
       {error && (
         <p className="campo-error" id={idError}>
-          <WarningCircle size={16} weight="fill" aria-hidden="true" />
+          <WarningCircleIcon size={16} weight="fill" aria-hidden="true" />
           {error}
         </p>
       )}

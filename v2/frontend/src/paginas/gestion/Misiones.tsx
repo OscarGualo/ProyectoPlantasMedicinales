@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { CheckCircle, Flag, HandHeart, Paperclip, SealCheck, Sparkle, XCircle } from '@phosphor-icons/react'
+import { CheckCircleIcon, FlagIcon, HandHeartIcon, PaperclipIcon, SealCheckIcon, SparkleIcon, XCircleIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type {
   ContribucionVista, MisionTablero, RespaldoVista, ResultadoConfirmacion, TableroVista,
 } from '../../api/tipos'
 import { AvisoError, AvisoExito, AvisoInfo, Cargando } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { HistorialPuntos } from '../cuenta/MiProgreso'
 import { useHuertoGestionado } from './Gestion'
 import { useEnvio } from './useEnvio'
@@ -18,6 +19,15 @@ const CONDICION: Record<RespaldoVista['condicion'], string> = {
   COMPLETA: 'Completo',
   PENDIENTE: 'Controles pendientes',
   INCUMPLIDA: 'Condición incumplida',
+}
+const SELLO_CONDICION: Record<RespaldoVista['condicion'], string> = {
+  COMPLETA: 'cumple',
+  PENDIENTE: 'pendiente',
+  INCUMPLIDA: 'no_cumple',
+}
+const SELLO_CONTRIBUCION: Partial<Record<ContribucionVista['estado'], string>> = {
+  CONFIRMADA: 'sello-fria',
+  PENDIENTE: 'sello-sembrado',
 }
 const VERIFICACION: Record<RespaldoVista['verificacion'], string> = {
   SIN_ENVIAR: 'Sin confirmar',
@@ -67,7 +77,7 @@ export function Misiones() {
     <>
       <section className="seccion marcador-huerto" aria-labelledby="titulo-tablero">
         <div>
-          <h2 id="titulo-tablero" className="titulo-seccion"><Flag size={24} aria-hidden="true" /> {tablero.campana.nombre}</h2>
+          <h2 id="titulo-tablero" className="titulo-seccion"><FlagIcon size={24} aria-hidden="true" /> {tablero.campana.nombre}</h2>
           <p className="secundario">
             El tablero suma los hitos confirmados por el líder. El ranking suma solo los verificados por el MSP
             {tablero.publicado ? '.' : ', y solo mientras el huerto esté publicado.'}{' '}
@@ -98,7 +108,7 @@ export function Misiones() {
  * Lista de tareas de la campaña (patrón GOV.UK «Task list»): cada misión con su situación en texto y un enlace a su
  * tarjeta. El avance cuenta los hitos verificados por el MSP, que son los que suman en el ranking.
  */
-function ListaTareas({ misiones }: { misiones: MisionTablero[] }) {
+function ListaTareas({ misiones }: Readonly<{ misiones: MisionTablero[] }>) {
   const verificadas = misiones.filter((m) => m.situacion === 'VERIFICADO').length
   return (
     <section className="seccion" aria-labelledby="titulo-tareas">
@@ -124,7 +134,7 @@ function ListaTareas({ misiones }: { misiones: MisionTablero[] }) {
   )
 }
 
-function TarjetaHito({ m, huertoId, alCambiar }: { m: MisionTablero; huertoId: number; alCambiar: (t: TableroVista) => void }) {
+function TarjetaHito({ m, huertoId, alCambiar }: Readonly<{ m: MisionTablero; huertoId: number; alCambiar: (t: TableroVista) => void }>) {
   const caja = useRef<HTMLLIElement>(null)
   const envio = useEnvio(caja)
   const disponibles = m.candidatos.filter((c) => !c.usado)
@@ -182,7 +192,7 @@ function TarjetaHito({ m, huertoId, alCambiar }: { m: MisionTablero; huertoId: n
                   <Link to={`/gestion/actividades/${r.actividadId}`}>Hecho del {fechaHecho(r.fechaHecho)}</Link>
                   <span className="secundario"> · versión {r.versionHecho} del hecho, respaldo v{r.version}</span>
                 </strong>
-                <span className={`sello sello-control-${r.condicion === 'COMPLETA' ? 'cumple' : r.condicion === 'PENDIENTE' ? 'pendiente' : 'no_cumple'}`}>
+                <span className={`sello sello-control-${SELLO_CONDICION[r.condicion]}`}>
                   {CONDICION[r.condicion]}
                 </span>
                 {r.detalle && <span className="secundario detalle-condicion">{r.detalle}</span>}
@@ -192,7 +202,7 @@ function TarjetaHito({ m, huertoId, alCambiar }: { m: MisionTablero; huertoId: n
               </div>
               {r.confirmable && (
                 <button type="button" className="boton boton-pequeno" disabled={envio.enviando} onClick={() => confirmar(r)}>
-                  <SealCheck size={18} aria-hidden="true" /> Confirmar hito
+                  <SealCheckIcon size={18} aria-hidden="true" /> Confirmar hito
                 </button>
               )}
             </li>
@@ -215,14 +225,14 @@ function TarjetaHito({ m, huertoId, alCambiar }: { m: MisionTablero; huertoId: n
             )}
           </Campo>
           <button type="button" className="boton boton-secundario boton-pequeno" disabled={envio.enviando || !actividad} onClick={usar}>
-            <Paperclip size={18} aria-hidden="true" /> Usar como respaldo
+            <PaperclipIcon size={18} aria-hidden="true" /> Usar como respaldo
           </button>
         </div>
       )}
 
       {m.contribuciones.length > 0 && (
         <div className="contribuciones">
-          <h4><HandHeart size={18} aria-hidden="true" /> Aportes de participantes</h4>
+          <h4><HandHeartIcon size={18} aria-hidden="true" /> Aportes de participantes</h4>
           <ul className="lista-gestion">
             {m.contribuciones.map((c) => <FilaContribucion key={c.id} c={c} alCambiar={alCambiar} />)}
           </ul>
@@ -239,7 +249,7 @@ const ESTADO_CONTRIBUCION: Record<ContribucionVista['estado'], string> = {
   RETIRADA: 'Retirado por evidencia corregida',
 }
 
-function FilaContribucion({ c, alCambiar }: { c: ContribucionVista; alCambiar: (t: TableroVista) => void }) {
+function FilaContribucion({ c, alCambiar }: Readonly<{ c: ContribucionVista; alCambiar: (t: TableroVista) => void }>) {
   const fila = useRef<HTMLLIElement>(null)
   const envio = useEnvio(fila)
   const [rechazando, setRechazando] = useState(false)
@@ -268,7 +278,7 @@ function FilaContribucion({ c, alCambiar }: { c: ContribucionVista; alCambiar: (
           {c.actividadCompletada ? 'Lección completada' : 'Lección sin completar'}
           {c.motivo ? ` · ${c.motivo}` : ''}
         </span>
-        <span className={`sello ${c.estado === 'CONFIRMADA' ? 'sello-fria' : c.estado === 'PENDIENTE' ? 'sello-sembrado' : 'sello-neutro'}`}>
+        <span className={`sello ${SELLO_CONTRIBUCION[c.estado] ?? 'sello-neutro'}`}>
           {ESTADO_CONTRIBUCION[c.estado]}{c.talentoVigente ? ' · talento reconocido' : ''}
         </span>
       </div>
@@ -276,28 +286,28 @@ function FilaContribucion({ c, alCambiar }: { c: ContribucionVista; alCambiar: (
       {c.estado === 'PENDIENTE' && !rechazando && (
         <div className="acciones-fila">
           <button type="button" className="boton boton-pequeno" disabled={envio.enviando} onClick={() => decidir('CONFIRMADA')}>
-            <CheckCircle size={18} aria-hidden="true" /> Confirmar aporte
+            <CheckCircleIcon size={18} aria-hidden="true" /> Confirmar aporte
           </button>
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRechazando(true)}>
-            <XCircle size={18} aria-hidden="true" /> No confirmar…
+            <XCircleIcon size={18} aria-hidden="true" /> No confirmar…
           </button>
         </div>
       )}
       {rechazando && (
-        <div className="acciones-fila" role="group" aria-label={`No confirmar el aporte de ${c.persona}`}>
+        <fieldset className="acciones-fila" aria-label={`No confirmar el aporte de ${c.persona}`}>
           <Campo etiqueta="Motivo" obligatorio error={envio.errorDe('motivo')} ayuda="La persona lo verá en su progreso.">
-            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} autoFocus
+            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} ref={enfocarAlAparecer}
               onChange={(e) => setMotivo(e.target.value)} />}
           </Campo>
           <button type="button" className="boton boton-peligro boton-pequeno" disabled={envio.enviando} onClick={() => decidir('RECHAZADA')}>
             No confirmar
           </button>
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRechazando(false)}>Cancelar</button>
-        </div>
+        </fieldset>
       )}
       {c.estado === 'CONFIRMADA' && !c.talentoVigente && (
         <button type="button" className="boton boton-tenue boton-pequeno" disabled={envio.enviando} onClick={talento}>
-          <Sparkle size={18} aria-hidden="true" /> Reconocer talento
+          <SparkleIcon size={18} aria-hidden="true" /> Reconocer talento
         </button>
       )}
       <AvisoExito>{envio.exito}</AvisoExito>

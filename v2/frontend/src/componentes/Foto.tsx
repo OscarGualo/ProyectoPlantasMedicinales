@@ -24,7 +24,7 @@ function srcset(id: string, formato: string) {
  * Fotografía ilustrativa de banco libre: AVIF y WebP con JPG de respaldo, dimensiones reservadas y carga diferida.
  * Nunca representa la planta o el huerto de una persona: es una imagen de referencia con su crédito.
  */
-export function Foto({ id, sizes = '(min-width: 1280px) 1280px, 100vw', prioridad = false, decorativa = false, className, conPie = false }: Props) {
+export function Foto({ id, sizes = '(min-width: 1280px) 1280px, 100vw', prioridad = false, decorativa = false, className, conPie = false }: Readonly<Props>) {
   const f = FOTOS[id]
   const imagen = (
     <picture>

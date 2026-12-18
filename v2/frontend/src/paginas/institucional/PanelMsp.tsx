@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check, ClipboardText, ProhibitInset, SealCheck, UserCheck } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { ArrowRightIcon, CheckIcon, ClipboardTextIcon, ProhibitInsetIcon, SealCheckIcon, UserCheckIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { api, mensajeDe } from '../../api/cliente'
 import type { AsignacionVista, ExpedienteResumen, HuertoTerritorio, PanelLiderazgos } from '../../api/tipos'
@@ -9,6 +9,7 @@ import { ETIQUETA_EXPEDIENTE } from './etiquetas'
 import { BandejaHitos } from './HitosMsp'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { useEnvio } from '../gestion/useEnvio'
 import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 import { BotonEnviar } from '../gestion/BotonEnviar'
@@ -62,7 +63,7 @@ export function PanelMsp() {
 
       <section className="seccion" aria-labelledby="titulo-liderazgos">
         <h2 id="titulo-liderazgos" className="titulo-seccion">
-          <SealCheck size={24} aria-hidden="true" />
+          <SealCheckIcon size={24} aria-hidden="true" />
           Liderazgos registrados
         </h2>
         {panel.liderazgos.length === 0 ? (
@@ -81,14 +82,14 @@ export function PanelMsp() {
   )
 }
 
-function Autorizar({ huertos, alAutorizar }: { huertos: HuertoTerritorio[]; alAutorizar: () => void }) {
+function Autorizar({ huertos, alAutorizar }: Readonly<{ huertos: HuertoTerritorio[]; alAutorizar: () => void }>) {
   const vacio = { usuario: '', huertoId: '', referencia: '', hasta: '' }
   const [datos, setDatos] = useState(vacio)
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
   const de = (k: keyof typeof vacio) => (e: { target: { value: string } }) => setDatos({ ...datos, [k]: e.target.value })
 
-  async function autorizar(e: FormEvent) {
+  async function autorizar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<AsignacionVista>('/api/msp/asignaciones', {
       usuario: datos.usuario,
@@ -110,7 +111,7 @@ function Autorizar({ huertos, alAutorizar }: { huertos: HuertoTerritorio[]; alAu
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={autorizar} noValidate aria-labelledby="titulo-autorizar">
       <h2 id="titulo-autorizar" className="titulo-seccion">
-        <UserCheck size={24} aria-hidden="true" />
+        <UserCheckIcon size={24} aria-hidden="true" />
         Registrar la autorización de un líder
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -141,18 +142,18 @@ function Autorizar({ huertos, alAutorizar }: { huertos: HuertoTerritorio[]; alAu
           {(p) => <input {...p} data-campo="hasta" type="date" className="control" value={datos.hasta} onChange={de('hasta')} />}
         </Campo>
       </div>
-      <BotonEnviar enviando={envio.enviando} icono={<UserCheck size={20} aria-hidden="true" />} textoEnviando="Registrando…">
+      <BotonEnviar enviando={envio.enviando} icono={<UserCheckIcon size={20} aria-hidden="true" />} textoEnviando="Registrando…">
         Registrar autorización
       </BotonEnviar>
     </form>
   )
 }
 
-function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
+function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: Readonly<{
   asignacion: AsignacionVista
   ambito: string
   alRevocar: () => void
-}) {
+}>) {
   const [revocando, setRevocando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const fila = useRef<HTMLLIElement>(null)
@@ -163,7 +164,8 @@ function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
     if (r) alRevocar()
   }
 
-  const estado = a.revocadaEn ? `Revocado el ${fecha(a.revocadaEn)}: ${a.motivoRevocacion}` : a.vigente ? 'Vigente' : 'Fuera de vigencia'
+  const vigencia = a.vigente ? 'Vigente' : 'Fuera de vigencia'
+  const estado = a.revocadaEn ? `Revocado el ${fecha(a.revocadaEn)}: ${a.motivoRevocacion}` : vigencia
 
   return (
     <li ref={fila}>
@@ -177,15 +179,15 @@ function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
       <AvisoError>{envio.errorGeneral}</AvisoError>
       {a.vigente && !revocando && (
         <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRevocando(true)}>
-          <ProhibitInset size={18} aria-hidden="true" />
+          <ProhibitInsetIcon size={18} aria-hidden="true" />
           Revocar…
         </button>
       )}
       {revocando && (
-        <div className="acciones-fila" role="group" aria-label={`Revocar el liderazgo de ${a.nombre}`}>
+        <fieldset className="acciones-fila" aria-label={`Revocar el liderazgo de ${a.nombre}`}>
           <Campo etiqueta="Motivo de la revocación" obligatorio error={envio.errorDe('motivo')}
             ayuda="La siguiente operación de esta persona quedará restringida.">
-            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} autoFocus
+            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} ref={enfocarAlAparecer}
               onChange={(e) => setMotivo(e.target.value)} />}
           </Campo>
           <button type="button" className="boton boton-peligro boton-pequeno" disabled={envio.enviando} onClick={revocar}>
@@ -194,7 +196,7 @@ function FilaLiderazgo({ asignacion: a, ambito, alRevocar }: {
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRevocando(false)}>
             Cancelar
           </button>
-        </div>
+        </fieldset>
       )}
     </li>
   )
@@ -217,7 +219,7 @@ function BandejaFichas() {
   return (
     <section className="seccion" aria-labelledby="titulo-bandeja">
       <h2 id="titulo-bandeja" className="titulo-seccion">
-        <ClipboardText size={24} aria-hidden="true" />
+        <ClipboardTextIcon size={24} aria-hidden="true" />
         Fichas por revisar
         {lista && <span className="secundario">· {pendientes.length} {pendientes.length === 1 ? 'pendiente' : 'pendientes'}</span>}
       </h2>
@@ -232,7 +234,7 @@ function BandejaFichas() {
         <>
           <h3 className="subtitulo-bandeja">Pendientes de decisión <span className="cifra-bandeja cifra">{pendientes.length}</span></h3>
           {pendientes.length === 0 ? (
-            <p className="bandeja-al-dia secundario"><Check size={18} aria-hidden="true" /> No hay fichas esperando tu decisión.</p>
+            <p className="bandeja-al-dia secundario"><CheckIcon size={18} aria-hidden="true" /> No hay fichas esperando tu decisión.</p>
           ) : (
             <ul className="lista-gestion">
               {pendientes.map((x) => <FilaFicha key={x.id} x={x} />)}
@@ -252,7 +254,7 @@ function BandejaFichas() {
   )
 }
 
-function FilaFicha({ x }: { x: ExpedienteResumen }) {
+function FilaFicha({ x }: Readonly<{ x: ExpedienteResumen }>) {
   const pendiente = esPendiente(x)
   return (
     <li>
@@ -267,8 +269,9 @@ function FilaFicha({ x }: { x: ExpedienteResumen }) {
         </span>
       </div>
       <Link className={`boton boton-pequeno ${pendiente ? '' : 'boton-secundario'}`} to={`/msp/expedientes/${x.id}`}>
-        {pendiente ? 'Abrir expediente' : x.estado === 'VALIDADA' ? 'Ver expediente validado' : 'Ver expediente'}
-        <ArrowRight size={18} aria-hidden="true" />
+        {pendiente && 'Abrir expediente'}
+        {!pendiente && (x.estado === 'VALIDADA' ? 'Ver expediente validado' : 'Ver expediente')}
+        <ArrowRightIcon size={18} aria-hidden="true" />
       </Link>
     </li>
   )

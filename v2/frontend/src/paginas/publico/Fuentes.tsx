@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowSquareOut, Books, FilmStrip, Image as Imagen } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, BooksIcon, FilmStripIcon, ImageIcon as Imagen } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { FuenteUso } from '../../api/tipos'
 import { AvisoError, Cargando, Vacio } from '../../componentes/Estado'
@@ -70,7 +70,7 @@ function MediosIlustrativos() {
             <img className="medio-miniatura" src={`/medios/videos/${v.id}-portada.jpg`} alt="" width={96} height={54} decoding="async" />
             <div>
               <p className="medio-titulo">
-                <FilmStrip size={18} aria-hidden="true" />
+                <FilmStripIcon size={18} aria-hidden="true" />
                 Video «{v.titulo}»
               </p>
               <p className="secundario">
@@ -113,7 +113,7 @@ export function Fuentes() {
           {fuentes.map((f) => (
             <li key={f.id} className="etiqueta">
               <h2 className="fuente-titulo">
-                <Books size={22} aria-hidden="true" />
+                <BooksIcon size={22} aria-hidden="true" />
                 {citaDe(f)}
               </h2>
               {f.localizador && <p className="secundario">{f.localizador}</p>}
@@ -124,7 +124,7 @@ export function Fuentes() {
               {f.url ? (
                 <a className="enlace-accion" href={f.url} target="_blank" rel="noopener noreferrer">
                   Consultar la referencia
-                  <ArrowSquareOut size={16} aria-hidden="true" />
+                  <ArrowSquareOutIcon size={16} aria-hidden="true" />
                   <span className="solo-lectores"> (se abre en otra pestaña)</span>
                 </a>
               ) : (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, CalendarBlank } from '@phosphor-icons/react'
+import { ArrowLeftIcon, CalendarBlankIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../api/cliente'
 import type { Reto as DatosReto } from '../api/tipos'
 import { AvisoError, AvisoInfo, Cargando } from '../componentes/Estado'
@@ -31,7 +31,7 @@ export function Reto() {
         </section>
         <AvisoError>{error}</AvisoError>
         <Link className="boton boton-secundario" to="/">
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeftIcon size={18} aria-hidden="true" />
           Volver al mapa
         </Link>
       </>
@@ -49,7 +49,7 @@ export function Reto() {
         </p>
         <div className="acciones">
           <Link className="boton boton-secundario boton-pequeno" to={`/huertos/${reto.huertoId}`}>
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeftIcon size={18} aria-hidden="true" />
             Volver a la etiqueta del huerto
           </Link>
         </div>
@@ -91,7 +91,7 @@ export function Reto() {
           <p className="secundario">{reto.alcance}</p>
           <p className="fuente">Fuente: {reto.fuente}.</p>
           <Link className="enlace-accion" to="/calendario">
-            <CalendarBlank size={18} aria-hidden="true" />
+            <CalendarBlankIcon size={18} aria-hidden="true" />
             Ver los días de luna creciente y luna llena en el calendario
           </Link>
         </section>

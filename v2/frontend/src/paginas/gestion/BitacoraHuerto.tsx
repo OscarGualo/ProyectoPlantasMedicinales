@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CalendarCheck, Notebook, Plus } from '@phosphor-icons/react'
+import { ArrowRightIcon, CalendarCheckIcon, NotebookIcon, PlusIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import { nuevaClave } from '../../api/clave'
 import { ETAPAS, TECNICAS, type Actividad, type Cultivo, type Etapa, type HechoCalendario, type Zona } from '../../api/tipos'
@@ -12,6 +12,40 @@ import { useEnvio } from './useEnvio'
 import { BotonEnviar } from './BotonEnviar'
 
 type Valores = Record<string, string>
+
+/** Datos propios de la etapa (campos «d.»): las casillas marcadas viajan como true y los vacíos se omiten. */
+function datosDeEtapa(v: Valores): Record<string, string | boolean> {
+  const datos: Record<string, string | boolean> = {}
+  for (const [k, valor] of Object.entries(v)) {
+    if (k.startsWith('d.') && valor !== '') datos[k.slice(2)] = valor === 'true' ? true : valor
+  }
+  return datos
+}
+
+/** Cuerpo multipart del alta (HU-015): ubica el hecho, fija su instante y vincula los antecedentes de la etapa. */
+function formularioAlta(etapa: Etapa, v: Valores, claveEnvio: string, foto: File | null): FormData {
+  const f = new FormData()
+  f.append('etapa', etapa)
+  if (etapa === 'PREPARACION') f.append('zonaId', v.zonaId ?? '')
+  else f.append('cultivoId', v.cultivoId ?? '')
+  f.append('fechaHecho', v.fecha && v.hora ? `${v.fecha}T${v.hora}` : '')
+  f.append('descripcion', v.descripcion ?? '')
+  f.append('datos', JSON.stringify(datosDeEtapa(v)))
+  if (etapa === 'COSECHA') f.append('parteCosechada', v.parteCosechada ?? '')
+  if (v.preparacionId && etapa === 'SIEMBRA') f.append('preparacionId', v.preparacionId)
+  if (v.banoId && etapa === 'COSECHA') f.append('banoId', v.banoId)
+  if (v.cosechaId && ['LIMPIEZA', 'SECADO', 'EMPAQUETADO'].includes(etapa)) f.append('cosechaId', v.cosechaId)
+  f.append('claveEnvio', claveEnvio)
+  if (foto) f.append('foto', foto)
+  return f
+}
+
+/** Momento del alta en el resumen previo al envío: «el dd/mm/aaaa a las hh:mm» o «sin fecha todavía». */
+function cuandoAlta(fecha: string | undefined, hora: string | undefined): string {
+  if (!fecha) return 'sin fecha todavía'
+  const dia = `el ${fecha.split('-').reverse().join('/')}`
+  return hora ? `${dia} a las ${hora}` : dia
+}
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const aFecha = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -67,13 +101,13 @@ export function BitacoraHuerto() {
   )
 }
 
-function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
+function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: Readonly<{
   huertoId: number
   cultivos: Cultivo[]
   zonas: Zona[]
   hechos: HechoCalendario[]
   alRegistrar: () => void
-}) {
+}>) {
   const ahora = new Date()
   const [etapa, setEtapa] = useState<Etapa>('SIEMBRA')
   const [v, setV] = useState<Valores>({ fecha: aFecha(ahora), hora: aHora(ahora) })
@@ -90,28 +124,12 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
   const cultivo = cultivos.find((c) => String(c.id) === v.cultivoId)
   const deEtapa = (e: Etapa, mismoCultivo: boolean) => hechos.filter((h) => h.etapa === e
     && (!mismoCultivo || String(h.cultivoId) === v.cultivoId))
-  const preparaciones = useMemo(() => hechos.filter((h) => h.etapa === 'PREPARACION' && cultivo
-    && h.zonaId === cultivo.zonaId), [hechos, cultivo])
+  const preparaciones = useMemo(() => hechos.filter((h) => h.etapa === 'PREPARACION'
+    && h.zonaId === cultivo?.zonaId), [hechos, cultivo])
 
-  async function registrar(e: FormEvent) {
+  async function registrar(e: SubmitEvent) {
     e.preventDefault()
-    const datos: Record<string, string | boolean> = {}
-    for (const [k, valor] of Object.entries(v)) {
-      if (k.startsWith('d.') && valor !== '') datos[k.slice(2)] = valor === 'true' ? true : valor
-    }
-    const f = new FormData()
-    f.append('etapa', etapa)
-    if (etapa === 'PREPARACION') f.append('zonaId', v.zonaId ?? '')
-    else f.append('cultivoId', v.cultivoId ?? '')
-    f.append('fechaHecho', v.fecha && v.hora ? `${v.fecha}T${v.hora}` : '')
-    f.append('descripcion', v.descripcion ?? '')
-    f.append('datos', JSON.stringify(datos))
-    if (etapa === 'COSECHA') f.append('parteCosechada', v.parteCosechada ?? '')
-    if (v.preparacionId && etapa === 'SIEMBRA') f.append('preparacionId', v.preparacionId)
-    if (v.banoId && etapa === 'COSECHA') f.append('banoId', v.banoId)
-    if (v.cosechaId && ['LIMPIEZA', 'SECADO', 'EMPAQUETADO'].includes(etapa)) f.append('cosechaId', v.cosechaId)
-    f.append('claveEnvio', clave.current)
-    if (foto) f.append('foto', foto)
+    const f = formularioAlta(etapa, v, clave.current, foto)
     const r = await envio.enviar(() => api.post<Actividad>(`/api/huertos/${huertoId}/actividades`, f),
       'Actividad registrada en la bitácora.')
     if (r) {
@@ -167,15 +185,15 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
     ? zonas.find((z) => String(z.id) === String(v.zonaId ?? ''))?.codigo
     : (() => { const c = cultivos.find((x) => String(x.id) === String(v.cultivoId ?? '')); return c ? `${c.planta} · zona ${c.zona}` : undefined })()
   const resumenAlta = [
-    `${etiquetaEtapa}${destino ? ` en ${destino}` : ''}`,
-    v.fecha ? `el ${v.fecha.split('-').reverse().join('/')}${v.hora ? ` a las ${v.hora}` : ''}` : 'sin fecha todavía',
+    destino ? `${etiquetaEtapa} en ${destino}` : etiquetaEtapa,
+    cuandoAlta(v.fecha, v.hora),
     foto ? 'con su fotografía' : 'falta la fotografía',
   ].join(', ') + '.'
 
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={registrar} noValidate aria-labelledby="titulo-registrar">
       <h2 id="titulo-registrar" className="titulo-seccion">
-        <Plus size={24} aria-hidden="true" />
+        <PlusIcon size={24} aria-hidden="true" />
         Registrar una actividad
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -307,7 +325,7 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
         </>}
       </AvisoExito>
       <div>
-        <BotonEnviar enviando={envio.enviando} textoEnviando="Registrando…" icono={<Notebook size={20} aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} textoEnviando="Registrando…" icono={<NotebookIcon size={20} aria-hidden="true" />}>
           Registrar actividad
         </BotonEnviar>
       </div>
@@ -318,12 +336,12 @@ function Registro({ huertoId, cultivos, zonas, hechos, alRegistrar }: {
 }
 
 /** HU-032: hechos del período en su fecha local, con acceso al detalle. */
-function CalendarioHechos({ huertoId, periodo, alCambiarPeriodo, recarga }: {
+function CalendarioHechos({ huertoId, periodo, alCambiarPeriodo, recarga }: Readonly<{
   huertoId: number
   periodo: { desde: string; hasta: string }
   alCambiarPeriodo: (p: { desde: string; hasta: string }) => void
   recarga: number
-}) {
+}>) {
   const [hechos, setHechos] = useState<HechoCalendario[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -346,7 +364,7 @@ function CalendarioHechos({ huertoId, periodo, alCambiarPeriodo, recarga }: {
   return (
     <section className="seccion" aria-labelledby="titulo-calendario-hechos">
       <h2 id="titulo-calendario-hechos" className="titulo-seccion">
-        <CalendarCheck size={24} aria-hidden="true" />
+        <CalendarCheckIcon size={24} aria-hidden="true" />
         Calendario de hechos
       </h2>
       <div className="rejilla">
@@ -381,7 +399,7 @@ function CalendarioHechos({ huertoId, periodo, alCambiarPeriodo, recarga }: {
                     </div>
                     <Link className="boton boton-secundario boton-pequeno" to={`/gestion/actividades/${h.actividadId}`}>
                       Ver detalle
-                      <ArrowRight size={18} aria-hidden="true" />
+                      <ArrowRightIcon size={18} aria-hidden="true" />
                     </Link>
                   </li>
                 ))}

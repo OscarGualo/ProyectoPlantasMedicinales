@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import { Flag, HandWaving, IdentificationCard, PaperPlaneTilt, Plus, UsersThree } from '@phosphor-icons/react'
+import { FlagIcon, HandWavingIcon, IdentificationCardIcon, PaperPlaneTiltIcon, PlusIcon, UsersThreeIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import {
   tieneFacultad, type ComunidadRegistrada, type ComunidadResumen, type DocumentoVista, type EstadoSolicitud,
@@ -58,15 +58,15 @@ export function MiCuenta() {
 
       <section className="seccion" aria-labelledby="titulo-facultades">
         <h2 id="titulo-facultades" className="titulo-seccion">
-          <IdentificationCard size={24} aria-hidden="true" />
+          <IdentificationCardIcon size={24} aria-hidden="true" />
           Facultades vigentes
         </h2>
         {sesion.facultades.length === 0 ? (
           <p className="secundario">Cuenta de participante, sin facultades administrativas.</p>
         ) : (
           <ul className="lista-gestion">
-            {sesion.facultades.map((f, i) => (
-              <li key={i}>
+            {sesion.facultades.map((f) => (
+              <li key={`${f.permiso}-${ambitoDe(f)}`}>
                 <div className="principal">
                   <strong>{NOMBRE_PERMISO[f.permiso]}</strong>
                   <span className="secundario">{ambitoDe(f)}</span>
@@ -82,7 +82,7 @@ export function MiCuenta() {
 
       <section className="seccion" aria-labelledby="titulo-comunidades">
         <h2 id="titulo-comunidades" className="titulo-seccion">
-          <UsersThree size={24} aria-hidden="true" />
+          <UsersThreeIcon size={24} aria-hidden="true" />
           Mis comunidades
         </h2>
         {sesion.comunidades.length === 0 ? (
@@ -98,7 +98,7 @@ export function MiCuenta() {
         )}
         {sesion.comunidades.length > 0 && (
           <Link className="boton boton-secundario boton-pequeno" to="/progreso">
-            <Flag size={18} aria-hidden="true" />
+            <FlagIcon size={18} aria-hidden="true" />
             Mis misiones de la campaña
           </Link>
         )}
@@ -133,7 +133,7 @@ export function MiCuenta() {
   )
 }
 
-function Pendientes({ documentos, alAceptar }: { documentos: DocumentoVista[]; alAceptar: () => Promise<void> }) {
+function Pendientes({ documentos, alAceptar }: Readonly<{ documentos: DocumentoVista[]; alAceptar: () => Promise<void> }>) {
   const envio = useEnvio()
   async function aceptar(d: DocumentoVista) {
     const r = await envio.enviar(() => api.post('/api/cuentas/yo/aceptaciones', { documentoVersionId: d.id }),
@@ -162,7 +162,7 @@ function Pendientes({ documentos, alAceptar }: { documentos: DocumentoVista[]; a
   )
 }
 
-function SolicitarPertenencia({ excluir, alSolicitar }: { excluir: Set<number>; alSolicitar: () => void }) {
+function SolicitarPertenencia({ excluir, alSolicitar }: Readonly<{ excluir: Set<number>; alSolicitar: () => void }>) {
   const [comunidades, setComunidades] = useState<ComunidadResumen[] | null>(null)
   const [comunidadId, setComunidadId] = useState('')
   const formulario = useRef<HTMLFormElement>(null)
@@ -172,7 +172,7 @@ function SolicitarPertenencia({ excluir, alSolicitar }: { excluir: Set<number>; 
     api.get<ComunidadResumen[]>('/api/comunidades').then(setComunidades).catch(() => setComunidades([]))
   }, [])
 
-  async function solicitar(e: FormEvent) {
+  async function solicitar(e: SubmitEvent) {
     e.preventDefault()
     if (!comunidadId) return
     const r = await envio.enviar(() => api.post<SolicitudVista>(`/api/comunidades/${comunidadId}/solicitudes`),
@@ -191,7 +191,7 @@ function SolicitarPertenencia({ excluir, alSolicitar }: { excluir: Set<number>; 
     <form ref={formulario} className="formulario seccion" onSubmit={solicitar} noValidate
       aria-labelledby="titulo-solicitar">
       <h2 id="titulo-solicitar" className="titulo-seccion">
-        <HandWaving size={24} aria-hidden="true" />
+        <HandWavingIcon size={24} aria-hidden="true" />
         Pedir pertenencia a una comunidad
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -205,7 +205,7 @@ function SolicitarPertenencia({ excluir, alSolicitar }: { excluir: Set<number>; 
           </select>
         )}
       </Campo>
-      <BotonEnviar enviando={envio.enviando} icono={<PaperPlaneTilt size={20} aria-hidden="true" />}
+      <BotonEnviar enviando={envio.enviando} icono={<PaperPlaneTiltIcon size={20} aria-hidden="true" />}
         textoEnviando="Enviando…">
         Enviar solicitud
       </BotonEnviar>
@@ -213,7 +213,7 @@ function SolicitarPertenencia({ excluir, alSolicitar }: { excluir: Set<number>; 
   )
 }
 
-function AltaComunidad({ alRegistrar }: { alRegistrar: () => Promise<void> }) {
+function AltaComunidad({ alRegistrar }: Readonly<{ alRegistrar: () => Promise<void> }>) {
   const vacio = { nombre: '', descripcion: '', contactoResponsable: '', nombreHuerto: '', provincia: '', parroquia: '' }
   const [datos, setDatos] = useState(vacio)
   const formulario = useRef<HTMLFormElement>(null)
@@ -223,7 +223,7 @@ function AltaComunidad({ alRegistrar }: { alRegistrar: () => Promise<void> }) {
   const cambiar = (clave: keyof typeof vacio) => (e: { target: { value: string } }) =>
     setDatos({ ...datos, [clave]: e.target.value })
 
-  async function registrar(e: FormEvent) {
+  async function registrar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.post<ComunidadRegistrada>('/api/comunidades', datos),
       'Comunidad registrada con su huerto en borrador.')
@@ -238,7 +238,7 @@ function AltaComunidad({ alRegistrar }: { alRegistrar: () => Promise<void> }) {
     <form ref={formulario} className="formulario seccion" onSubmit={registrar} noValidate
       aria-labelledby="titulo-alta">
       <h2 id="titulo-alta" className="titulo-seccion">
-        <Plus size={24} aria-hidden="true" />
+        <PlusIcon size={24} aria-hidden="true" />
         Registrar una comunidad y su primer huerto
       </h2>
       <p className="secundario">
@@ -271,7 +271,7 @@ function AltaComunidad({ alRegistrar }: { alRegistrar: () => Promise<void> }) {
       <Campo etiqueta="Descripción de la comunidad">
         {(p) => <textarea {...p} className="control" rows={3} value={datos.descripcion} onChange={cambiar('descripcion')} />}
       </Campo>
-      <BotonEnviar enviando={envio.enviando} icono={<Plus size={20} aria-hidden="true" />} textoEnviando="Registrando…">
+      <BotonEnviar enviando={envio.enviando} icono={<PlusIcon size={20} aria-hidden="true" />} textoEnviando="Registrando…">
         Registrar comunidad
       </BotonEnviar>
     </form>

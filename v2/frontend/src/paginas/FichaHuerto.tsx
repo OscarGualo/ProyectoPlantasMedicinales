@@ -1,12 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Cube, Medal } from '@phosphor-icons/react'
+import { ArrowLeftIcon, CubeIcon, MedalIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../api/cliente'
 import type { Cultivo, FichaPublica, FotoEvidencia, Planta } from '../api/tipos'
 import { AvisoError, Esqueleto, Vacio } from '../componentes/Estado'
 import { SelloEstado, SenalClasificacion } from '../componentes/Senal'
 import { claveEspecie, laminaDe } from '../datos/laminas'
-import { FOTO_ESPECIE } from '../datos/medios'
+import { FOTO_ESPECIE, type IdFoto } from '../datos/medios'
 import { Foto } from '../componentes/Foto'
 import { dato, Procedencia } from '../componentes/Procedencia'
 
@@ -33,7 +33,7 @@ export function FichaHuerto() {
         </section>
         <AvisoError>{error}</AvisoError>
         <Link className="boton boton-secundario" to="/">
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeftIcon size={18} aria-hidden="true" />
           Volver al mapa
         </Link>
       </>
@@ -84,11 +84,11 @@ export function FichaHuerto() {
         </div>
         <div className="acciones">
           <Link className="boton" to={`/huertos/${ficha.id}/3d`}>
-            <Cube size={20} aria-hidden="true" />
+            <CubeIcon size={20} aria-hidden="true" />
             Recorrer en 3D
           </Link>
           <Link className="boton boton-secundario" to={`/huertos/${ficha.id}/reto`}>
-            <Medal size={20} aria-hidden="true" />
+            <MedalIcon size={20} aria-hidden="true" />
             Reto Documentación lunar
           </Link>
         </div>
@@ -176,7 +176,7 @@ export function FichaHuerto() {
 }
 
 /** HU-055: fotos que el líder autorizó para la galería, de las versiones vigentes de sus actividades. */
-function Galeria({ huertoId }: { huertoId: number }) {
+function Galeria({ huertoId }: Readonly<{ huertoId: number }>) {
   const [fotos, setFotos] = useState<FotoEvidencia[] | null>(null)
   useEffect(() => {
     let vigente = true
@@ -193,7 +193,7 @@ function Galeria({ huertoId }: { huertoId: number }) {
       <ol className="galeria">
         {fotos.map((f) => (
           <li key={f.fotoId}>
-            <img src={f.fotoUrl} alt={`${f.etapaEtiqueta}${f.planta ? ` de ${f.planta}` : ''} el ${f.fechaHechoLocal.slice(0, 10)}`}
+            <img src={f.fotoUrl} alt={[f.etapaEtiqueta, f.planta && `de ${f.planta}`, `el ${f.fechaHechoLocal.slice(0, 10)}`].filter(Boolean).join(' ')}
               loading="lazy" width={240} height={180} />
             <span>
               <strong>{f.etapaEtiqueta[0].toUpperCase() + f.etapaEtiqueta.slice(1)}</strong>
@@ -206,37 +206,57 @@ function Galeria({ huertoId }: { huertoId: number }) {
   )
 }
 
+const CICLO = { CORTO: 'Corto', LARGO: 'Largo' } as const
+
+/** Figura de la planta: fotografía propia, lámina de la especie (Köhler) o foto ilustrativa, en ese orden. */
+function FiguraPlanta({ planta, lamina, ilustrativa }: Readonly<{
+  planta: Planta
+  lamina: ReturnType<typeof laminaDe>
+  ilustrativa: IdFoto | null
+}>) {
+  if (planta.fotoUrl) {
+    return (
+      <figure className="planta-figura">
+        <img
+          src={planta.fotoUrl}
+          alt={`Fotografía de ${planta.nombreComun} en el huerto`}
+          loading="lazy"
+          decoding="async"
+          width={600}
+          height={800}
+        />
+      </figure>
+    )
+  }
+  if (lamina) {
+    return (
+      <figure className="planta-figura">
+        <img src={lamina.src} alt={lamina.pie} loading="lazy" decoding="async" width={600} height={800} />
+        <figcaption>
+          {lamina.pie} (Köhler, 1887). <a href={lamina.fuente}>Fuente</a>
+        </figcaption>
+      </figure>
+    )
+  }
+  if (ilustrativa) {
+    return (
+      <div className="planta-figura">
+        <Foto id={ilustrativa} sizes="(min-width: 720px) 280px, 100vw" conPie />
+      </div>
+    )
+  }
+  return null
+}
+
 /** La planta como su etiqueta: fotografía propia o lámina de la especie, campos y sello de clasificación. */
-function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
+function EtiquetaPlanta({ planta, orden }: Readonly<{ planta: Planta; orden: number }>) {
   const lamina = planta.fotoUrl ? null : laminaDe(planta.nombreCientifico)
   const clave = claveEspecie(planta.nombreCientifico)
   const ilustrativa = planta.fotoUrl || lamina || !clave ? null : FOTO_ESPECIE[clave] ?? null
   return (
     <li className="revelar" style={{ '--orden': Math.min(orden, 8) } as CSSProperties}>
       <article className={`etiqueta planta${planta.fotoUrl || lamina || ilustrativa ? '' : ' planta-sin-figura'}`}>
-        {planta.fotoUrl ? (
-          <figure className="planta-figura">
-            <img
-              src={planta.fotoUrl}
-              alt={`Fotografía de ${planta.nombreComun} en el huerto`}
-              loading="lazy"
-              decoding="async"
-              width={600}
-              height={800}
-            />
-          </figure>
-        ) : lamina ? (
-          <figure className="planta-figura">
-            <img src={lamina.src} alt={lamina.pie} loading="lazy" decoding="async" width={600} height={800} />
-            <figcaption>
-              {lamina.pie} (Köhler, 1887). <a href={lamina.fuente}>Fuente</a>
-            </figcaption>
-          </figure>
-        ) : ilustrativa ? (
-          <div className="planta-figura">
-            <Foto id={ilustrativa} sizes="(min-width: 720px) 280px, 100vw" conPie />
-          </div>
-        ) : null}
+        <FiguraPlanta planta={planta} lamina={lamina} ilustrativa={ilustrativa} />
 
         <div className="planta-cuerpo">
           <div className="cabeza">
@@ -253,7 +273,7 @@ function EtiquetaPlanta({ planta, orden }: { planta: Planta; orden: number }) {
             </div>
             <div>
               <dt>Ciclo</dt>
-              <dd>{planta.ciclo === 'CORTO' ? 'Corto' : planta.ciclo === 'LARGO' ? 'Largo' : dato(null)}</dd>
+              <dd>{planta.ciclo ? CICLO[planta.ciclo] : dato(null)}</dd>
             </div>
             {planta.otrosNombres && (
               <div className="ancho-completo">

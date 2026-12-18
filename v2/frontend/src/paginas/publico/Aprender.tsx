@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, ArrowRight, MoonStars } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ArrowRightIcon, MoonStarsIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { LeccionVista } from '../../api/tipos'
 import { AvisoError, Esqueleto, Vacio } from '../../componentes/Estado'
@@ -73,7 +73,7 @@ export function Aprender() {
 
       <AvisoError>{error}</AvisoError>
       {lecciones && lecciones.length > 0 && (
-        <div className="filtros" role="group" aria-label="Filtrar por etapa">
+        <fieldset className="filtros" aria-label="Filtrar por etapa">
           <button type="button" aria-pressed={!etapa} onClick={() => setParametros({}, { replace: true })}>
             Todas
           </button>
@@ -82,10 +82,10 @@ export function Aprender() {
               {e}
             </button>
           ))}
-          <p className="filtros-conteo" role="status">
-            {visibles.length} {visibles.length === 1 ? 'práctica' : 'prácticas'}
+          <p className="filtros-conteo">
+            <output>{visibles.length} {visibles.length === 1 ? 'práctica' : 'prácticas'}</output>
           </p>
-        </div>
+        </fieldset>
       )}
       {lecciones === null && !error && (
         <div className="indice-practicas" aria-hidden="true">
@@ -111,7 +111,7 @@ export function Aprender() {
                     </h2>
                     {p.condicion && (
                       <p className="tarjeta-leccion-luna">
-                        <MoonStars size={18} aria-hidden="true" />
+                        <MoonStarsIcon size={18} aria-hidden="true" />
                         <span><strong>Condición:</strong> {sinFase(p.condicion) ? 'sin fase lunar de referencia' : p.condicion}</span>
                       </p>
                     )}
@@ -123,7 +123,7 @@ export function Aprender() {
                     {l.fuentes.map((f) => <Procedencia key={f.id} fuente={f} referencia={f.localizador} />)}
                     <Link className="enlace-accion tarjeta-leccion-mas" to={`/aprender/${pr.slug}`} aria-hidden="true" tabIndex={-1}>
                       {pr.video ? 'Ver la práctica completa y su video' : 'Ver la práctica completa'}
-                      <ArrowRight size={18} aria-hidden="true" />
+                      <ArrowRightIcon size={18} aria-hidden="true" />
                     </Link>
                   </div>
                 </article>
@@ -164,7 +164,7 @@ export function PracticaDetalle() {
     <>
       <nav className="regreso" aria-label="Regreso">
         <Link to="/aprender" className="enlace-accion">
-          <ArrowLeft size={18} weight="bold" aria-hidden="true" />
+          <ArrowLeftIcon size={18} weight="bold" aria-hidden="true" />
           Todas las prácticas
         </Link>
       </nav>
@@ -175,7 +175,7 @@ export function PracticaDetalle() {
           {p.introduccion.map((t) => <p key={t} className="entrada">{t}</p>)}
           {p.condicion && (
             <p className="leccion-condicion">
-              <MoonStars size={22} aria-hidden="true" />
+              <MoonStarsIcon size={22} aria-hidden="true" />
               <span>
                 <strong>Condición lunar:</strong> {p.condicion}
                 {sinFase(p.condicion) && <span className="secundario"> (sin fase de referencia, no es un dato pendiente)</span>}
@@ -217,7 +217,7 @@ export function PracticaDetalle() {
                       <span className="tarjeta-practica-etapa">{o.etapa}</span>
                       <span className="tarjeta-mini-titulo">{l.titulo}</span>
                     </span>
-                    <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                    <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
                   </Link>
                 </li>
               )

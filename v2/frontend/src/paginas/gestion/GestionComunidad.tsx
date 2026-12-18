@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, FloppyDisk, IdentificationBadge, PencilSimple, Plus, Tray, UserMinus, UsersThree, X } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { CheckIcon, FloppyDiskIcon, IdentificationBadgeIcon, PencilSimpleIcon, PlusIcon, TrayIcon, UserMinusIcon, UsersThreeIcon, XIcon } from '@phosphor-icons/react'
 import { api, mensajeDe } from '../../api/cliente'
 import type { FichaComunidad, IntegranteVista, SolicitudVista } from '../../api/tipos'
 import { AvisoError, AvisoExito, Cargando, Vacio } from '../../componentes/Estado'
 import { Campo } from '../../componentes/Campo'
+import { enfocarAlAparecer } from '../../componentes/foco'
 import { useDatosHuertoGestionado } from './Gestion'
 import { EnEstaPagina } from '../../componentes/EnEstaPagina'
 import { useEnvio } from './useEnvio'
@@ -53,7 +54,7 @@ export function GestionComunidad() {
       <DatosComunidad comunidadId={comunidadId} />
       <section className="seccion" aria-labelledby="titulo-solicitudes">
         <h2 id="titulo-solicitudes" className="titulo-seccion">
-          <Tray size={24} aria-hidden="true" />
+          <TrayIcon size={24} aria-hidden="true" />
           Solicitudes de pertenencia
         </h2>
         {datos.solicitudes.length === 0 ? (
@@ -72,7 +73,7 @@ export function GestionComunidad() {
 
       <section className="seccion" aria-labelledby="titulo-integrantes">
         <h2 id="titulo-integrantes" className="titulo-seccion">
-          <UsersThree size={24} aria-hidden="true" />
+          <UsersThreeIcon size={24} aria-hidden="true" />
           Integrantes de {huerto.comunidad}
         </h2>
         <p className="secundario">Datos privados: solo los consulta el liderazgo de la comunidad.</p>
@@ -105,11 +106,11 @@ export function GestionComunidad() {
   )
 }
 
-function FilaSolicitud({ solicitud, sinCuenta, alDecidir }: {
+function FilaSolicitud({ solicitud, sinCuenta, alDecidir }: Readonly<{
   solicitud: SolicitudVista
   sinCuenta: IntegranteVista[]
   alDecidir: () => void
-}) {
+}>) {
   const [integranteId, setIntegranteId] = useState('')
   const [rechazando, setRechazando] = useState(false)
   const [motivo, setMotivo] = useState('')
@@ -145,18 +146,18 @@ function FilaSolicitud({ solicitud, sinCuenta, alDecidir }: {
             )}
           </Campo>
           <button type="button" className="boton boton-pequeno" disabled={envio.enviando} onClick={() => decidir('CONFIRMAR')}>
-            <Check size={18} aria-hidden="true" />
+            <CheckIcon size={18} aria-hidden="true" />
             Confirmar
           </button>
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setRechazando(true)}>
-            <X size={18} aria-hidden="true" />
+            <XIcon size={18} aria-hidden="true" />
             Rechazar…
           </button>
         </div>
       ) : (
         <div className="acciones-fila">
           <Campo etiqueta="Motivo del rechazo" obligatorio error={envio.errorDe('motivo')}>
-            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} autoFocus
+            {(p) => <input {...p} data-campo="motivo" className="control" value={motivo} ref={enfocarAlAparecer}
               onChange={(e) => setMotivo(e.target.value)} />}
           </Campo>
           <button type="button" className="boton boton-peligro boton-pequeno" disabled={envio.enviando}
@@ -184,11 +185,11 @@ const desde = (i?: IntegranteVista): FormIntegrante => ({
 })
 const cuerpo = (f: FormIntegrante) => ({ ...f, fechaNacimiento: f.fechaNacimiento || null, genero: f.genero || null })
 
-function CamposIntegrante({ valor, cambiar, errorDe }: {
+function CamposIntegrante({ valor, cambiar, errorDe }: Readonly<{
   valor: FormIntegrante
   cambiar: (v: FormIntegrante) => void
   errorDe: (...c: string[]) => string | null
-}) {
+}>) {
   const de = (k: keyof FormIntegrante) => (e: { target: { value: string } }) => cambiar({ ...valor, [k]: e.target.value })
   return (
     <div className="rejilla">
@@ -209,12 +210,12 @@ function CamposIntegrante({ valor, cambiar, errorDe }: {
   )
 }
 
-function NuevoIntegrante({ comunidadId, alRegistrar }: { comunidadId: number; alRegistrar: (i: IntegranteVista) => void }) {
+function NuevoIntegrante({ comunidadId, alRegistrar }: Readonly<{ comunidadId: number; alRegistrar: (i: IntegranteVista) => void }>) {
   const [valor, setValor] = useState(desde())
   const formulario = useRef<HTMLFormElement>(null)
   const envio = useEnvio(formulario)
 
-  async function registrar(e: FormEvent) {
+  async function registrar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(
       () => api.post<IntegranteVista>(`/api/comunidades/${comunidadId}/integrantes`, cuerpo(valor)),
@@ -228,25 +229,25 @@ function NuevoIntegrante({ comunidadId, alRegistrar }: { comunidadId: number; al
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={registrar} noValidate aria-labelledby="titulo-nuevo-integrante">
       <h2 id="titulo-nuevo-integrante" className="titulo-seccion">
-        <Plus size={24} aria-hidden="true" />
+        <PlusIcon size={24} aria-hidden="true" />
         Registrar un integrante
       </h2>
       <p className="secundario">Puede no tener cuenta; se le atribuirán actividades por su ficha.</p>
       <AvisoError>{envio.errorGeneral}</AvisoError>
       <AvisoExito>{envio.exito}</AvisoExito>
       <CamposIntegrante valor={valor} cambiar={setValor} errorDe={envio.errorDe} />
-      <BotonEnviar enviando={envio.enviando} icono={<Plus size={20} aria-hidden="true" />}>Registrar integrante</BotonEnviar>
+      <BotonEnviar enviando={envio.enviando} icono={<PlusIcon size={20} aria-hidden="true" />}>Registrar integrante</BotonEnviar>
     </form>
   )
 }
 
-function FilaIntegrante({ integrante, alCambiar }: { integrante: IntegranteVista; alCambiar: (i: IntegranteVista) => void }) {
+function FilaIntegrante({ integrante, alCambiar }: Readonly<{ integrante: IntegranteVista; alCambiar: (i: IntegranteVista) => void }>) {
   const [modo, setModo] = useState<'ver' | 'editar' | 'baja'>('ver')
   const [valor, setValor] = useState(desde(integrante))
   const ambito = useRef<HTMLLIElement>(null)
   const envio = useEnvio(ambito)
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     const r = await envio.enviar(() => api.put<IntegranteVista>(`/api/integrantes/${integrante.id}`, cuerpo(valor)),
       'Ficha actualizada.')
@@ -285,21 +286,21 @@ function FilaIntegrante({ integrante, alCambiar }: { integrante: IntegranteVista
           <AvisoError>{envio.errorGeneral}</AvisoError>
           <AvisoExito>{envio.exito}</AvisoExito>
           {modo === 'baja' ? (
-            <div className="acciones-fila" role="group" aria-label={`Confirmar la baja de ${integrante.nombre}`}>
+            <fieldset className="acciones-fila" aria-label={`Confirmar la baja de ${integrante.nombre}`}>
               <span>Ya no se le podrán atribuir actividades nuevas.</span>
               <button type="button" className="boton boton-peligro boton-pequeno" disabled={envio.enviando} onClick={darDeBaja}>
                 Confirmar baja
               </button>
               <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setModo('ver')}>Cancelar</button>
-            </div>
+            </fieldset>
           ) : (
             <div className="acciones-fila">
               <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setModo('editar')}>
-                <PencilSimple size={18} aria-hidden="true" />
+                <PencilSimpleIcon size={18} aria-hidden="true" />
                 Corregir
               </button>
               <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => setModo('baja')}>
-                <UserMinus size={18} aria-hidden="true" />
+                <UserMinusIcon size={18} aria-hidden="true" />
                 Registrar baja…
               </button>
             </div>
@@ -311,7 +312,7 @@ function FilaIntegrante({ integrante, alCambiar }: { integrante: IntegranteVista
 }
 
 /** HU-083: nombre, descripción y contacto de la comunidad. El contacto es privado: no aparece en la consulta pública. */
-function DatosComunidad({ comunidadId }: { comunidadId: number }) {
+function DatosComunidad({ comunidadId }: Readonly<{ comunidadId: number }>) {
   const [v, setV] = useState<{ nombre: string; descripcion: string; contactoResponsable: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const formulario = useRef<HTMLFormElement>(null)
@@ -326,7 +327,7 @@ function DatosComunidad({ comunidadId }: { comunidadId: number }) {
   if (error) return <AvisoError>{error}</AvisoError>
   if (!v) return <Cargando lineas={2} />
 
-  async function guardar(e: FormEvent) {
+  async function guardar(e: SubmitEvent) {
     e.preventDefault()
     await envio.enviar(() => api.put<FichaComunidad>(`/api/comunidades/${comunidadId}`, {
       nombre: v!.nombre,
@@ -338,7 +339,7 @@ function DatosComunidad({ comunidadId }: { comunidadId: number }) {
   return (
     <form ref={formulario} className="formulario seccion" onSubmit={guardar} noValidate aria-labelledby="titulo-datos-comunidad">
       <h2 id="titulo-datos-comunidad" className="titulo-seccion">
-        <IdentificationBadge size={24} aria-hidden="true" />
+        <IdentificationBadgeIcon size={24} aria-hidden="true" />
         Datos de la comunidad
       </h2>
       <AvisoError>{envio.errorGeneral}</AvisoError>
@@ -359,7 +360,7 @@ function DatosComunidad({ comunidadId }: { comunidadId: number }) {
       </div>
       <AvisoExito>{envio.exito}</AvisoExito>
       <div>
-        <BotonEnviar enviando={envio.enviando} icono={<FloppyDisk size={20} aria-hidden="true" />}>
+        <BotonEnviar enviando={envio.enviando} icono={<FloppyDiskIcon size={20} aria-hidden="true" />}>
           Guardar datos de la comunidad
         </BotonEnviar>
       </div>

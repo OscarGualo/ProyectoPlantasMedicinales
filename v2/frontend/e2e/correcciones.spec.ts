@@ -36,11 +36,15 @@ test('P-072 La última selección vence a respuestas anteriores',async({page})=>
     }
     await ruta.fulfill({response:r})
   })
+  // Se espera la llegada de la respuesta tardía (observable) en lugar de un tiempo fijo.
+  const tardia=page.waitForResponse(r=>new URL(r.url()).searchParams.get('actividad')==='SIEMBRA')
   await page.getByLabel('Actividad',{exact:true}).selectOption('SIEMBRA')
   await primera
   await page.getByLabel('Actividad',{exact:true}).selectOption('COSECHA_SEMILLAS_RAICES')
   await expect(page.getByLabel('Actividad',{exact:true})).toHaveValue('COSECHA_SEMILLAS_RAICES')
-  await page.waitForTimeout(1100)
+  await tardia
+  // Dos cuadros de animación dan a React la ocasión de aplicar (o descartar) la respuesta tardía.
+  await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
   await expect(page.getByLabel('Actividad',{exact:true})).toHaveValue('COSECHA_SEMILLAS_RAICES')
   for(const dia of await page.locator('.dia-resaltado').all()) await expect(dia).toHaveAttribute('data-fase','LUNA_MENGUANTE')
 })

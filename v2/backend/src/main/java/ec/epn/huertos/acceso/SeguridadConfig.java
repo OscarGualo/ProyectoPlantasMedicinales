@@ -44,7 +44,8 @@ public class SeguridadConfig {
     /**
      * Cookie XSRF-TOKEN legible por la SPA (patrón de Spring Security para SPA del mismo origen): cliente.ts la lee y
      * la devuelve en X-XSRF-TOKEN. No contiene credenciales: la sesión viaja en JSESSIONID, que sí es HttpOnly, y el
-     * token se rota al ingresar y cerrar sesión (P-063). Revisado para java:S3330 en docs/v2/Calidad_SonarQube_V2.
+     * token se rota al ingresar y cerrar sesión (P-063). Revisado para java:S3330 en
+     * docs/v2/Calidad_SonarQube_V2_techmOS.md.
      */
     @Bean
     CookieCsrfTokenRepository repositorioCsrf() {

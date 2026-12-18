@@ -9,8 +9,9 @@ public record ImagenValidada(byte[] contenido, String tipoMime, String sha256) {
     /** Igualdad por contenido (un arreglo se compararía por referencia). */
     @Override
     public boolean equals(Object o) {
-        return o instanceof ImagenValidada otra && Objects.equals(tipoMime, otra.tipoMime)
-                && Objects.equals(sha256, otra.sha256) && Arrays.equals(contenido, otra.contenido);
+        return o instanceof ImagenValidada(byte[] otroContenido, String otroTipo, String otroSha256)
+                && Objects.equals(tipoMime, otroTipo)
+                && Objects.equals(sha256, otroSha256) && Arrays.equals(contenido, otroContenido);
     }
 
     @Override

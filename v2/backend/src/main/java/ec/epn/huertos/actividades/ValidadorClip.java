@@ -38,9 +38,10 @@ class ValidadorClip {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof ClipValidado otro && duracionMs == otro.duracionMs
-                    && java.util.Objects.equals(sha256, otro.sha256)
-                    && java.util.Arrays.equals(contenido, otro.contenido);
+            return o instanceof ClipValidado(byte[] otroContenido, int otraDuracion, String otroSha256)
+                    && duracionMs == otraDuracion
+                    && java.util.Objects.equals(sha256, otroSha256)
+                    && java.util.Arrays.equals(contenido, otroContenido);
         }
 
         @Override

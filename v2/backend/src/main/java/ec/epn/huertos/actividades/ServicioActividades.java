@@ -1028,8 +1028,6 @@ public class ServicioActividades implements ConsultaRespaldos {
             DetalleEtapa d = detallesPorVersion.get(v.getId());
             ZoneId zona = ZoneId.of(d.getZonaHoraria());
             Etapa etapa = a.etapa();
-            CultivoVista cv = cultivo(a.getCultivoId());
-            String zonaCodigo = cv != null ? cv.zona() : huertos.zona(d.getZonaId()).map(ZonaVista::codigo).orElse(null);
             CondicionVista lunarVista = lunar.condicion(evaluaciones.get(v.getId()), etapa, v.getFechaHecho(), zona,
                     d.getParteCosechada()).map(c -> new CondicionVista("Condición lunar", c.condicion().resultado().name(),
                     c.condicion().fase() == null ? null : c.condicion().fase().etiqueta(), c.condicion().codigo(),
@@ -1056,14 +1054,15 @@ public class ServicioActividades implements ConsultaRespaldos {
                 }
             }
             condiciones.addAll(declaradas(etapa, d));
-            return armar(a, v, d, cv, zonaCodigo, lunarVista, condiciones, vs);
+            return armar(a, v, d, lunarVista, condiciones, vs);
         }
 
-        private ActividadVista armar(Actividad a, ActividadVersion v, DetalleEtapa d, CultivoVista cv,
-                                     String zonaCodigo, CondicionVista lunarVista, List<CondicionVista> condiciones,
-                                     List<VinculoVista> vs) {
+        private ActividadVista armar(Actividad a, ActividadVersion v, DetalleEtapa d, CondicionVista lunarVista,
+                                     List<CondicionVista> condiciones, List<VinculoVista> vs) {
             Etapa etapa = a.etapa();
             ZoneId zona = ZoneId.of(d.getZonaHoraria());
+            CultivoVista cv = cultivo(a.getCultivoId());
+            String zonaCodigo = cv != null ? cv.zona() : huertos.zona(d.getZonaId()).map(ZonaVista::codigo).orElse(null);
             Long clipId = clipPorVersion.get(v.getId());
             return new ActividadVista(a.getId(), etapa, etapa.etiqueta(), a.getHuertoId(), a.getCultivoId(),
                     cv == null ? null : cv.planta(), d.getZonaId(), zonaCodigo, v.getNumero(), v.getNumero() > 1,

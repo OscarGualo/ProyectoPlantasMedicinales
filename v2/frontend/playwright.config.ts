@@ -34,7 +34,7 @@ export default defineConfig({
   webServer: [
     {
       command: windows
-        ? '.\\mvnw.cmd -q spring-boot:run -Dspring-boot.run.profiles=e2e'
+        ? String.raw`.\mvnw.cmd -q spring-boot:run -Dspring-boot.run.profiles=e2e`
         : './mvnw -q spring-boot:run -Dspring-boot.run.profiles=e2e',
       cwd: '../backend',
       url: `${API}/api/sesion`,

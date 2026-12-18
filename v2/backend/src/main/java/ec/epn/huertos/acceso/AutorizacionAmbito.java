@@ -33,23 +33,18 @@ public class AutorizacionAmbito {
     /** Cuenta de la sesión, activa; sin sesión o con la cuenta desactivada, MSG-02. */
     @Transactional(readOnly = true)
     public LiderSesion actor() {
-        LiderSesion actor = UsuarioActual.requerido();
-        if (!cuentaActiva(actor.id())) {
-            throw ErrorNegocio.de(Mensaje.MSG_02);
-        }
-        return actor;
+        return actorActivo();
     }
 
     @Transactional(readOnly = true)
     public boolean cuentaActiva(Long usuarioId) {
-        return usuarios.findById(usuarioId).map(Usuario::isActivo).orElse(false);
+        return activa(usuarioId);
     }
 
     /** Asignaciones vigentes de una cuenta en este instante. */
     @Transactional(readOnly = true)
     public List<Asignacion> vigentesDe(Long usuarioId) {
-        Instant ahora = reloj.instant();
-        return asignaciones.sinRevocarDe(usuarioId).stream().filter(a -> a.vigenteEn(ahora)).toList();
+        return vigentes(usuarioId);
     }
 
     /** ¿La cuenta tiene un liderazgo vigente que cubre el huerto (por huerto o por su comunidad)? */
@@ -139,8 +134,7 @@ public class AutorizacionAmbito {
     /** Alguna asignación vigente del permiso, en cualquier ámbito (por ejemplo, abrir la bandeja del MSP). */
     @Transactional(readOnly = true)
     public Asignacion exigirPermiso(Permiso permiso) {
-        LiderSesion actor = actorActivo();
-        return buscar(actor.id(), a -> a.getPermiso() == permiso).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+        return permisoVigente(permiso);
     }
 
     /**
@@ -261,7 +255,7 @@ public class AutorizacionAmbito {
     }
 
     private Optional<Asignacion> buscar(Long usuarioId, Predicate<Asignacion> condicion) {
-        if (!cuentaActiva(usuarioId)) {
+        if (!activa(usuarioId)) {
             return Optional.empty();
         }
         Instant ahora = reloj.instant();

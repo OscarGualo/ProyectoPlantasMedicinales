@@ -20,13 +20,15 @@ import javax.sql.DataSource;
 @RequiredArgsConstructor
 class RestauracionE2eController {
 
+    private static final String GUION = "e2e/datos-prueba.sql";
+
     private final DataSource dataSource;
     private final ApplicationEventPublisher eventos;
 
     @PostMapping("/api/publico/e2e/restaurar")
     ResponseEntity<Void> restaurar() {
-        new ResourceDatabasePopulator(new ClassPathResource("e2e/datos-prueba.sql")).execute(dataSource);
-        eventos.publishEvent(new DatosPruebaRestaurados());
+        new ResourceDatabasePopulator(new ClassPathResource(GUION)).execute(dataSource);
+        eventos.publishEvent(new DatosPruebaRestaurados(GUION));
         return ResponseEntity.noContent().build();
     }
 }

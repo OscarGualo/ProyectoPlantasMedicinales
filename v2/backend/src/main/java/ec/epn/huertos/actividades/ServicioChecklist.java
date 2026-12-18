@@ -54,6 +54,10 @@ class ServicioChecklist {
 
     @Transactional(readOnly = true)
     public Optional<Estado> estado(Contexto c) {
+        return estadoDe(c);
+    }
+
+    private Optional<Estado> estadoDe(Contexto c) {
         if (c.listaVersionId() == null) {
             return Optional.empty();
         }
@@ -98,7 +102,7 @@ class ServicioChecklist {
      */
     @Transactional
     public RevisionChecklist revisar(Contexto c, List<ResultadoSolicitado> pedidos, Long actor, Instant t) {
-        Estado actual = estado(c).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_38));
+        Estado actual = estadoDe(c).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_38));
         Map<String, ResultadoSolicitado> porCodigo = pedidos == null ? Map.of() : pedidos.stream()
                 .filter(p -> p != null && p.codigo() != null)
                 .collect(Collectors.toMap(ResultadoSolicitado::codigo, Function.identity(), (a, b) -> b));
@@ -139,7 +143,7 @@ class ServicioChecklist {
      */
     @Transactional
     public void arrastrar(Contexto anterior, Contexto nuevo, Set<String> afectados, Long actor, Instant t) {
-        Optional<Estado> previo = estado(anterior);
+        Optional<Estado> previo = estadoDe(anterior);
         if (previo.isEmpty() || previo.get().revision() == null || nuevo.listaVersionId() == null) {
             return;
         }

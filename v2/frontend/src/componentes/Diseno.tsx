@@ -47,7 +47,7 @@ export function Diseno() {
     setErrorSalida(null)
     try {
       await cerrar()
-      navegar('/')
+      await navegar('/')
     } catch {
       setErrorSalida('No se confirmó el cierre de sesión. Revisa tu conexión y vuelve a intentarlo.')
     } finally {

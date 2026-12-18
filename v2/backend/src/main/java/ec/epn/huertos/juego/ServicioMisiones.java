@@ -98,7 +98,7 @@ public class ServicioMisiones {
     public ProgresoVista iniciar(Long misionId, Long huertoId) {
         LiderSesion yo = exigirParticipante(huertoId);
         iniciado(yo.id(), misionVigente(misionId), huertoId);
-        return progreso(huertoId);
+        return progresoDe(huertoId);
     }
 
     /**
@@ -154,12 +154,16 @@ public class ServicioMisiones {
         if (!abierta) {
             contribuciones.saveAndFlush(new Contribucion(p.getId(), hitoId, integrante, reloj.instant()));
         }
-        return progreso(hito.getHuertoId());
+        return progresoDe(hito.getHuertoId());
     }
 
     /** HU-037: progreso propio en el huerto elegido (o el primero de sus comunidades). */
     @Transactional(readOnly = true)
     public ProgresoVista progreso(Long huertoId) {
+        return progresoDe(huertoId);
+    }
+
+    private ProgresoVista progresoDe(Long huertoId) {
         LiderSesion yo = acceso.actor();
         List<HuertoOpcion> huertos = huertosDe(yo.id());
         Campana c = campanas.vigente();

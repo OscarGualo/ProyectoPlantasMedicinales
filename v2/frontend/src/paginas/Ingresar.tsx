@@ -26,7 +26,7 @@ export function Ingresar() {
     try {
       const nueva = await iniciar(usuario, contrasena)
       const desde = (ubicacion.state as { desde?: string } | null)?.desde
-      navegar(desde && puedeAbrir(nueva, desde) ? desde : inicioDe(nueva), { replace: true })
+      await navegar(desde && puedeAbrir(nueva, desde) ? desde : inicioDe(nueva), { replace: true })
     } catch (err) {
       setError(mensajeDe(err)) // MSG-01 sin indicar cuál dato es incorrecto, o MSG-49 con la espera
     } finally {

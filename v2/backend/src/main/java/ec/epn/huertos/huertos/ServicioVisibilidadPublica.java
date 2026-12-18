@@ -5,9 +5,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -39,6 +41,10 @@ public class ServicioVisibilidadPublica {
     /** Cierra la publicación abierta con su causa. Devuelve si había una (el huerto deja de ser público). */
     @Transactional
     public boolean cerrar(Long huertoId, CausaRetiro causa) {
+        return cerrarAbierta(huertoId, causa);
+    }
+
+    private boolean cerrarAbierta(Long huertoId, CausaRetiro causa) {
         Optional<PublicacionHuerto> abierta = publicaciones.findByHuertoIdAndRetiradaEnIsNull(huertoId);
         abierta.ifPresent(p -> {
             p.retirar(causa, reloj.instant());
@@ -47,21 +53,29 @@ public class ServicioVisibilidadPublica {
         return abierta.isPresent();
     }
 
-    /** RV2-03.2: la revocación del MSP retira el huerto en la misma transacción que la registra. */
+    /**
+     * RV2-03.2: la revocación del MSP retira el huerto en la misma transacción que la registra. MANDATORY exige esa
+     * transacción: sin ella no se podría garantizar que revocación y retiro queden juntos (RC-I2-14).
+     */
     @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
     public void alRevocarValidacion(ValidacionHuertoRevocada evento) {
-        cerrar(evento.huertoId(), CausaRetiro.VALIDACION_REVOCADA);
+        cerrarAbierta(evento.huertoId(), CausaRetiro.VALIDACION_REVOCADA);
     }
 
     /** Condición común de las vistas públicas (RF-093): se evalúa en cada lectura. */
     @Transactional(readOnly = true)
     public boolean esPublico(Long huertoId) {
-        return revisionPublicada(huertoId).isPresent();
+        return revisionExpuesta(huertoId).isPresent();
     }
 
     /** Revisión expuesta del huerto, si es público. */
     @Transactional(readOnly = true)
     public Optional<Long> revisionPublicada(Long huertoId) {
+        return revisionExpuesta(huertoId);
+    }
+
+    private Optional<Long> revisionExpuesta(Long huertoId) {
         return jdbc.sql("SELECT revision_huerto_id FROM huerto_publico WHERE huerto_id = :id")
                 .param("id", huertoId)
                 .query(Long.class)
@@ -70,7 +84,7 @@ public class ServicioVisibilidadPublica {
 
     /** Huertos públicos en este momento (elegibles para el ranking, RV2-17.3). */
     @Transactional(readOnly = true)
-    public java.util.List<Long> huertosPublicos() {
+    public List<Long> huertosPublicos() {
         return jdbc.sql("SELECT huerto_id FROM huerto_publico ORDER BY huerto_id").query(Long.class).list();
     }
 }

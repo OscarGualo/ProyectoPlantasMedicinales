@@ -113,6 +113,10 @@ public class ServicioCuentas {
     /** Versión vigente del documento que la cuenta todavía no aceptó, si la hay. */
     @Transactional(readOnly = true)
     public Optional<DocumentoVersion> aceptacionPendiente(Long usuarioId, TipoDocumento tipo) {
+        return pendienteDe(usuarioId, tipo);
+    }
+
+    private Optional<DocumentoVersion> pendienteDe(Long usuarioId, TipoDocumento tipo) {
         DocumentoVersion vigente = vigente(tipo);
         return aceptaciones.existsByUsuarioIdAndDocumentoVersionId(usuarioId, vigente.getId())
                 ? Optional.empty() : Optional.of(vigente);
@@ -121,7 +125,7 @@ public class ServicioCuentas {
     @Transactional(readOnly = true)
     public List<DocumentoVista> pendientes(Long usuarioId) {
         return Arrays.stream(TipoDocumento.values())
-                .flatMap(t -> aceptacionPendiente(usuarioId, t).stream())
+                .flatMap(t -> pendienteDe(usuarioId, t).stream())
                 .map(DocumentoVista::de)
                 .toList();
     }
@@ -133,7 +137,7 @@ public class ServicioCuentas {
     @Transactional(readOnly = true)
     public void exigirAceptacionVigente(Long usuarioId, Collection<TipoDocumento> tipos) {
         for (TipoDocumento tipo : TipoDocumento.values()) {
-            if (tipos.contains(tipo) && aceptacionPendiente(usuarioId, tipo).isPresent()) {
+            if (tipos.contains(tipo) && pendienteDe(usuarioId, tipo).isPresent()) {
                 throw ErrorNegocio.de(Mensaje.MSG_45, tipo.nombre());
             }
         }

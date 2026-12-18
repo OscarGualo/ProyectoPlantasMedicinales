@@ -12,6 +12,7 @@ import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -54,7 +55,7 @@ class ValidadorEtapa {
                 d.put("ritual", texto(entrada, "ritual", "Ritual de producción", false));
                 d.put("horaRitual", hora(entrada, "horaRitual", "Hora del ritual"));
                 d.put("origenMaterial", texto(entrada, "origenMaterial", "Origen del material de propagación", false));
-                d.put("senaleticaColocada", logico(entrada, "senaleticaColocada"));
+                d.put("senaleticaColocada", logico(entrada, "senaleticaColocada").orElse(null));
             }
             case CUIDADO -> {
                 String tipo = opcion(entrada, "tipo", "Tipo de cuidado", CUIDADOS, true);
@@ -73,7 +74,7 @@ class ValidadorEtapa {
                     throw ErrorNegocio.campoObligatorio("Parte cosechada", "parteCosechada");
                 }
                 d.put("ritualGratitud", texto(entrada, "ritualGratitud", "Ritual de gratitud", false));
-                d.put("sinHumedad", logico(entrada, "sinHumedad"));
+                d.put("sinHumedad", logico(entrada, "sinHumedad").orElse(null));
             }
             case LIMPIEZA -> {
                 d.put("procedimiento", texto(entrada, "procedimiento", "Procedimiento de limpieza", true));
@@ -88,8 +89,8 @@ class ValidadorEtapa {
                 d.put("inicio", inicio.toString());
                 d.put("fin", fin == null ? null : fin.toString());
                 d.put("lugar", texto(entrada, "lugar", "Lugar del secado", false));
-                d.put("sombra", logico(entrada, "sombra"));
-                d.put("techo", logico(entrada, "techo"));
+                d.put("sombra", logico(entrada, "sombra").orElse(null));
+                d.put("techo", logico(entrada, "techo").orElse(null));
                 d.put("ventilacion", texto(entrada, "ventilacion", "Ventilación", false));
             }
             case EMPAQUETADO -> {
@@ -148,12 +149,13 @@ class ValidadorEtapa {
         return normal;
     }
 
-    private static Boolean logico(Map<String, Object> m, String clave) {
+    /** Dato lógico opcional: vacío si no se informó (se guarda como ausente, no como falso). */
+    private static Optional<Boolean> logico(Map<String, Object> m, String clave) {
         Object v = m.get(clave);
         if (v == null) {
-            return null;
+            return Optional.empty();
         }
-        return v instanceof Boolean b ? b : Boolean.parseBoolean(String.valueOf(v));
+        return Optional.of(v instanceof Boolean b ? b : Boolean.parseBoolean(String.valueOf(v)));
     }
 
     private static String hora(Map<String, Object> m, String clave, String etiqueta) {

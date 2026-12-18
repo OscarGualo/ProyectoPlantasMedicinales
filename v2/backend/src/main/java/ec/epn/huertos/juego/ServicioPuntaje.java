@@ -35,6 +35,7 @@ import ec.epn.huertos.juego.JuegoDtos.TableroVista;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -133,14 +134,14 @@ public class ServicioPuntaje implements ConsultaPuntaje {
         Map<Long, RevisionHecho> usados = ciclo.revisiones(versiones.findByHitoIdInOrderByRespaldoIdAscNumeroAsc(
                 List.of(hito.getId())).stream().map(RespaldoVersion::getHechoCompletitudId).toList());
         if (usados.values().stream().anyMatch(x -> x.actividadId().equals(s.actividadId()))) {
-            return tableroPrivado(huertoId, c.getId());
+            return tablero(huertoId, c.getId());
         }
         Instantanea antes = carga.deHuerto(c.getId(), huertoId);
         Respaldo r = respaldos.saveAndFlush(new Respaldo(hito.getId(), lider.id(), reloj.instant()));
         RespaldoVersion v = crearVersion(r, 1, c, m, h);
         recalcular(c, huertoId, antes, new Operacion(UUID.randomUUID(), lider.id(), null,
                 "Respaldo registrado con el hecho " + s.actividadId(), v.getId(), null));
-        return tableroPrivado(huertoId, c.getId());
+        return tablero(huertoId, c.getId());
     }
 
     private RespaldoVersion crearVersion(Respaldo r, int numero, Campana c, MisionCampana m, HechoRespaldo h) {
@@ -176,7 +177,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
         MisionCampana m = misiones.findById(hito.getMisionCampanaId()).orElseThrow();
         Campana c = campanas.findById(m.getCampanaId()).orElseThrow();
         if (confirmaciones.findByRespaldoVersionId(v.getId()).isPresent()) {
-            return new ResultadoConfirmacion(false, Mensaje.MSG_39.texto(), tableroPrivado(hito.getHuertoId(),
+            return new ResultadoConfirmacion(false, Mensaje.MSG_39.texto(), tablero(hito.getHuertoId(),
                     c.getId()));
         }
         if (v.getCondicionCalculada() != CondicionRespaldo.COMPLETA) {
@@ -188,7 +189,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
         recalcular(c, hito.getHuertoId(), antes, new Operacion(UUID.randomUUID(), lider.id(),
                 CausaAjuste.RESPALDO_CONFIRMADO, "Respaldo confirmado por el líder (versión " + v.getNumero() + ")",
                 v.getId(), null));
-        return new ResultadoConfirmacion(true, Mensaje.MSG_39.texto(), tableroPrivado(hito.getHuertoId(),
+        return new ResultadoConfirmacion(true, Mensaje.MSG_39.texto(), tablero(hito.getHuertoId(),
                 c.getId()));
     }
 
@@ -200,6 +201,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      * nota de seguimiento), el respaldo y su decisión siguen vigentes.
      */
     @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
     public void alActualizarHecho(HechoActualizado ev) {
         Set<Long> ids = new HashSet<>(versiones.respaldosQueUsan(ciclo.revisionesDe(ev.actividadId())));
         if (ev.cultivoId() != null) {
@@ -263,10 +265,14 @@ public class ServicioPuntaje implements ConsultaPuntaje {
         return guardadas.equals(nueva.referencias());
     }
 
-    /** Figura 31: M4 publica la decisión del MSP y el puntaje del hito se recalcula en la misma transacción. */
+    /**
+     * Figura 31: M4 publica la decisión del MSP y el puntaje del hito se recalcula en la misma transacción. Con
+     * MANDATORY, un publicador sin transacción falla en lugar de dejar la decisión sin sus ajustes (RC-I2-14).
+     */
     @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
     public void alDecidirHito(DecisionHitoRegistrada ev) {
-        recalcular(ev.hitoId(), CausaAjuste.deDecision(ev.resultado()));
+        recalcularHito(ev.hitoId(), CausaAjuste.deDecision(ev.resultado()));
     }
 
     /**
@@ -275,6 +281,10 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      */
     @Transactional
     public List<AjustePuntaje> recalcular(Long hitoId, CausaAjuste causa) {
+        return recalcularHito(hitoId, causa);
+    }
+
+    private List<AjustePuntaje> recalcularHito(Long hitoId, CausaAjuste causa) {
         HitoHuerto hito = hitos.bloquear(hitoId).orElseThrow();
         MisionCampana m = misiones.findById(hito.getMisionCampanaId()).orElseThrow();
         Campana c = campanas.findById(m.getCampanaId()).orElseThrow();
@@ -330,8 +340,31 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      */
     @Transactional(readOnly = true)
     public TableroVista tableroPrivado(Long huertoId, Long campanaId) {
+        return tablero(huertoId, campanaId);
+    }
+
+    /** Datos de la campaña que comparten las filas del tablero privado. */
+    private record DatosTablero(Campana campana, Long huertoId, ZoneId zona, Instantanea snap,
+                                Map<Long, HitoHuerto> hitoPorMision, List<HechoVista> hechos,
+                                List<Contribucion> contribuciones, Map<Long, DecisionContribucion> ultimas,
+                                Map<Long, ProgresoMision> progresos, Map<Long, String> integrantes,
+                                Map<Long, RevisionHecho> revisiones) {
+    }
+
+    private TableroVista tablero(Long huertoId, Long campanaId) {
         acceso.exigirLiderazgoHuerto(huertoId, Mensaje.MSG_47);
         Campana c = campanasVistas.porId(campanaId);
+        DatosTablero datos = datosTablero(c, huertoId);
+        List<MisionTablero> filas = new ArrayList<>();
+        for (MisionCampana m : campanasVistas.misiones(c)) {
+            filas.add(filaMision(datos, m));
+        }
+        Instantanea snap = datos.snap();
+        return new TableroVista(huertoId, campanasVistas.vista(c), snap.privado(huertoId), snap.publico(huertoId),
+                visibilidad.esPublico(huertoId), filas, historial(snap, null));
+    }
+
+    private DatosTablero datosTablero(Campana c, Long huertoId) {
         Instantanea snap = carga.deHuerto(c.getId(), huertoId);
         ZoneId zona = acceso.zonaHorariaHuerto(huertoId);
         LocalDate hoy = LocalDate.ofInstant(reloj.instant(), zona);
@@ -353,48 +386,63 @@ public class ServicioPuntaje implements ConsultaPuntaje {
                 .map(Contribucion::getIntegranteId).collect(Collectors.toSet()));
         Map<Long, RevisionHecho> revisiones = ciclo.revisiones(snap.versionesPorRespaldo().values().stream()
                 .flatMap(List::stream).map(RespaldoVersion::getHechoCompletitudId).collect(Collectors.toSet()));
+        return new DatosTablero(c, huertoId, zona, snap, hitoPorMision, hechos, cs, ultimas, progresosPorId,
+                integrantes, revisiones);
+    }
 
-        List<MisionTablero> filas = new ArrayList<>();
-        for (MisionCampana m : campanasVistas.misiones(c)) {
-            Criterios cr = campanasVistas.criterios(m);
-            HitoHuerto hito = hitoPorMision.get(m.getId());
-            Instantanea.EstadoHito estado = hito == null ? null : snap.estado(hito.getId());
-            Set<Long> usados = new HashSet<>();
-            List<RespaldoVista> rs = new ArrayList<>();
-            if (estado != null) {
-                for (Instantanea.EstadoRespaldo er : estado.respaldos()) {
-                    RespaldoVersion v = er.vigente();
-                    RevisionHecho hv = revisiones.get(v.getHechoCompletitudId());
-                    usados.add(hv.actividadId());
-                    rs.add(new RespaldoVista(er.respaldo().getId(), v.getNumero(), v.getCondicionCalculada().name(),
-                            detalle(c, m, cr, v, hv, huertoId), er.confirmacion() != null, er.verificacion().name(),
-                            er.decision() == null ? null : er.decision().getMotivo(), hv.actividadId(), hv.etapa(),
-                            LocalDate.ofInstant(hv.fechaHecho(), zona).toString(), hv.numero(),
-                            er.confirmacion() == null && v.getCondicionCalculada() == CondicionRespaldo.COMPLETA));
-                }
-            }
-            List<HechoCandidato> candidatos = hechos.stream().filter(x -> x.etapa().name().equals(cr.etapa()))
-                    .map(x -> new HechoCandidato(x.actividadId(), x.fecha(), detalleHecho(x),
-                            usados.contains(x.actividadId()))).toList();
-            List<ContribucionVista> contribs = hito == null ? List.of() : cs.stream()
-                    .filter(x -> x.getHitoId().equals(hito.getId()))
-                    .map(x -> {
-                        DecisionContribucion d = ultimas.get(x.getId());
-                        ProgresoMision p = progresosPorId.get(x.getProgresoMisionId());
-                        return new ContribucionVista(x.getId(), integrantes.get(x.getIntegranteId()),
-                                EstadoContribucion.de(d).name(), x.getSolicitadaEn(),
-                                p.getActividadEducativaCompletadaEn() != null, d == null ? null : d.getMotivo(),
-                                progreso.talentosDe(p.getUsuarioId(), c.getId()).stream().anyMatch(t -> t.vigente()
-                                        && t.getCodigoTalento().equals(cr.talento().codigo())));
-                    }).toList();
-            Situacion s = estado == null ? Situacion.SIN_RESPALDO : estado.situacion();
-            filas.add(new MisionTablero(campanasVistas.vista(m), hito == null ? null : hito.getId(), s.name(),
-                    s.etiqueta(), estado == null ? 0 : estado.puntosPrivados(),
-                    estado == null ? 0 : estado.puntosPublicos(), mensaje(s, estado), siguientePaso(s, candidatos),
-                    rs, candidatos, contribs));
+    private MisionTablero filaMision(DatosTablero datos, MisionCampana m) {
+        Criterios cr = campanasVistas.criterios(m);
+        HitoHuerto hito = datos.hitoPorMision().get(m.getId());
+        Instantanea.EstadoHito estado = hito == null ? null : datos.snap().estado(hito.getId());
+        Set<Long> usados = new HashSet<>();
+        List<RespaldoVista> rs = estado == null ? List.of() : respaldosVista(datos, m, cr, estado, usados);
+        List<HechoCandidato> candidatos = datos.hechos().stream().filter(x -> x.etapa().name().equals(cr.etapa()))
+                .map(x -> new HechoCandidato(x.actividadId(), x.fecha(), detalleHecho(x),
+                        usados.contains(x.actividadId()))).toList();
+        List<ContribucionVista> contribs = hito == null ? List.of() : contribucionesVista(datos, hito, cr);
+        Situacion s = estado == null ? Situacion.SIN_RESPALDO : estado.situacion();
+        int puntosPrivados = estado == null ? 0 : estado.puntosPrivados();
+        int puntosPublicos = estado == null ? 0 : estado.puntosPublicos();
+        return new MisionTablero(campanasVistas.vista(m), hito == null ? null : hito.getId(), s.name(),
+                s.etiqueta(), puntosPrivados, puntosPublicos, mensaje(s, estado), siguientePaso(s, candidatos),
+                rs, candidatos, contribs);
+    }
+
+    /** Respaldos vigentes del hito; anota en {@code usados} los hechos que ya forman un respaldo. */
+    private List<RespaldoVista> respaldosVista(DatosTablero datos, MisionCampana m, Criterios cr,
+                                               Instantanea.EstadoHito estado, Set<Long> usados) {
+        List<RespaldoVista> rs = new ArrayList<>();
+        for (Instantanea.EstadoRespaldo er : estado.respaldos()) {
+            RespaldoVersion v = er.vigente();
+            RevisionHecho hv = datos.revisiones().get(v.getHechoCompletitudId());
+            usados.add(hv.actividadId());
+            String motivoDecision = er.decision() == null ? null : er.decision().getMotivo();
+            boolean confirmable = er.confirmacion() == null
+                    && v.getCondicionCalculada() == CondicionRespaldo.COMPLETA;
+            rs.add(new RespaldoVista(er.respaldo().getId(), v.getNumero(), v.getCondicionCalculada().name(),
+                    detalle(datos.campana(), m, cr, v, hv, datos.huertoId()), er.confirmacion() != null,
+                    er.verificacion().name(), motivoDecision, hv.actividadId(), hv.etapa(),
+                    LocalDate.ofInstant(hv.fechaHecho(), datos.zona()).toString(), hv.numero(), confirmable));
         }
-        return new TableroVista(huertoId, campanasVistas.vista(c), snap.privado(huertoId), snap.publico(huertoId),
-                visibilidad.esPublico(huertoId), filas, historial(snap, null));
+        return rs;
+    }
+
+    private List<ContribucionVista> contribucionesVista(DatosTablero datos, HitoHuerto hito, Criterios cr) {
+        return datos.contribuciones().stream()
+                .filter(x -> x.getHitoId().equals(hito.getId()))
+                .map(x -> contribucionVista(datos, x, cr))
+                .toList();
+    }
+
+    private ContribucionVista contribucionVista(DatosTablero datos, Contribucion x, Criterios cr) {
+        DecisionContribucion d = datos.ultimas().get(x.getId());
+        ProgresoMision p = datos.progresos().get(x.getProgresoMisionId());
+        String motivo = d == null ? null : d.getMotivo();
+        boolean conTalento = progreso.talentosDe(p.getUsuarioId(), datos.campana().getId()).stream()
+                .anyMatch(t -> t.vigente() && t.getCodigoTalento().equals(cr.talento().codigo()));
+        return new ContribucionVista(x.getId(), datos.integrantes().get(x.getIntegranteId()),
+                EstadoContribucion.de(d).name(), x.getSolicitadaEn(),
+                p.getActividadEducativaCompletadaEn() != null, motivo, conTalento);
     }
 
     /**
@@ -472,7 +520,7 @@ public class ServicioPuntaje implements ConsultaPuntaje {
     @Override
     @Transactional(readOnly = true)
     public List<FilaRanking> rankingPublico(Long campanaId) {
-        return ranking(campanaId).huertos();
+        return rankingDe(campanaId).huertos();
     }
 
     /**
@@ -481,6 +529,10 @@ public class ServicioPuntaje implements ConsultaPuntaje {
      */
     @Transactional(readOnly = true)
     public RankingVista ranking(Long campanaId) {
+        return rankingDe(campanaId);
+    }
+
+    private RankingVista rankingDe(Long campanaId) {
         Campana c = campanasVistas.porId(campanaId);
         Instantanea snap = carga.deCampana(c.getId());
         Map<Long, String> comunidades = new HashMap<>();

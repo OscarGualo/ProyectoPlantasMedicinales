@@ -306,7 +306,7 @@ public class ServicioActividades implements ConsultaRespaldos {
     /** HU-016 (contrato de V1, siembra): fecha y foto opcionales con motivo. */
     @Transactional
     public Registro corregirSiembra(Long actividadId, CorreccionSolicitud s, MultipartFile foto) {
-        return corregir(actividadId, new CorreccionActividad(s == null ? null : s.fechaHecho(),
+        return aplicarCorreccion(actividadId, new CorreccionActividad(s == null ? null : s.fechaHecho(),
                 s == null ? null : s.motivo(), s == null ? null : s.versionBase(), null, null, null,
                 s == null ? null : s.claveEnvio()), foto);
     }
@@ -318,6 +318,10 @@ public class ServicioActividades implements ConsultaRespaldos {
      */
     @Transactional
     public Registro corregir(Long actividadId, CorreccionActividad c, MultipartFile foto) {
+        return aplicarCorreccion(actividadId, c, foto);
+    }
+
+    private Registro aplicarCorreccion(Long actividadId, CorreccionActividad c, MultipartFile foto) {
         Actividad a = actividadPropia(actividadId);
         LiderSesion lider = acceso.actor();
         String motivo = limpio(c == null ? null : c.motivo());
@@ -511,6 +515,10 @@ public class ServicioActividades implements ConsultaRespaldos {
     /** Bitácora del cultivo: siembras (contrato de V1) y todos los hechos vigentes de sus etapas (HU-017). */
     @Transactional(readOnly = true)
     public BitacoraVista bitacora(Long cultivoId) {
+        return bitacoraDe(cultivoId);
+    }
+
+    private BitacoraVista bitacoraDe(Long cultivoId) {
         Long huertoId = cultivos.huertoDe(cultivoId).orElse(null);
         acceso.actor();
         if (huertoId == null) {
@@ -558,7 +566,7 @@ public class ServicioActividades implements ConsultaRespaldos {
     /** HU-082: fotos vigentes de las etapas de un cultivo propio, con etapa y fecha, de la más antigua a la reciente. */
     @Transactional(readOnly = true)
     public List<FotoEvidencia> fotosDeCultivo(Long cultivoId) {
-        BitacoraVista b = bitacora(cultivoId);
+        BitacoraVista b = bitacoraDe(cultivoId);
         return b.actividades().stream().sorted(Comparator.comparing(ActividadVista::fechaHecho))
                 .map(x -> new FotoEvidencia(x.id(), x.version(), x.etapa(), x.etapaEtiqueta(), x.fechaHechoLocal(),
                         x.planta(), x.zona(), x.fotoId(), x.fotoUrl(), x.fotoPublica()))
@@ -602,6 +610,10 @@ public class ServicioActividades implements ConsultaRespaldos {
     @Transactional(readOnly = true)
     public List<ActividadDtos.NotaVista> notas(Long actividadId) {
         actividadPropia(actividadId);
+        return notasDe(actividadId);
+    }
+
+    private List<ActividadDtos.NotaVista> notasDe(Long actividadId) {
         return jdbc.sql("""
                         SELECT n.id, n.contenido, u.nombre, n.creada_en FROM nota_actividad n
                           JOIN usuario u ON u.id = n.autor_id WHERE n.actividad_id = :a
@@ -628,7 +640,7 @@ public class ServicioActividades implements ConsultaRespaldos {
                         INSERT INTO nota_actividad (actividad_id, contenido, autor_id, creada_en)
                         VALUES (:a, :c, :u, :t)""").param("a", actividadId).param("c", contenido)
                 .param("u", acceso.actor().id()).param("t", java.sql.Timestamp.from(reloj.instant())).update();
-        return notas(actividadId);
+        return notasDe(actividadId);
     }
 
     /**

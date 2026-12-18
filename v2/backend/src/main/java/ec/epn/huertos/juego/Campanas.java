@@ -35,14 +35,18 @@ class Campanas {
     /** Campaña que incluye el instante actual; si ninguna, la más reciente (consulta de resultados). */
     @Transactional(readOnly = true)
     Campana vigente() {
-        return campanas.vigentesEn(reloj.instant()).stream().findFirst()
-                .or(() -> campanas.todas().stream().findFirst())
-                .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
+        return vigenteAhora();
     }
 
     @Transactional(readOnly = true)
     Campana porId(Long id) {
-        return id == null ? vigente() : campanas.findById(id).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
+        return id == null ? vigenteAhora() : campanas.findById(id).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
+    }
+
+    private Campana vigenteAhora() {
+        return campanas.vigentesEn(reloj.instant()).stream().findFirst()
+                .or(() -> campanas.todas().stream().findFirst())
+                .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_14));
     }
 
     Criterios criterios(MisionCampana m) {

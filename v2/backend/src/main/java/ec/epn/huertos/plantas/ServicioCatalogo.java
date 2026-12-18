@@ -72,6 +72,10 @@ public class ServicioCatalogo implements ConsultaCatalogo {
     @Override
     @Transactional(readOnly = true)
     public Optional<FichaCatalogoVersion> version(Long fichaVersionId) {
+        return versionDe(fichaVersionId);
+    }
+
+    private Optional<FichaCatalogoVersion> versionDe(Long fichaVersionId) {
         return fichaVersionId == null ? Optional.empty() : versiones.findById(fichaVersionId);
     }
 
@@ -85,7 +89,7 @@ public class ServicioCatalogo implements ConsultaCatalogo {
     @Override
     @Transactional(readOnly = true)
     public Optional<FichaVista> vistaVersion(Long fichaVersionId) {
-        return version(fichaVersionId).map(v -> FichaVista.de(raices.findById(v.getCatalogoCodigo()).orElseThrow(), v,
+        return versionDe(fichaVersionId).map(v -> FichaVista.de(raices.findById(v.getCatalogoCodigo()).orElseThrow(), v,
                 fuentes.findById(v.getFuenteId()).orElse(null), null));
     }
 

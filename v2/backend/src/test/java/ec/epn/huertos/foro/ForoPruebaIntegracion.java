@@ -211,7 +211,10 @@ class ForoPruebaIntegracion extends PruebaIntegracion {
                 .isEqualTo("Tu aporte requiere cambios: " + motivo + ".");
         assertThat(this.<Boolean>uno(mios, "$.aportes[?(@.id == " + rechazado + ")].visible")).isFalse();
         List<Number> ids = JsonPath.read(mios, "$.aportes[*].id");
-        assertThat(ids.stream().map(Number::longValue).toList()).doesNotContain(ajena);
+        assertThat(ids.stream().map(Number::longValue).toList())
+                .isNotEmpty()
+                .contains(pendiente, rechazado)
+                .doesNotContain(ajena);
 
         // El rechazado se corrige con una nueva versión que vuelve a la bandeja del líder.
         editar(p1, rechazado, 1, "Infusión de manzanilla", "Así preparamos la infusión, según la ficha del MSP.")

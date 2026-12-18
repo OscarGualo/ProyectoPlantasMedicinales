@@ -39,12 +39,16 @@ class CargaInstantanea {
 
     @Transactional(readOnly = true)
     Instantanea deHuerto(Long campanaId, Long huertoId) {
-        return deHuerto(campanaId, huertoId, null);
+        return delHuerto(campanaId, huertoId, null);
     }
 
     /** Estado del huerto sin contar una decisión del MSP: el «antes» de recalcular tras esa decisión. */
     @Transactional(readOnly = true)
     Instantanea deHuerto(Long campanaId, Long huertoId, Long sinDecisionId) {
+        return delHuerto(campanaId, huertoId, sinDecisionId);
+    }
+
+    private Instantanea delHuerto(Long campanaId, Long huertoId, Long sinDecisionId) {
         List<MisionCampana> ms = misiones.findByCampanaIdOrderByIdAsc(campanaId);
         return de(ms, hitos.findByHuertoIdAndMisionCampanaIdIn(huertoId,
                 ms.stream().map(MisionCampana::getId).toList()), sinDecisionId);

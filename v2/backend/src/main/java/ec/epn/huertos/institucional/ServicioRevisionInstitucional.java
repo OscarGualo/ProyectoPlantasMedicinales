@@ -178,7 +178,7 @@ public class ServicioRevisionInstitucional {
         Map<Long, List<DecisionMsp>> porExpediente = decisionesDe(delHuerto);
         ExpedienteHuerto ultimo = delHuerto.stream()
                 .filter(x -> x.getRevisionHuertoId().equals(revisionVigenteId)).findFirst().orElse(null);
-        Long validacion = validacionVigente(revisionVigenteId).map(ValidacionVigente::decisionId).orElse(null);
+        Long validacion = validacionDe(revisionVigenteId).map(ValidacionVigente::decisionId).orElse(null);
         ExpedienteHuerto observado = delHuerto.isEmpty() ? null : delHuerto.getFirst();
         String motivo = null;
         if (observado != null && ResultadoDecision.OBSERVADA.name().equals(estado(porExpediente.get(observado.getId())))) {
@@ -194,6 +194,10 @@ public class ServicioRevisionInstitucional {
     /** Validación favorable y sin revocar de la revisión, si existe (habilita publicar: RV2-03.1). */
     @Transactional(readOnly = true)
     public Optional<ValidacionVigente> validacionVigente(Long revisionId) {
+        return validacionDe(revisionId);
+    }
+
+    private Optional<ValidacionVigente> validacionDe(Long revisionId) {
         List<ExpedienteHuerto> deRevision = expedientes.findByRevisionHuertoIdOrderByNumeroEnvioDesc(revisionId);
         Map<Long, List<DecisionMsp>> porExpediente = decisionesDe(deRevision);
         for (ExpedienteHuerto x : deRevision) {
@@ -283,7 +287,7 @@ public class ServicioRevisionInstitucional {
             throw ErrorNegocio.campoObligatorio("Motivo de la revocación", "motivo");
         }
         RevisionVigente v = revisiones.bloquearVigente(huertoId).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
-        ValidacionVigente val = validacionVigente(v.revisionId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_34));
+        ValidacionVigente val = validacionDe(v.revisionId()).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_34));
         if (!val.decisionId().equals(s.validacionEsperada())) {
             throw ErrorNegocio.de(Mensaje.MSG_34);
         }
@@ -475,7 +479,7 @@ public class ServicioRevisionInstitucional {
                 .orElse(List.of());
 
         boolean decidible = PENDIENTE.equals(resumen.estado()) && resumen.revisionVigente();
-        Long validacion = validacionVigente(vigente.revisionId()).map(ValidacionVigente::decisionId).orElse(null);
+        Long validacion = validacionDe(vigente.revisionId()).map(ValidacionVigente::decisionId).orElse(null);
         return new ExpedienteVista(resumen, ficha,
                 fotos.findByExpedienteHuertoIdOrderByFotoId(e.getId()).stream()
                         .map(f -> new FotoVista(f.getFotoId(), f.getFinalidad(), "/api/fotos/" + f.getFotoId()))

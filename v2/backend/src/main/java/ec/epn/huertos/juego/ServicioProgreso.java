@@ -197,7 +197,7 @@ public class ServicioProgreso {
             int antes = puntosPersonales(p.getUsuarioId(), m.getCampanaId());
             DecisionContribucion retiro = decisiones.saveAndFlush(new DecisionContribucion(c.getId(), null,
                     EstadoContribucion.RETIRADA, actorId, "Evidencia corregida: " + motivo, ahora));
-            reevaluarTalento(p.getUsuarioId());
+            reevaluarTalentosDe(p.getUsuarioId());
             ajustePersonal(c.getHitoId(), p.getUsuarioId(), antes, puntosPersonales(p.getUsuarioId(),
                     m.getCampanaId()), d.getRespaldoVersionId(), retiro.getMotivo(), actorId, operacion, ahora);
         }
@@ -209,6 +209,10 @@ public class ServicioProgreso {
      */
     @Transactional
     public void reevaluarTalento(Long usuarioId) {
+        reevaluarTalentosDe(usuarioId);
+    }
+
+    private void reevaluarTalentosDe(Long usuarioId) {
         List<TalentoReconocimiento> vigentes = talentos.findByUsuarioIdOrderByReconocidoEnAsc(usuarioId).stream()
                 .filter(TalentoReconocimiento::vigente).toList();
         if (vigentes.isEmpty()) {

@@ -73,7 +73,7 @@ public class AutorizacionAmbito {
      */
     @Transactional(readOnly = true)
     public Asignacion exigirLiderazgoHuerto(Long huertoId, Mensaje siFalta) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         return liderazgoHuerto(actor.id(), huertoId).orElseThrow(() -> ErrorNegocio.de(siFalta));
     }
 
@@ -83,7 +83,7 @@ public class AutorizacionAmbito {
      */
     @Transactional(readOnly = true)
     public Asignacion exigirLiderazgoComunidad(Long comunidadId) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         return buscar(actor.id(), a -> a.getPermiso() == Permiso.LIDERAZGO && cubreComunidad(a, comunidadId))
                 .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
     }
@@ -91,7 +91,7 @@ public class AutorizacionAmbito {
     /** Permiso territorial que cubre la provincia y parroquia dadas; si falta, MSG-47. */
     @Transactional(readOnly = true)
     public Asignacion exigirTerritorial(Permiso permiso, String provincia, String parroquia) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         return buscar(actor.id(), a -> a.getPermiso() == permiso
                 && Territorio.cubre(a.getAmbitoTerritorial(), provincia, parroquia))
                 .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
@@ -102,10 +102,10 @@ public class AutorizacionAmbito {
     public Asignacion exigirTerritorialHuerto(Permiso permiso, Long huertoId) {
         UbicacionHuerto u = huertos.ubicacion(huertoId).orElse(null);
         if (u == null) {
-            actor();
+            actorActivo();
             throw ErrorNegocio.de(Mensaje.MSG_47);
         }
-        return exigirTerritorial(permiso, u.provincia(), u.parroquia());
+        return territorial(actorActivo(), permiso, u.provincia(), u.parroquia());
     }
 
     /**
@@ -114,7 +114,7 @@ public class AutorizacionAmbito {
      */
     @Transactional(readOnly = true)
     public Asignacion exigirTerritorialComunidad(Permiso permiso, Long comunidadId) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         List<UbicacionHuerto> deComunidad = huertos.ubicaciones().stream()
                 .filter(u -> comunidadId.equals(u.comunidadId())).toList();
         if (deComunidad.isEmpty()) {
@@ -128,7 +128,7 @@ public class AutorizacionAmbito {
     /** Huertos cubiertos por alguna asignación vigente del permiso territorial de la cuenta de la sesión. */
     @Transactional(readOnly = true)
     public List<UbicacionHuerto> huertosEnTerritorio(Permiso permiso) {
-        List<Asignacion> propias = vigentesDe(exigirPermiso(permiso).getUsuarioId()).stream()
+        List<Asignacion> propias = vigentes(permisoVigente(permiso).getUsuarioId()).stream()
                 .filter(a -> a.getPermiso() == permiso && a.getAmbitoTerritorial() != null).toList();
         return huertos.ubicaciones().stream()
                 .filter(u -> propias.stream()
@@ -139,7 +139,7 @@ public class AutorizacionAmbito {
     /** Alguna asignación vigente del permiso, en cualquier ámbito (por ejemplo, abrir la bandeja del MSP). */
     @Transactional(readOnly = true)
     public Asignacion exigirPermiso(Permiso permiso) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         return buscar(actor.id(), a -> a.getPermiso() == permiso).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
     }
 
@@ -149,7 +149,7 @@ public class AutorizacionAmbito {
      */
     @Transactional(readOnly = true)
     public Asignacion exigirEnComunidad(Permiso permiso, Long comunidadId) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         List<UbicacionHuerto> deComunidad = huertos.ubicaciones().stream()
                 .filter(u -> comunidadId.equals(u.comunidadId())).toList();
         return buscar(actor.id(), a -> a.getPermiso() == permiso && (comunidadId.equals(a.getComunidadId())
@@ -171,8 +171,8 @@ public class AutorizacionAmbito {
      */
     @Transactional(readOnly = true)
     public List<Long> comunidadesConLiderazgo() {
-        LiderSesion actor = actor();
-        List<Long> ids = vigentesDe(actor.id()).stream().filter(a -> a.getPermiso() == Permiso.LIDERAZGO)
+        LiderSesion actor = actorActivo();
+        List<Long> ids = vigentes(actor.id()).stream().filter(a -> a.getPermiso() == Permiso.LIDERAZGO)
                 .flatMap(a -> a.getComunidadId() != null ? java.util.stream.Stream.of(a.getComunidadId())
                         : huertos.ubicacion(a.getHuertoId()).map(UbicacionHuerto::comunidadId).stream())
                 .distinct().toList();
@@ -185,7 +185,7 @@ public class AutorizacionAmbito {
     /** Pertenencia vigente de la cuenta de la sesión a la comunidad; si falta, MSG-47. */
     @Transactional(readOnly = true)
     public LiderSesion exigirPertenencia(Long comunidadId) {
-        LiderSesion actor = actor();
+        LiderSesion actor = actorActivo();
         if (!pertenencias.vigente(actor.id(), comunidadId, reloj.instant())) {
             throw ErrorNegocio.de(Mensaje.MSG_47);
         }
@@ -200,7 +200,7 @@ public class AutorizacionAmbito {
     /** Huertos que la cuenta puede gestionar ahora (selector de HU-041). */
     @Transactional(readOnly = true)
     public List<HuertoGestionado> huertosGestionados(Long usuarioId) {
-        List<Asignacion> liderazgos = vigentesDe(usuarioId).stream()
+        List<Asignacion> liderazgos = vigentes(usuarioId).stream()
                 .filter(a -> a.getPermiso() == Permiso.LIDERAZGO).toList();
         if (liderazgos.isEmpty()) {
             return List.of();
@@ -208,6 +208,38 @@ public class AutorizacionAmbito {
         return huertos.huertosDe(
                 liderazgos.stream().map(Asignacion::getHuertoId).filter(java.util.Objects::nonNull).toList(),
                 liderazgos.stream().map(Asignacion::getComunidadId).filter(java.util.Objects::nonNull).toList());
+    }
+
+    // Implementaciones compartidas. Los métodos públicos transaccionales delegan aquí para que las llamadas internas
+    // no dependan de invocar otro método @Transactional sobre this (java:S6809): todas corren en la transacción del
+    // método público que las origina.
+
+    private LiderSesion actorActivo() {
+        LiderSesion actor = UsuarioActual.requerido();
+        if (!activa(actor.id())) {
+            throw ErrorNegocio.de(Mensaje.MSG_02);
+        }
+        return actor;
+    }
+
+    private boolean activa(Long usuarioId) {
+        return usuarios.findById(usuarioId).map(Usuario::isActivo).orElse(false);
+    }
+
+    private List<Asignacion> vigentes(Long usuarioId) {
+        Instant ahora = reloj.instant();
+        return asignaciones.sinRevocarDe(usuarioId).stream().filter(a -> a.vigenteEn(ahora)).toList();
+    }
+
+    private Asignacion territorial(LiderSesion actor, Permiso permiso, String provincia, String parroquia) {
+        return buscar(actor.id(), a -> a.getPermiso() == permiso
+                && Territorio.cubre(a.getAmbitoTerritorial(), provincia, parroquia))
+                .orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
+    }
+
+    private Asignacion permisoVigente(Permiso permiso) {
+        LiderSesion actor = actorActivo();
+        return buscar(actor.id(), a -> a.getPermiso() == permiso).orElseThrow(() -> ErrorNegocio.de(Mensaje.MSG_47));
     }
 
     private Optional<Asignacion> liderazgoHuerto(Long usuarioId, Long huertoId) {

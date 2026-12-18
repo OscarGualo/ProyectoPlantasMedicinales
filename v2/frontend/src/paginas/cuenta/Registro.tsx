@@ -49,9 +49,10 @@ export function Registro() {
     if (creada) {
       try {
         await iniciar(usuario.trim().toLowerCase(), contrasena)
-        navegar('/cuenta', { replace: true })
+        await navegar('/cuenta', { replace: true })
       } catch {
-        navegar('/ingresar', { replace: true })
+        // Cuenta creada pero sin sesión: se ofrece ingresar con los mismos datos.
+        await navegar('/ingresar', { replace: true })
       }
     }
   }

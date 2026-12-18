@@ -38,7 +38,7 @@ public class ServicioCultivos {
     @Transactional(readOnly = true)
     public List<CultivoVista> paraGestion(Long huertoId) {
         autorizacion.verificarLider(huertoId);
-        return deHuerto(huertoId);
+        return cultivos.vistasDeHuerto(huertoId);
     }
 
     @Transactional(readOnly = true)

@@ -54,8 +54,9 @@ export function Calendario() {
     }
   }, [])
 
+  // pedir() nunca rechaza: captura el error y lo muestra (MSG-20), por eso se descarta su promesa con void.
   useEffect(() => {
-    pedir(null, '')
+    void pedir(null, '')
   }, [pedir])
 
   async function filtrar(valor: string) {
@@ -66,12 +67,12 @@ export function Calendario() {
     if (!datos) return
     const d = new Date(`${datos.desde}T00:00:00Z`)
     d.setUTCDate(d.getUTCDate() + dias)
-    pedir(d.toISOString().slice(0, 10), actividad)
+    void pedir(d.toISOString().slice(0, 10), actividad)
   }
 
   function irAFecha(e: FormEvent) {
     e.preventDefault()
-    if (irA) pedir(irA, actividad)
+    if (irA) void pedir(irA, actividad)
   }
 
   return (

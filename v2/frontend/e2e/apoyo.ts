@@ -14,7 +14,13 @@ export interface Consola {
 export const test = base.extend<{ datos: void; consola: Consola }>({
   datos: [
     async ({ request }, usar) => {
-      const r = await request.post('http://localhost:8081/api/publico/e2e/restaurar')
+      // La restauración es una escritura y exige el token CSRF como cualquier otra (P-063).
+      expect((await request.get('http://localhost:8081/api/sesion')).ok(), 'obtener token CSRF').toBeTruthy()
+      const { cookies } = await request.storageState()
+      const token = cookies.find((c) => c.name === 'XSRF-TOKEN')?.value ?? ''
+      const r = await request.post('http://localhost:8081/api/publico/e2e/restaurar', {
+        headers: { 'X-XSRF-TOKEN': decodeURIComponent(token) },
+      })
       expect(r.status(), 'restaurar datos de prueba').toBe(204)
       await usar()
     },

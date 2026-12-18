@@ -41,9 +41,14 @@ import java.io.IOException;
 @EnableWebSecurity
 public class SeguridadConfig {
 
+    /**
+     * Cookie XSRF-TOKEN legible por la SPA (patrón de Spring Security para SPA del mismo origen): cliente.ts la lee y
+     * la devuelve en X-XSRF-TOKEN. No contiene credenciales: la sesión viaja en JSESSIONID, que sí es HttpOnly, y el
+     * token se rota al ingresar y cerrar sesión (P-063). Revisado para java:S3330 en docs/v2/Calidad_SonarQube_V2.
+     */
     @Bean
     CookieCsrfTokenRepository repositorioCsrf() {
-        CookieCsrfTokenRepository tokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        CookieCsrfTokenRepository tokens = CookieCsrfTokenRepository.withHttpOnlyFalse(); // NOSONAR java:S3330 revisado
         tokens.setCookieCustomizer(c -> c.path("/").sameSite("Lax"));
         return tokens;
     }
@@ -51,14 +56,14 @@ public class SeguridadConfig {
     @Bean
     SecurityFilterChain cadenaSeguridad(HttpSecurity http, JsonMapper json,
                                         SecurityContextRepository contextos,
-                                        CookieCsrfTokenRepository tokens) throws Exception {
+                                        CookieCsrfTokenRepository tokens) {
         http
+                // Toda escritura exige el token, incluida la restauración del perfil e2e (diseño detallado: control
+                // CSRF en las escrituras que usan sesión). El arnés Playwright obtiene el token antes de restaurar.
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(tokens)
                         // La SPA envía en X-XSRF-TOKEN el mismo valor que lee de la cookie XSRF-TOKEN.
-                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                        // Solo existe con el perfil e2e (RestauracionE2eController); fuera de él responde 404.
-                        .ignoringRequestMatchers("/api/publico/e2e/**"))
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .addFilterAfter(new CargarTokenCsrf(), BasicAuthenticationFilter.class)
                 .securityContext(c -> c.securityContextRepository(contextos))
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -80,12 +85,15 @@ public class SeguridadConfig {
                         .authenticationEntryPoint((req, res, ex) -> escribir(res, json, Mensaje.MSG_02))
                         // Una solicitud reenviada tras cerrar sesión suele fallar primero en el CSRF:
                         // sin sesión se informa MSG-02. Con sesión se distingue el fallo del token.
-                        .accessDeniedHandler((req, res, ex) -> {
-                            Mensaje mensaje = UsuarioActual.opcional().isEmpty() ? Mensaje.MSG_02
-                                    : ex instanceof CsrfException ? Mensaje.MSG_26 : Mensaje.MSG_03;
-                            escribir(res, json, mensaje);
-                        }));
+                        .accessDeniedHandler((req, res, ex) -> escribir(res, json, mensajeDenegado(ex))));
         return http.build();
+    }
+
+    private static Mensaje mensajeDenegado(Exception ex) {
+        if (UsuarioActual.opcional().isEmpty()) {
+            return Mensaje.MSG_02;
+        }
+        return ex instanceof CsrfException ? Mensaje.MSG_26 : Mensaje.MSG_03;
     }
 
     @Bean

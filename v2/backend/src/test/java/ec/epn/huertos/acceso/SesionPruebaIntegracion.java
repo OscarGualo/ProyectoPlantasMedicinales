@@ -106,4 +106,20 @@ class SesionPruebaIntegracion extends PruebaIntegracion {
 
         assertThat(nombreHuerto(1)).isEqualTo(nombreAnotado);
     }
+
+    @Test
+    @DisplayName("P-063 La restauración de datos de prueba exige CSRF y no existe fuera del perfil e2e")
+    void restauracionE2eProtegida() throws Exception {
+        String nombreAnotado = nombreHuerto(1);
+
+        // Sin token: se rechaza como cualquier escritura anónima (ya no hay excepción CSRF para esta ruta).
+        mvc.perform(post("/api/publico/e2e/restaurar"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("MSG-02"));
+        // Con token, fuera del perfil e2e la ruta no existe.
+        mvc.perform(post("/api/publico/e2e/restaurar").with(csrf()))
+                .andExpect(status().isNotFound());
+
+        assertThat(nombreHuerto(1)).isEqualTo(nombreAnotado);
+    }
 }

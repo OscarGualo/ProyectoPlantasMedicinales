@@ -15,7 +15,7 @@ El análisis estático cubre el código de `v2/`: backend Java 21 con Spring Boo
 | Perfiles | Sonar way comprehensive para Java, TypeScript y CSS. Sonar way core para HTML |
 | Configuración | [`sonar-project.properties`](../../sonar-project.properties), versionada y sin secretos |
 | Línea base | `origin/develop` en `1192262`, con el mismo perfil |
-| Candidato | rama `correccion/sonar-calidad-v2`, `f011fa0`. El commit siguiente solo añade este documento y su evidencia |
+| Candidato | rama `correccion/sonar-calidad-v2`, `f011fa0`. Los commits posteriores añaden este documento y su evidencia, ignoran la caché del analizador y completan el lockfile; no cambian código analizado |
 | Fecha | 17 de diciembre de 2026 |
 
 La lista de hallazgos que entregó el equipo se obtuvo sobre `98f49ec`, que solo difiere de la línea base en un documento. Esa lista tenía 1 041 hallazgos y la línea base reproducida tiene 1 042. La diferencia es S7780 en `playwright.config.ts`, que también se corrige.
